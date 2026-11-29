@@ -1,0 +1,19 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200" width="200" height="200" role="img" aria-label="AETHRION mark D, shield crest">
+  <defs>
+    <linearGradient id="gd-chrome" x1="0%" y1="0%" x2="0%" y2="100%">
+      <stop offset="0%" stop-color="#F5F7FA"/>
+      <stop offset="45%" stop-color="#C7CDD6"/>
+      <stop offset="55%" stop-color="#8A93A3"/>
+      <stop offset="100%" stop-color="#E8ECF1"/>
+    </linearGradient>
+    <linearGradient id="gd-violet" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#8B5CF6"/>
+      <stop offset="100%" stop-color="#38BDF8"/>
+    </linearGradient>
+  </defs>
+  <path d="M100,14 L170,42 V102 C170,146 140,176 100,190 C60,176 30,146 30,102 V42 Z" fill="none" stroke="url(#gd-chrome)" stroke-width="2.5" stroke-linejoin="round"/>
+  <path d="M100,28 L156,52 V100 C156,138 132,162 100,174 C68,162 44,138 44,100 V52 Z" fill="none" stroke="url(#gd-violet)" stroke-width="1.5" stroke-linejoin="round" opacity="0.6"/>
+  <path d="M68,136 L100,62 L132,136" fill="none" stroke="url(#gd-chrome)" stroke-width="5.5" stroke-linecap="round" stroke-linejoin="round"/>
+  <path d="M79,110 L121,110" fill="none" stroke="#E8ECF1" stroke-width="4.5" stroke-linecap="round"/>
+  <polygon points="100,48 106,56 100,64 94,56" fill="#8B5CF6"/>
+</svg>

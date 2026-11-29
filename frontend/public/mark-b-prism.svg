@@ -1,0 +1,26 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200" width="200" height="200" role="img" aria-label="AETHRION mark B, prism">
+  <defs>
+    <linearGradient id="gb1" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#8B5CF6"/>
+      <stop offset="100%" stop-color="#6D5DF6"/>
+    </linearGradient>
+    <linearGradient id="gb2" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#38BDF8"/>
+      <stop offset="100%" stop-color="#2563EB"/>
+    </linearGradient>
+    <linearGradient id="gb3" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#E8ECF1"/>
+      <stop offset="100%" stop-color="#9AA3B2"/>
+    </linearGradient>
+    <linearGradient id="gb4" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#6D5DF6"/>
+      <stop offset="100%" stop-color="#3B2A8F"/>
+    </linearGradient>
+  </defs>
+  <polygon points="100,12 172,100 100,100" fill="url(#gb1)"/>
+  <polygon points="172,100 100,188 100,100" fill="url(#gb2)"/>
+  <polygon points="100,188 28,100 100,100" fill="url(#gb4)"/>
+  <polygon points="28,100 100,12 100,100" fill="url(#gb3)"/>
+  <polygon points="100,12 172,100 100,188 28,100" fill="none" stroke="#E8ECF1" stroke-width="3" stroke-linejoin="round"/>
+  <path d="M28,100 L172,100" stroke="#FFFFFF" stroke-width="2" opacity="0.7"/>
+</svg>

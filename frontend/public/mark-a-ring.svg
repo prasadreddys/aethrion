@@ -1,0 +1,17 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200" width="200" height="200" role="img" aria-label="AETHRION mark A, ring">
+  <defs>
+    <linearGradient id="ga" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#8B5CF6"/>
+      <stop offset="100%" stop-color="#38BDF8"/>
+    </linearGradient>
+    <linearGradient id="ca" x1="0%" y1="0%" x2="0%" y2="100%">
+      <stop offset="0%" stop-color="#F5F7FA"/>
+      <stop offset="100%" stop-color="#C7CDD6"/>
+    </linearGradient>
+  </defs>
+  <circle cx="100" cy="100" r="88" fill="none" stroke="url(#ga)" stroke-width="5"/>
+  <circle cx="100" cy="100" r="70" fill="none" stroke="url(#ca)" stroke-width="2" opacity="0.5"/>
+  <path d="M64,136 L100,60 L136,136" fill="none" stroke="url(#ga)" stroke-width="11" stroke-linecap="round" stroke-linejoin="round"/>
+  <path d="M80,110 L120,110" fill="none" stroke="url(#ca)" stroke-width="8" stroke-linecap="round"/>
+  <polygon points="100,44 107,53 100,62 93,53" fill="#38BDF8"/>
+</svg>

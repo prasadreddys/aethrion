@@ -1,0 +1,32 @@
+{
+  "chainId": 97,
+  "chainName": "BNB Smart Chain Testnet",
+  "deployedAt": "2026-11-26T05:05:00+05:30",
+  "deployer": "0x91E02A06659BC8512180A741D55e471cC0b66CdD",
+  "owner": "0x91E02A06659BC8512180A741D55e471cC0b66CdD",
+  "treasury": "0x91E02A06659BC8512180A741D55e471cC0b66CdD",
+  "feeRecipient": "0x91E02A06659BC8512180A741D55e471cC0b66CdD",
+  "royaltyReceiver": "0x91E02A06659BC8512180A741D55e471cC0b66CdD",
+  "presaleStart": 1795649091,
+  "presaleEnd": 1798241091,
+  "contracts": {
+    "AethrionToken": "0xBD7c36db98ffcd9804F499C1796ab28825f9F7B5",
+    "AethrionNFT": "0xA11854A933028C047282098FeCF2EA61183cFCd7",
+    "RewardDistributor": "0x97E96303EE9F239ab8AD317bFEFd2dC70BF198bC",
+    "MintController": "0x600b1B3E3b9d73A9273D36fF889B658c89d291f0",
+    "Presale": "0xca949d78C37362eDD6A33598a6C055d2e5A9b069",
+    "Marketplace": "0xD0ae3dB46b1523CBAbEF30798e2Ee5De736018fB",
+    "VestingTreasury": "0x0D88C36Ca4E9D49d3ce04a4412CB9Db94a139cEb"
+  },
+  "verifiedOnChain": {
+    "totalSupply": "1000000000000000000000000000",
+    "distributorBalance": "200000000000000000000000000",
+    "presaleBalance": "150000000000000000000000000",
+    "deployerBalance": "650000000000000000000000000",
+    "mintingEnabled": true,
+    "distributorFunded": true,
+    "royaltyBps": 500,
+    "marketplaceFeeBps": 250,
+    "marketplaceActivated": false
+  }
+}

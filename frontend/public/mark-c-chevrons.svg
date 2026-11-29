@@ -1,0 +1,12 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200" width="200" height="200" role="img" aria-label="AETHRION mark C, chevrons">
+  <defs>
+    <linearGradient id="gc" x1="0%" y1="0%" x2="100%" y2="0%">
+      <stop offset="0%" stop-color="#8B5CF6"/>
+      <stop offset="100%" stop-color="#38BDF8"/>
+    </linearGradient>
+  </defs>
+  <path d="M34,74 L100,26 L166,74" fill="none" stroke="url(#gc)" stroke-width="11" stroke-linecap="round" stroke-linejoin="round"/>
+  <path d="M34,112 L100,64 L166,112" fill="none" stroke="url(#gc)" stroke-width="11" stroke-linecap="round" stroke-linejoin="round" opacity="0.75"/>
+  <path d="M34,150 L100,102 L166,150" fill="none" stroke="url(#gc)" stroke-width="11" stroke-linecap="round" stroke-linejoin="round" opacity="0.5"/>
+  <polygon points="100,164 108,174 100,184 92,174" fill="#38BDF8"/>
+</svg>

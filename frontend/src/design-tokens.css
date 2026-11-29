@@ -1,0 +1,45 @@
+/* AETHRION design tokens — 2.0 black-and-gold brand identity.
+   Supersedes the Phase 1 violet/icy system (26 Nov 2026).
+   Single source of truth for colour, type and spacing.
+   Montserrat for display, Inter for body. */
+
+:root {
+  /* Palette */
+  --aethrion-black: #050507;
+  --aethrion-black-soft: #0B0C10;
+  --aethrion-surface: #101218;
+  --aethrion-border: #23272F;
+  --aethrion-platinum: #C7CDD6;
+  --aethrion-platinum-bright: #E8ECF1;
+  --aethrion-gold: #D4AF37;
+  --aethrion-gold-deep: #9A7B1E;
+  --aethrion-gold-bright: #F0D878;
+  --aethrion-text: #E8ECF1;
+  --aethrion-text-muted: #9AA3B2;
+  --aethrion-text-dim: #B9C0CC;
+
+  /* Gradient */
+  --aethrion-gradient: linear-gradient(135deg, #D4AF37 0%, #9A7B1E 55%, #F0D878 100%);
+
+  /* Typography */
+  --font-display: "Montserrat", "Arial", sans-serif;
+  --font-body: "Inter", "Arial", sans-serif;
+  --text-display-xl: 72px;
+  --text-display-lg: 44px;
+  --text-title: 30px;
+  --text-body: 19px;
+  --text-small: 16px;
+  --letter-spacing-wide: 9px;
+  --letter-spacing-wordmark: 18px;
+
+  /* Spacing */
+  --space-xs: 8px;
+  --space-sm: 14px;
+  --space-md: 22px;
+  --space-lg: 40px;
+  --space-xl: 64px;
+
+  /* Shape */
+  --radius-card: 14px;
+  --radius-mark: 8px;
+}

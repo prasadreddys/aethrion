@@ -1,0 +1,10 @@
+node_modules/
+dist/
+.env
+.env.*
+!.env.example
+artifacts/
+cache/
+coverage/
+artwork/full-run/
+*.tsbuildinfo

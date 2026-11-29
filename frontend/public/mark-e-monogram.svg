@@ -1,0 +1,19 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200" width="200" height="200" role="img" aria-label="AETHRION mark E, monogram with arc">
+  <defs>
+    <linearGradient id="ge-chrome" x1="0%" y1="0%" x2="0%" y2="100%">
+      <stop offset="0%" stop-color="#F5F7FA"/>
+      <stop offset="45%" stop-color="#C7CDD6"/>
+      <stop offset="55%" stop-color="#8A93A3"/>
+      <stop offset="100%" stop-color="#E8ECF1"/>
+    </linearGradient>
+    <linearGradient id="ge-violet" x1="0%" y1="0%" x2="100%" y2="0%">
+      <stop offset="0%" stop-color="#8B5CF6"/>
+      <stop offset="100%" stop-color="#38BDF8"/>
+    </linearGradient>
+  </defs>
+  <circle cx="100" cy="100" r="86" fill="none" stroke="url(#ge-chrome)" stroke-width="2"/>
+  <path d="M14,100 A86,86 0 0 1 186,100" fill="none" stroke="url(#ge-violet)" stroke-width="4" stroke-linecap="round"/>
+  <path d="M66,136 L100,60 L134,136" fill="none" stroke="url(#ge-chrome)" stroke-width="8" stroke-linecap="round" stroke-linejoin="round"/>
+  <path d="M80,110 L120,110" fill="none" stroke="url(#ge-violet)" stroke-width="6" stroke-linecap="round"/>
+  <polygon points="100,46 107,54 100,62 93,54" fill="#38BDF8"/>
+</svg>
