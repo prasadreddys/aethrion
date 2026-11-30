@@ -57,7 +57,7 @@ export const marketplaceEn = {
     yourListing: 'Your listing',
     howTitle: 'How a sale splits',
     howBody:
-      'The buyer pays the exact listing price. The contract sends the marketplace fee to the fee recipient, the EIP-2981 royalty to the royalty receiver, and the remainder to the seller, all in the same transaction.',
+      'The buyer pays the exact listing price. The contract credits the marketplace fee to the fee recipient, the EIP-2981 royalty to the royalty receiver, and the remainder to the seller, each as a pending balance. Each payee withdraws their BNB to their wallet.',
   },
   myNfts: {
     title: 'Your NFTs',
@@ -128,7 +128,7 @@ export const marketplaceEn = {
   },
   how: {
     title: 'How trading works',
-    body: 'Listings, offers and sales are all on-chain. A listing needs the marketplace approved for the NFT, then the owner sets a price. A buyer pays the exact price and the NFT moves in the same transaction. An offer locks its full BNB in the contract: the seller accepts it and the NFT moves, or the offerer cancels it and the BNB returns. Cancelling an offer always works, even while trading is paused.',
+    body: 'Listings, offers and sales are all on-chain. A listing needs the marketplace approved for the NFT, then the owner sets a price. A buyer pays the exact price and the NFT moves in the same transaction. An offer locks its full BNB in the contract: the seller accepts it and the NFT moves, or the offerer cancels it. Sale proceeds and cancelled-offer refunds are credited to the pending balance of each payee instead of being sent directly; each payee withdraws their BNB to their wallet at any time. Cancelling an offer always works, even while trading is paused.',
   },
 };
 
@@ -184,7 +184,7 @@ export const marketplaceZh: typeof marketplaceEn = {
     yourListing: '你的上架',
     howTitle: '销售如何分配',
     howBody:
-      '买家按上架价格全额支付。合约在同一笔交易中将市场手续费发送给手续费收款方，将 EIP-2981 版税发送给版税接收方，其余发送给卖家。',
+      '买家按上架价格全额支付。合约将市场手续费记入手续费收款方的待提取余额，将 EIP-2981 版税记入版税接收方的待提取余额，其余记入卖家的待提取余额。各收款方可随时将 BNB 提取到自己的钱包。',
   },
   myNfts: {
     title: '你的 NFT',
@@ -253,6 +253,6 @@ export const marketplaceZh: typeof marketplaceEn = {
   },
   how: {
     title: '交易如何运作',
-    body: '上架、报价与销售全部在链上进行。上架需要先授权市场操作该 NFT，再由所有者设定价格。买家按确切价格支付，NFT 在同一笔交易中转移。报价会将全部 BNB 锁定在合约中：卖家接受后 NFT 转移，或报价方取消后 BNB 退回。即使交易暂停，取消报价也始终有效。',
+    body: '上架、报价与销售全部在链上进行。上架需要先授权市场操作该 NFT，再由所有者设定价格。买家按确切价格支付，NFT 在同一笔交易中转移。报价会将全部 BNB 锁定在合约中：卖家接受后 NFT 转移，或报价方取消报价。销售所得与已取消报价的退款会记入各收款方的待提取余额，而不是直接发送；各收款方可随时将 BNB 提取到自己的钱包。即使交易暂停，取消报价也始终有效。',
   },
 };

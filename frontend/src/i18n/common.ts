@@ -154,12 +154,12 @@ export const commonEn = {
     'Phase 3': {
       title: 'Smart contracts',
       detail:
-        'Seven v5 Genesis contracts with 252 Foundry tests, all passing (30 November 2026). Deployed to BSC Testnet (chain 97) on 28 Nov 2026 and verified on Sourcify. Marketplace redeployed for the Genesis NFT on 30 November 2026.',
+        'Seven v6 Genesis contracts with 252 Foundry tests, all passing (30 November 2026). Deployed to BSC Testnet (chain 97) on 30 Nov 2026 and verified on Sourcify.',
     },
     'Phase 4': {
       title: 'Website',
       detail:
-        'This site: 19 routes, wallet integration, live chain state from the deployed Genesis testnet contracts.',
+        'This site: 21 routes, wallet integration, live chain state from the deployed Genesis testnet contracts.',
     },
     'Phase 5': {
       title: 'Token and vesting',
@@ -358,12 +358,12 @@ export const commonZh: typeof commonEn = {
     'Phase 3': {
       title: '智能合约',
       detail:
-        '七个 v5 创世合约，252 项 Foundry 测试全部通过（2026 年 11 月 30 日）。2026 年 11 月 28 日部署至 BSC 测试网（链 97），并在 Sourcify 上验证。市场合约已于 2026 年 11 月 30 日为创世 NFT 重新部署。',
+        '七个 v6 创世合约，252 项 Foundry 测试全部通过（2026 年 11 月 30 日）。2026 年 11 月 30 日部署至 BSC 测试网（链 97），并在 Sourcify 上验证。',
     },
     'Phase 4': {
       title: '网站',
       detail:
-        '本站：19 个路由、钱包集成，链上实时状态来自已部署的创世测试网合约。',
+        '本站：21 个路由、钱包集成，链上实时状态来自已部署的创世测试网合约。',
     },
     'Phase 5': {
       title: '代币与归属',

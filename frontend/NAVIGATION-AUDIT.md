@@ -1,22 +1,26 @@
 # AETHRION Navigation Audit
 
 Date: 30 November 2026. Branch: master, commit for this change (see below).
-Scope: the approved information architecture — five-item main nav,
-grouped More menu, five-item mobile bottom nav, and the new
-/free-mint-tasks page. Contracts, tokenomics, NFT supply, mint prices
-and deployed contract addresses are unchanged (BSC Testnet chain 97
-only; no mainnet deploy).
+Scope: the approved information architecture — six-item main nav
+(Free Mint Tasks added after Genesis Mint, 30 Nov 2026), grouped More
+menu, five-item mobile bottom nav, and the /free-mint-tasks page.
+Contracts, tokenomics, NFT supply, mint prices and deployed contract
+addresses are unchanged (BSC Testnet chain 97 only; no mainnet deploy).
 
 ## Summary
 
 - 21 routes total (20 existing + /free-mint-tasks). Every route is
   reachable, renders, and throws no uncaught page errors.
-- Main nav (desktop): Home, Genesis Mint, Token Presale, Marketplace,
-  Dashboard.
-- More menu (desktop): Explore (7 links), Finance and Transparency
-  (5 links), Resources (1 link), Administration (1 link, admin-only).
+- Main nav (desktop): Home, Genesis Mint, Free Mint Tasks, Token
+  Presale, Marketplace, Dashboard.
+- More menu (desktop): Explore (6 links — Free Mint Tasks is NOT here,
+  it lives in the main nav), Finance and Transparency (5 links),
+  Resources (1 link), Administration (1 link, admin-only).
 - Mobile bottom nav: Home, Mint, Marketplace, Dashboard, More (opens
-  the same grouped menu as a sheet).
+  the same grouped menu as a sheet). Free Mint Tasks STAYS in the
+  mobile More sheet (Explore group), because the bottom bar has no room
+  for a sixth item. One shared group list drives both More menus; the
+  desktop variant filters Free Mint Tasks out of Explore.
 - Admin Panel link is hidden unless the connected wallet is the admin
   wallet (VITE_ADMIN_ADDRESS, the same gate the Admin page itself
   uses). The Admin page still enforces access on its own.
@@ -37,7 +41,7 @@ only; no mainnet deploy).
 | 5 | `/dashboard` | Dashboard | Main | Public (wallet needed for personal data) | PASS — desktop main-nav click + mobile bottom-nav tap |
 | 6 | `/tokenomics` | Tokenomics | More / Explore | Public | PASS — desktop More-menu click + mobile sheet tap |
 | 7 | `/referrals` | Referrals | More / Explore | Public (wallet needed for referral data) | PASS — desktop More-menu click |
-| 8 | `/free-mint-tasks` | Free Mint Tasks | More / Explore | Public (wallet needed for eligibility) | PASS — desktop More-menu click; page test (4 tasks, post links, eligibility prompt, local checklist) |
+| 8 | `/free-mint-tasks` | Free Mint Tasks | Main (desktop); More / Explore (mobile sheet only) | Public (wallet needed for eligibility) | PASS — desktop main-nav click, active indicator asserted (aria-current + gold style), desktop More button NOT marked active on this page; mobile sheet link visible; page test (4 tasks, post links, eligibility prompt, local checklist) |
 | 9 | `/ai-agents` | AI Agents | More / Explore | Public | PASS — desktop More-menu click |
 | 10 | `/community` | Community | More / Explore | Public | PASS — desktop More-menu click |
 | 11 | `/roadmap` | Roadmap | More / Explore | Public | PASS — desktop More-menu click |
@@ -54,21 +58,25 @@ only; no mainnet deploy).
 
 ## Test results
 
-- Playwright `frontend/e2e/nav.spec.ts` (new, 7 tests) + `frontend/e2e/smoke.spec.ts`
-  (4 tests): **11 passed, 0 failed**.
-  - Desktop: main nav 5 links navigate; More menu shows the 3 public
-    groups and all 13 links navigate; Admin Panel hidden with no admin
-    wallet; active-page indicator on main nav and More button.
+- Playwright `frontend/e2e/nav.spec.ts` (7 tests) +
+  `frontend/e2e/smoke.spec.ts` (4 tests): **11 passed, 0 failed**.
+  - Desktop: main nav 6 links navigate; More menu shows the 3 public
+    groups and all 12 links navigate (Free Mint Tasks is not in the
+    desktop More menu); Admin Panel hidden with no admin wallet;
+    active-page indicator on main nav and More button; Free Mint Tasks
+    marks the main-nav link active and leaves the desktop More button
+    unmarked.
   - Free Mint Tasks page: 4 task titles, Follow links to
     https://x.com/AethrionHQ, Like/Repost/Reply link to the campaign
     post (3 links), connect-wallet eligibility prompt, local checklist
     toggle works.
   - Mobile (390×844): bottom bar shows 5 items; More opens the
-    grouped sheet; sheet links navigate; Admin Panel absent; active
-    indicator on the bottom bar.
+    grouped sheet; Free Mint Tasks is present in the sheet (Explore
+    group); sheet links navigate; Admin Panel absent; active indicator
+    on the bottom bar.
 - `npx tsc -b`: 0 errors.
-- `npm run build`: exit 0. Largest chunk index 410.23 kB; Marketplace
-  21.22 kB; FreeMintTasks 5.26 kB (new lazy chunk).
+- `npm run build`: exit 0. Largest chunk index 410.72 kB; Marketplace
+  21.22 kB; FreeMintTasks 5.26 kB (lazy chunk).
 - `npm run lint`: 0 errors, 32 warnings (was 31 — the +1 is the
   pre-existing react-refresh warning on the new lazy route line in
   main.tsx, same class as the other 31).

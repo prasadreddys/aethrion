@@ -86,14 +86,14 @@ export const ROADMAP = [
     title: 'Smart contracts',
     status: 'done' as const,
     detail:
-      'Seven v5 Genesis contracts written locally with 252 Foundry tests, all passing (30 November 2026). Deployed to BSC Testnet (chain 97) on 28 Nov 2026 and verified on Sourcify. Marketplace redeployed for the Genesis NFT on 30 November 2026.',
+      'Seven v6 Genesis contracts written locally with 252 Foundry tests, all passing (30 November 2026). Deployed to BSC Testnet (chain 97) on 30 Nov 2026 and verified on Sourcify.',
   },
   {
     phase: 'Phase 4',
     title: 'Website',
     status: 'done' as const,
     detail:
-      'This site: 19 routes, wallet integration, live chain state from the deployed Genesis testnet contracts, and the 2.0 dashboards (public sale, vesting, community rewards, treasury, liquidity, governance).',
+      'This site: 21 routes, wallet integration, live chain state from the deployed Genesis testnet contracts, and the 2.0 dashboards (public sale, vesting, community rewards, treasury, liquidity, governance).',
   },
   {
     phase: 'Phase 5',

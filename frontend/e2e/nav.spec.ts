@@ -1,10 +1,11 @@
 import { test, expect, type Page } from '@playwright/test';
 
 // Navigation tests for the approved information architecture
-// (30 Nov 2026): five-item main nav, grouped More menu, five-item
-// mobile bottom nav, admin-only Admin Panel link, and the new
-// /free-mint-tasks page. Live chain values are NOT asserted here —
-// the pages render "—" while loading and must never crash.
+// (30 Nov 2026): six-item main nav (Free Mint Tasks added after Genesis
+// Mint the same day), grouped More menu, five-item mobile bottom nav,
+// admin-only Admin Panel link, and the /free-mint-tasks page. Live chain
+// values are NOT asserted here — the pages render "—" while loading and
+// must never crash.
 
 function collectPageErrors(page: Page): string[] {
   const errors: string[] = [];
@@ -19,17 +20,20 @@ function expectNoPageErrors(errors: string[]) {
 const MAIN_NAV: { label: string; path: string }[] = [
   { label: 'Home', path: '/' },
   { label: 'Genesis Mint', path: '/mint' },
+  { label: 'Free Mint Tasks', path: '/free-mint-tasks' },
   { label: 'Token Presale', path: '/presale' },
   { label: 'Marketplace', path: '/marketplace' },
   { label: 'Dashboard', path: '/dashboard' },
 ];
 
-// The 13 More-menu links visible without an admin wallet (the 14th,
-// Admin Panel, is hidden until the admin wallet connects).
+// The 12 More-menu links visible without an admin wallet on desktop
+// (the 13th, Admin Panel, is hidden until the admin wallet connects).
+// Free Mint Tasks is NOT here: it lives in the desktop main nav, so the
+// desktop More menu drops it to avoid a duplicate link. It stays in the
+// mobile More sheet, which the mobile tests check.
 const MORE_LINKS: { label: string; path: string }[] = [
   { label: 'Tokenomics', path: '/tokenomics' },
   { label: 'Referrals', path: '/referrals' },
-  { label: 'Free Mint Tasks', path: '/free-mint-tasks' },
   { label: 'AI Agents', path: '/ai-agents' },
   { label: 'Community', path: '/community' },
   { label: 'Roadmap', path: '/roadmap' },
@@ -45,7 +49,7 @@ const MORE_LINKS: { label: string; path: string }[] = [
 test.describe('desktop navigation', () => {
   test.use({ viewport: { width: 1440, height: 900 } });
 
-  test('main nav shows the five approved links and each navigates', async ({ page }) => {
+  test('main nav shows the six approved links and each navigates', async ({ page }) => {
     const errors = collectPageErrors(page);
     await page.goto('/');
     const header = page.locator('header');
@@ -114,6 +118,13 @@ test.describe('desktop navigation', () => {
     // A More page marks the More button active.
     await page.goto('/tokenomics');
     await expect(header.locator('nav[aria-label="Main"] button')).toHaveClass(/bg-gold\/20/);
+    // Free Mint Tasks is a main-nav item now: it marks the main-nav
+    // link active and does NOT mark the desktop More button active.
+    await page.goto('/free-mint-tasks');
+    const tasks = header.getByRole('link', { name: 'Free Mint Tasks', exact: true });
+    await expect(tasks).toHaveAttribute('aria-current', 'page');
+    await expect(tasks).toHaveClass(/bg-gold\/20/);
+    await expect(header.locator('nav[aria-label="Main"] button')).not.toHaveClass(/bg-gold\/20/);
     expectNoPageErrors(errors);
   });
 });
@@ -167,6 +178,11 @@ test.describe('mobile bottom navigation', () => {
       await expect(sheet.getByText(heading, { exact: true })).toBeVisible();
     }
     await expect(sheet.getByRole('link', { name: 'Admin Panel', exact: true })).toHaveCount(0);
+    // Free Mint Tasks stays in the mobile More sheet (Explore group):
+    // the mobile bottom bar has no room for a sixth item.
+    await expect(
+      sheet.getByRole('link', { name: 'Free Mint Tasks', exact: true }),
+    ).toBeVisible();
     await sheet.getByRole('link', { name: 'Tokenomics', exact: true }).click();
     await expect(page).toHaveURL(/\/tokenomics$/);
     expectNoPageErrors(errors);

@@ -27,11 +27,13 @@ export function Layout() {
   const isAdminWallet =
     IS_ADMIN_CONFIGURED && isConnected && address?.toLowerCase() === ADMIN_ADDRESS;
 
-  // Approved information architecture (30 Nov 2026). Five items in the
-  // main nav; everything else lives in the grouped More menu.
+  // Approved information architecture (30 Nov 2026), updated the same
+  // day: six items in the main nav; Free Mint Tasks sits after Genesis
+  // Mint. Everything else lives in the grouped More menu.
   const NAV_MAIN: NavItem[] = [
     { to: '/', label: t('common.nav.home') },
     { to: '/mint', label: t('common.nav.genesisMint') },
+    { to: '/free-mint-tasks', label: t('common.nav.freeMintTasks') },
     { to: '/presale', label: t('common.nav.tokenPresale') },
     { to: '/marketplace', label: t('common.nav.marketplace') },
     { to: '/dashboard', label: t('common.nav.dashboard') },
@@ -74,8 +76,22 @@ export function Layout() {
       : []),
   ];
 
+  // Free Mint Tasks lives in the desktop main nav (after Genesis Mint),
+  // so the desktop More menu drops it from Explore to avoid showing the
+  // same link twice on desktop. The mobile More sheet keeps it, because
+  // the mobile bottom bar has no room for a sixth item. One shared group
+  // list (MORE_GROUPS), one filter for the desktop variant.
+  const DESKTOP_MORE_GROUPS: NavGroup[] = MORE_GROUPS.map((group) => ({
+    ...group,
+    items: group.items.filter((item) => item.to !== '/free-mint-tasks'),
+  })).filter((group) => group.items.length > 0);
+
   const MORE_PATHS = MORE_GROUPS.flatMap((g) => g.items.map((i) => i.to));
+  const DESKTOP_MORE_PATHS = DESKTOP_MORE_GROUPS.flatMap((g) =>
+    g.items.map((i) => i.to),
+  );
   const isMoreActive = MORE_PATHS.includes(location.pathname);
+  const isDesktopMoreActive = DESKTOP_MORE_PATHS.includes(location.pathname);
 
   // Mobile bottom nav: Home, Mint, Marketplace, Dashboard, More.
   // The More button opens the same grouped menu as a sheet above it.
@@ -94,9 +110,9 @@ export function Layout() {
     if (moreOpen) setMoreOpen(false);
   }
 
-  const renderMoreGroups = (onNavigate: () => void) => (
+  const renderMoreGroups = (groups: NavGroup[], onNavigate: () => void) => (
     <>
-      {MORE_GROUPS.map((group, gi) => (
+      {groups.map((group, gi) => (
         <div key={group.heading} className={gi === 0 ? '' : 'mt-2 border-t border-line pt-2'}>
           <p className="px-3 pb-1 pt-2 text-[11px] font-bold uppercase tracking-[0.18em] text-gold">
             {group.heading}
@@ -169,14 +185,14 @@ export function Layout() {
                 onClick={() => setMoreOpen((v) => !v)}
                 aria-expanded={moreOpen}
                 className={`whitespace-nowrap rounded-full px-1.5 py-2 text-sm font-semibold transition hover:text-white ${
-                  isMoreActive ? 'bg-gold/20 text-white' : 'text-platinum'
+                  isDesktopMoreActive ? 'bg-gold/20 text-white' : 'text-platinum'
                 }`}
               >
                 {t('common.nav.more')} {moreOpen ? '▴' : '▾'}
               </button>
               {moreOpen ? (
                 <div className="absolute right-0 mt-2 max-h-[75vh] w-72 overflow-y-auto rounded-[14px] border border-line bg-surface p-2 shadow-xl">
-                  {renderMoreGroups(() => setMoreOpen(false))}
+                  {renderMoreGroups(DESKTOP_MORE_GROUPS, () => setMoreOpen(false))}
                 </div>
               ) : null}
             </div>
@@ -317,7 +333,7 @@ export function Layout() {
             role="dialog"
             aria-label={t('common.nav.more')}
           >
-            {renderMoreGroups(() => setMoreOpen(false))}
+            {renderMoreGroups(MORE_GROUPS, () => setMoreOpen(false))}
             <div className="mt-3 flex items-center gap-3 border-t border-line pt-4">
               <LanguageSwitcher />
             </div>
