@@ -35,13 +35,16 @@ function AllocationRing({
 }) {
   const r = 80;
   const c = 2 * Math.PI * r;
-  let offset = 0;
-  const segments = GENESIS_ALLOCATIONS.map((a) => {
+  // Cumulative arc offsets, built without reassigning a variable
+  // (react-hooks/immutability): each segment starts where the
+  // previous one ended.
+  const segments = GENESIS_ALLOCATIONS.reduce<
+    ((typeof GENESIS_ALLOCATIONS)[number] & { len: number; offset: number })[]
+  >((acc, a) => {
     const len = (a.share / 100) * c;
-    const seg = { ...a, len, offset };
-    offset += len;
-    return seg;
-  });
+    const offset = acc.length === 0 ? 0 : acc[acc.length - 1].offset + acc[acc.length - 1].len;
+    return [...acc, { ...a, len, offset }];
+  }, []);
   const active = segments.find((s) => s.label === selected) ?? segments[0];
   const { t, dict } = useLanguage();
   const allocLabel = (label: string) =>

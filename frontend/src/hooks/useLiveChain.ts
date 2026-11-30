@@ -567,7 +567,7 @@ export function usePublicSaleLive() {
   const wallet = address ?? ZERO_ADDRESS;
   const sale = contractAddress('PublicSale');
 
-  const read = (functionName: string, args?: unknown[]) =>
+  const useRead = (functionName: string, args?: unknown[]) =>
     norm(
       useReadContract({
         address: sale,
@@ -579,7 +579,7 @@ export function usePublicSaleLive() {
       }),
       narrowBigint,
     );
-  const readBool = (functionName: string) =>
+  const useReadBool = (functionName: string) =>
     norm(
       useReadContract({
         address: sale,
@@ -591,17 +591,17 @@ export function usePublicSaleLive() {
       narrowBool,
     );
 
-  const claimsEnabled = readBool('claimsEnabled');
-  const launched = readBool('launched');
-  const salePaused = readBool('paused');
-  const priorityWindowOpen = readBool('priorityWindowOpen');
-  const isFunded = readBool('isFunded');
-  const totalClaims = read('totalClaims');
-  const totalAllocated = read('totalAllocated');
-  const totalReleased = read('totalReleased');
-  const totalRaised = read('totalRaised');
-  const remainingClaims = read('remainingClaims');
-  const priorityEnd = read('priorityEnd');
+  const claimsEnabled = useReadBool('claimsEnabled');
+  const launched = useReadBool('launched');
+  const salePaused = useReadBool('paused');
+  const priorityWindowOpen = useReadBool('priorityWindowOpen');
+  const isFunded = useReadBool('isFunded');
+  const totalClaims = useRead('totalClaims');
+  const totalAllocated = useRead('totalAllocated');
+  const totalReleased = useRead('totalReleased');
+  const totalRaised = useRead('totalRaised');
+  const remainingClaims = useRead('remainingClaims');
+  const priorityEnd = useRead('priorityEnd');
   const hasClaimed = norm(
     useReadContract({
       address: sale,
@@ -613,8 +613,8 @@ export function usePublicSaleLive() {
     }),
     narrowBool,
   );
-  const reservedTokens = read('reservedTokens', [wallet]);
-  const releasedTokens = read('releasedTokens', [wallet]);
+  const reservedTokens = useRead('reservedTokens', [wallet]);
+  const releasedTokens = useRead('releasedTokens', [wallet]);
 
   const refetchAll = () => {
     claimsEnabled.refetch();
@@ -726,7 +726,7 @@ export function useReferralLive() {
   // reads live from the v4 manager; the public-sale split reads "—"
   // (undefined) until the public sale is deployed and wired, because
   // no public-sale claim can exist before then.
-  const perSale = (functionName: string, perWallet: boolean) =>
+  const usePerSale = (functionName: string, perWallet: boolean) =>
     norm(
       useReadContract({
         address: manager,
@@ -738,16 +738,16 @@ export function useReferralLive() {
       }),
       narrowBigint,
     );
-  const presaleWithdrawable = perSale('presaleWithdrawable', true);
-  const publicSaleWithdrawable = perSale('publicSaleWithdrawable', true);
-  const presaleEarned = perSale('presaleEarned', true);
-  const publicSaleEarned = perSale('publicSaleEarned', true);
-  const presaleReferralCount = perSale('presaleReferralCount', true);
-  const publicSaleReferralCount = perSale('publicSaleReferralCount', true);
-  const totalPresaleReferrals = perSale('totalPresaleReferrals', false);
-  const totalPublicSaleReferrals = perSale('totalPublicSaleReferrals', false);
-  const totalPresaleCommissionsPaid = perSale('totalPresaleCommissionsPaid', false);
-  const totalPublicSaleCommissionsPaid = perSale('totalPublicSaleCommissionsPaid', false);
+  const presaleWithdrawable = usePerSale('presaleWithdrawable', true);
+  const publicSaleWithdrawable = usePerSale('publicSaleWithdrawable', true);
+  const presaleEarned = usePerSale('presaleEarned', true);
+  const publicSaleEarned = usePerSale('publicSaleEarned', true);
+  const presaleReferralCount = usePerSale('presaleReferralCount', true);
+  const publicSaleReferralCount = usePerSale('publicSaleReferralCount', true);
+  const totalPresaleReferrals = usePerSale('totalPresaleReferrals', false);
+  const totalPublicSaleReferrals = usePerSale('totalPublicSaleReferrals', false);
+  const totalPresaleCommissionsPaid = usePerSale('totalPresaleCommissionsPaid', false);
+  const totalPublicSaleCommissionsPaid = usePerSale('totalPublicSaleCommissionsPaid', false);
 
   const refetchAll = () => {
     withdrawable.refetch();

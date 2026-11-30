@@ -22,7 +22,11 @@ export function useResetTxOnAccountChange(
 ) {
   const prevAddress = useRef(address);
   const resetRef = useRef(reset);
-  resetRef.current = reset;
+  // Keep the latest reset without reading a ref during render
+  // (react-hooks/refs): update it in an effect instead.
+  useEffect(() => {
+    resetRef.current = reset;
+  });
   useEffect(() => {
     if (prevAddress.current !== address) {
       prevAddress.current = address;

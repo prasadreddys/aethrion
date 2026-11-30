@@ -6,5 +6,7 @@ dist/
 artifacts/
 cache/
 coverage/
+test-results/
+playwright-report/
 artwork/full-run/
 *.tsbuildinfo

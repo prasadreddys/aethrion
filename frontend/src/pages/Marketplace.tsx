@@ -594,9 +594,15 @@ function OfferRow({
   const { address } = useAccount();
   const { isConnected, isCorrectChain } = useChainGate();
   const market = marketAddress();
-  const expired =
-    offer.expiresAt > 0n &&
-    offer.expiresAt <= BigInt(Math.floor(Date.now() / 1000));
+  // Expiry is time-dependent: read the clock into state (ticking every
+  // 30 s) instead of calling Date.now() during render, which the
+  // react-hooks/purity rule forbids and which would go stale.
+  const [nowSec, setNowSec] = useState(() => Math.floor(Date.now() / 1000));
+  useEffect(() => {
+    const id = setInterval(() => setNowSec(Math.floor(Date.now() / 1000)), 30_000);
+    return () => clearInterval(id);
+  }, []);
+  const expired = offer.expiresAt > 0n && offer.expiresAt <= BigInt(nowSec);
   const isOfferer =
     address !== undefined &&
     offer.offerer.toLowerCase() === address.toLowerCase();
