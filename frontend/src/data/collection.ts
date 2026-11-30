@@ -86,7 +86,7 @@ export const ROADMAP = [
     title: 'Smart contracts',
     status: 'done' as const,
     detail:
-      'Seven v5 Genesis contracts written locally with 222 Foundry tests, all passing (30 November 2026). Deployed to BSC Testnet (chain 97) on 28 Nov 2026 and verified on Sourcify. Marketplace redeployed for the Genesis NFT on 30 November 2026.',
+      'Seven v5 Genesis contracts written locally with 252 Foundry tests, all passing (30 November 2026). Deployed to BSC Testnet (chain 97) on 28 Nov 2026 and verified on Sourcify. Marketplace redeployed for the Genesis NFT on 30 November 2026.',
   },
   {
     phase: 'Phase 4',
@@ -135,7 +135,7 @@ export const ROADMAP = [
     title: 'Security review',
     status: 'done' as const,
     detail:
-      'Full functional audit complete 26 Nov 2026: 222 Foundry tests passing (30 November 2026), Slither triaged, economics verified. No independent external audit exists yet. Redeployed contracts need a fresh audit before mainnet.',
+      'Full functional audit complete 26 Nov 2026: 252 Foundry tests passing (30 November 2026), Slither triaged, economics verified. No independent external audit exists yet. Redeployed contracts need a fresh audit before mainnet.',
   },
   {
     phase: 'Phase 11',

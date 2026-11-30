@@ -267,9 +267,9 @@ export const transparencyEn = {
     title: 'Security',
     index: '07 — What has been checked',
     intro:
-      'The contract test suite carries 222 Foundry tests, all passing (30 November 2026), covering Genesis mint limits, presale caps, referral rules, release accounting and vesting schedules.',
+      'The contract test suite carries 252 Foundry tests, all passing (30 November 2026), covering Genesis mint limits, presale caps, referral rules, release accounting and vesting schedules.',
     rows: [
-      { label: 'Foundry tests', value: '222 passed / 0 failed' },
+      { label: 'Foundry tests', value: '252 passed / 0 failed' },
       { label: 'Presale recovery', value: 'Capped at the unallocated remainder' },
       { label: 'Internal project review', value: 'Done — not an independent audit' },
       { label: 'Static analysis', value: 'Done — Slither, findings triaged (26 Nov 2026)' },
@@ -569,9 +569,9 @@ export const transparencyZh: typeof transparencyEn = {
     title: '安全',
     index: '07 — 已检查内容',
     intro:
-      '合约测试套件共有 222 项 Foundry 测试，全部通过（2026 年 11 月 30 日），覆盖创世铸造上限、预售上限、推荐规则、释放核算与归属计划。',
+      '合约测试套件共有 252 项 Foundry 测试，全部通过（2026 年 11 月 30 日），覆盖创世铸造上限、预售上限、推荐规则、释放核算与归属计划。',
     rows: [
-      { label: 'Foundry 测试', value: '222 通过 / 0 失败' },
+      { label: 'Foundry 测试', value: '252 通过 / 0 失败' },
       { label: '预售回收', value: '仅限未分配剩余部分' },
       { label: '内部项目审查', value: '已完成——非独立审计' },
       { label: '静态分析', value: '已完成——Slither，检查结果已分类（2026 年 11 月 26 日）' },

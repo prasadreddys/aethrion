@@ -143,7 +143,7 @@ export const commonEn = {
     'Phase 3': {
       title: 'Smart contracts',
       detail:
-        'Seven v5 Genesis contracts with 222 Foundry tests, all passing (30 November 2026). Deployed to BSC Testnet (chain 97) on 28 Nov 2026 and verified on Sourcify. Marketplace redeployed for the Genesis NFT on 30 November 2026.',
+        'Seven v5 Genesis contracts with 252 Foundry tests, all passing (30 November 2026). Deployed to BSC Testnet (chain 97) on 28 Nov 2026 and verified on Sourcify. Marketplace redeployed for the Genesis NFT on 30 November 2026.',
     },
     'Phase 4': {
       title: 'Website',
@@ -178,7 +178,7 @@ export const commonEn = {
     'Phase 10': {
       title: 'Security review',
       detail:
-        'Full functional audit complete 26 Nov 2026: 222 Foundry tests passing (30 November 2026), Slither triaged, economics verified. No independent external audit exists yet. Redeployed contracts need a fresh audit before mainnet.',
+        'Full functional audit complete 26 Nov 2026: 252 Foundry tests passing (30 November 2026), Slither triaged, economics verified. No independent external audit exists yet. Redeployed contracts need a fresh audit before mainnet.',
     },
     'Phase 11': {
       title: 'Genesis testnet deployment',
@@ -336,7 +336,7 @@ export const commonZh: typeof commonEn = {
     'Phase 3': {
       title: '智能合约',
       detail:
-        '七个 v5 创世合约，222 项 Foundry 测试全部通过（2026 年 11 月 30 日）。2026 年 11 月 28 日部署至 BSC 测试网（链 97），并在 Sourcify 上验证。市场合约已于 2026 年 11 月 30 日为创世 NFT 重新部署。',
+        '七个 v5 创世合约，252 项 Foundry 测试全部通过（2026 年 11 月 30 日）。2026 年 11 月 28 日部署至 BSC 测试网（链 97），并在 Sourcify 上验证。市场合约已于 2026 年 11 月 30 日为创世 NFT 重新部署。',
     },
     'Phase 4': {
       title: '网站',
@@ -371,7 +371,7 @@ export const commonZh: typeof commonEn = {
     'Phase 10': {
       title: '安全审查',
       detail:
-        '功能审计已于 2026 年 11 月 26 日完成：222 项 Foundry 测试全部通过（2026 年 11 月 30 日）、Slither 已分类、经济模型已验证。尚无独立外部审计。重新部署的合约在主网之前需要新的审计。',
+        '功能审计已于 2026 年 11 月 26 日完成：252 项 Foundry 测试全部通过（2026 年 11 月 30 日）、Slither 已分类、经济模型已验证。尚无独立外部审计。重新部署的合约在主网之前需要新的审计。',
     },
     'Phase 11': {
       title: '创世测试网部署',

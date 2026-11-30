@@ -27,7 +27,7 @@ export const docsEn = {
   },
   deployedTitle: 'Deployed on BSC Testnet',
   notDeployedBody:
-    'Seven Genesis contracts are deployed on BSC Testnet (chain 97). All seven are verified on Sourcify, and 222 Foundry tests pass (30 November 2026). No independent audit exists, and none is claimed.',
+    'Seven Genesis contracts are deployed on BSC Testnet (chain 97). All seven are verified on Sourcify, and 252 Foundry tests pass (30 November 2026). No independent audit exists, and none is claimed.',
   search: {
     label: 'Search the archive',
     placeholder:
@@ -79,7 +79,7 @@ export const docsEn = {
           linkLabel: 'See the contract register below',
         },
         {
-          title: 'Tests — 222 Foundry tests, all passing',
+          title: 'Tests — 252 Foundry tests, all passing',
           desc: 'Genesis mint limits, presale caps, referral rules, release accounting and vesting schedules. Static analysis ran during the 26 Nov 2026 review; findings were triaged. An independent audit is still to come; nothing is marketed as audited.',
           status: 'onSite',
           to: '/transparency',
@@ -259,7 +259,7 @@ export const docsEn = {
     },
     {
       q: 'Is AETHRION audited?',
-      a: 'No. The contract test suite has 222 Foundry tests, all passing, but no independent audit exists yet and none is claimed.',
+      a: 'No. The contract test suite has 252 Foundry tests, all passing, but no independent audit exists yet and none is claimed.',
     },
     {
       q: 'Where is the Genesis artwork?',
@@ -291,7 +291,7 @@ export const docsZh: typeof docsEn = {
   },
   deployedTitle: '已部署至 BSC 测试网',
   notDeployedBody:
-    '七个创世合约已部署至 BSC 测试网（链 97）。全部七个合约均已在 Sourcify 上验证，222 项 Foundry 测试全部通过（2026 年 11 月 30 日）。目前尚无独立审计，也未宣称有审计。',
+    '七个创世合约已部署至 BSC 测试网（链 97）。全部七个合约均已在 Sourcify 上验证，252 项 Foundry 测试全部通过（2026 年 11 月 30 日）。目前尚无独立审计，也未宣称有审计。',
   search: {
     label: '搜索档案',
     placeholder: '搜索档案 — 试试“预售”、“版税”或“归属”…',
@@ -342,7 +342,7 @@ export const docsZh: typeof docsEn = {
           linkLabel: '见下方的合约登记',
         },
         {
-          title: '测试 — 222 项 Foundry 测试，全部通过',
+          title: '测试 — 252 项 Foundry 测试，全部通过',
           desc: '创世铸造上限、预售上限、推荐规则、释放核算与归属计划。静态分析已在 2026 年 11 月 26 日审查期间进行，检查结果已分类。独立审计尚待进行；本站不以“已审计”进行宣传。',
           status: 'onSite',
           to: '/transparency',
@@ -522,7 +522,7 @@ export const docsZh: typeof docsEn = {
     },
     {
       q: 'AETHRION 经过审计吗？',
-      a: '没有。合约测试套件共有 222 项 Foundry 测试，全部通过，但目前尚无独立审计，也未宣称有审计。',
+      a: '没有。合约测试套件共有 252 项 Foundry 测试，全部通过，但目前尚无独立审计，也未宣称有审计。',
     },
     {
       q: '创世艺术品在哪里？',
