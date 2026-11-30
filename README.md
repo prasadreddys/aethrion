@@ -9,7 +9,7 @@ Launch is planned for 30 December 2026. That date is a plan, not a completed eve
 ## Status
 
 - Version 5 contracts are deployed on BSC Testnet (chain 97) and verified exact_match on Sourcify.
-- The Foundry suite passes 216 of 216 tests across 13 suites. This result was measured on 30 November 2026.
+- The Foundry suite passes 222 of 222 tests across 14 suites. This result was measured on 30 November 2026.
 - Seven vesting schedules exist on chain. They hold 850,000,000 $AETHR and start 30 December 2026 at 00:00 UTC.
 - The Marketplace was redeployed for the Genesis NFT on 30 November 2026. Its activation gate is closed. It opens only after mint and presale close.
 - No independent security audit exists. The project has had internal reviews (26 and 28 November 2026) and Slither static analysis. Nothing here is marketed as audited.
@@ -172,7 +172,7 @@ forge build
 forge test
 ```
 
-`forge test` runs the full suite: 216 tests across 13 suites. It passed 216 of 216 on 30 November 2026. Two of those tests read live testnet state through a fork. Their results depend on live state, so a future run can fail if live state moves. That is a test maintenance issue, not a contract defect.
+`forge test` runs the full suite: 222 tests across 14 suites. It passed 222 of 222 on 30 November 2026. Two of those tests read live testnet state through a fork. Their results depend on live state, so a future run can fail if live state moves. That is a test maintenance issue, not a contract defect.
 
 ### Frontend (React, TypeScript, Vite, Tailwind v4)
 
