@@ -29,6 +29,7 @@ export const marketplaceEn = {
   },
   gate: {
     title: 'Trading is not open yet',
+    launchDate: 'Trading opens 10 December 2026.',
     body: 'The marketplace activates only after the owner closes the NFT mint and the token presale and activates it. Until then every trading action reverts, and no NFT can be listed. Listing, buying and offers open the moment activation lands on-chain.',
     stepsTitle: 'Activation checklist',
     stepMint: 'NFT mint closed',
@@ -139,6 +140,7 @@ export const marketplaceZh: typeof marketplaceEn = {
   },
   gate: {
     title: '交易尚未开放',
+    launchDate: '交易将于 2026 年 12 月 10 日开放。',
     body: '只有在所有者关闭 NFT 铸造与代币预售并激活市场后，交易才会开放。在此之前，所有交易操作都会回滚，任何 NFT 都无法上架。激活一旦上链，上架、购买与报价即刻开放。',
     stepsTitle: '激活清单',
     stepMint: 'NFT 铸造已关闭',

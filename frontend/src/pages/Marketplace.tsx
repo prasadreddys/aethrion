@@ -1013,6 +1013,9 @@ export function MarketplacePage() {
         {activated !== true ? (
           <div className="mt-14 rounded-[4px] border border-gold-bright/40 bg-gold-bright/10 p-6 sm:p-8">
             <h2 className="text-2xl sm:text-3xl">{t('marketplace.gate.title')}</h2>
+            <p className="mt-3 text-lg font-semibold text-gold-bright">
+              {t('marketplace.gate.launchDate')}
+            </p>
             <p className="mt-3 max-w-3xl leading-relaxed text-muted">
               {t('marketplace.gate.body')}
             </p>
