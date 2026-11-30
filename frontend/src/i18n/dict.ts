@@ -22,6 +22,7 @@ import { aiAgentsEn, aiAgentsZh } from './pages/ai-agents';
 import { privacyEn, privacyZh } from './pages/privacy';
 import { termsEn, termsZh } from './pages/terms';
 import { marketplaceEn, marketplaceZh } from './pages/marketplace';
+import { freeMintTasksEn, freeMintTasksZh } from './pages/free-mint-tasks';
 
 export const en = {
   common: commonEn,
@@ -45,6 +46,7 @@ export const en = {
   privacy: privacyEn,
   terms: termsEn,
   marketplace: marketplaceEn,
+  freeMintTasks: freeMintTasksEn,
 };
 
 export const zh: typeof en = {
@@ -69,6 +71,7 @@ export const zh: typeof en = {
   privacy: privacyZh,
   terms: termsZh,
   marketplace: marketplaceZh,
+  freeMintTasks: freeMintTasksZh,
 };
 
 export type Dict = typeof en;

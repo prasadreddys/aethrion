@@ -1,41 +1,90 @@
 import { useState } from 'react';
 import { Link, NavLink, Outlet, useLocation } from 'react-router-dom';
+import { useAccount } from 'wagmi';
 import { WalletButton } from './WalletButton';
 import { LanguageSwitcher, useLanguage } from '../i18n';
 
+// Admin visibility gate for the nav. Same rule as the Admin page
+// itself: the connected wallet must be VITE_ADMIN_ADDRESS. That
+// address is the admin wallet (0xFB92…, ADM-1), which is also
+// OWNER_ADDRESS — the two are the same wallet, so the nav link and
+// the page gate can never disagree. When no wallet is connected, or
+// the wallet is not the admin, the Admin Panel link is hidden
+// entirely (not just disabled). The Admin page still enforces access
+// on its own — this is only the nav visibility.
+const ADMIN_ADDRESS = (import.meta.env.VITE_ADMIN_ADDRESS ?? '').trim().toLowerCase();
+const IS_ADMIN_CONFIGURED = ADMIN_ADDRESS !== '';
+
+type NavItem = { to: string; label: string };
+type NavGroup = { heading: string; items: NavItem[] };
+
 export function Layout() {
   const { t, dict } = useLanguage();
-  const [open, setOpen] = useState(false);
   const [moreOpen, setMoreOpen] = useState(false);
   const location = useLocation();
+  const { address, isConnected } = useAccount();
 
-  const NAV = [
+  const isAdminWallet =
+    IS_ADMIN_CONFIGURED && isConnected && address?.toLowerCase() === ADMIN_ADDRESS;
+
+  // Approved information architecture (30 Nov 2026). Five items in the
+  // main nav; everything else lives in the grouped More menu.
+  const NAV_MAIN: NavItem[] = [
     { to: '/', label: t('common.nav.home') },
-    { to: '/mint', label: t('common.nav.mint') },
-    { to: '/presale', label: t('common.nav.presale') },
+    { to: '/mint', label: t('common.nav.genesisMint') },
+    { to: '/presale', label: t('common.nav.tokenPresale') },
     { to: '/marketplace', label: t('common.nav.marketplace') },
     { to: '/dashboard', label: t('common.nav.dashboard') },
-    { to: '/tokenomics', label: t('common.nav.tokenomics') },
-    { to: '/referrals', label: t('common.nav.referrals') },
-    { to: '/roadmap', label: t('common.nav.roadmap') },
-    { to: '/transparency', label: t('common.nav.transparency') },
-    { to: '/docs', label: t('common.nav.docs') },
-    { to: '/admin', label: t('common.nav.admin') },
-    { to: '/public-sale', label: t('common.nav.publicSale') },
-    { to: '/vesting', label: t('common.nav.vesting') },
-    { to: '/community', label: t('common.nav.community') },
-    { to: '/treasury', label: t('common.nav.treasury') },
-    { to: '/liquidity', label: t('common.nav.liquidity') },
-    { to: '/governance', label: t('common.nav.governance') },
-    { to: '/ai-agents', label: t('common.nav.aiAgents') },
   ];
 
-  // Seven main links: the eighth (Transparency) lives under More.
-  // Eight links overflow the 1280px container once the wallet is
-  // connected (measured connected content 1307px vs 1270px at 1280px
-  // viewport), clipping Disconnect at the viewport edge.
-  const NAV_MAIN = NAV.slice(0, 7);
-  const NAV_MORE = NAV.slice(7);
+  const MORE_GROUPS: NavGroup[] = [
+    {
+      heading: t('common.nav.groups.explore'),
+      items: [
+        { to: '/tokenomics', label: t('common.nav.tokenomics') },
+        { to: '/referrals', label: t('common.nav.referrals') },
+        { to: '/free-mint-tasks', label: t('common.nav.freeMintTasks') },
+        { to: '/ai-agents', label: t('common.nav.aiAgents') },
+        { to: '/community', label: t('common.nav.community') },
+        { to: '/roadmap', label: t('common.nav.roadmap') },
+        { to: '/governance', label: t('common.nav.governance') },
+      ],
+    },
+    {
+      heading: t('common.nav.groups.finance'),
+      items: [
+        { to: '/public-sale', label: t('common.nav.publicSale') },
+        { to: '/vesting', label: t('common.nav.vesting') },
+        { to: '/treasury', label: t('common.nav.treasury') },
+        { to: '/liquidity', label: t('common.nav.liquidity') },
+        { to: '/transparency', label: t('common.nav.transparency') },
+      ],
+    },
+    {
+      heading: t('common.nav.groups.resources'),
+      items: [{ to: '/docs', label: t('common.nav.documentation') }],
+    },
+    ...(isAdminWallet
+      ? [
+          {
+            heading: t('common.nav.groups.administration'),
+            items: [{ to: '/admin', label: t('common.nav.adminPanel') }],
+          },
+        ]
+      : []),
+  ];
+
+  const MORE_PATHS = MORE_GROUPS.flatMap((g) => g.items.map((i) => i.to));
+  const isMoreActive = MORE_PATHS.includes(location.pathname);
+
+  // Mobile bottom nav: Home, Mint, Marketplace, Dashboard, More.
+  // The More button opens the same grouped menu as a sheet above it.
+  const BOTTOM_NAV: NavItem[] = [
+    { to: '/', label: t('common.nav.home') },
+    { to: '/mint', label: t('common.nav.mint') },
+    { to: '/marketplace', label: t('common.nav.marketplace') },
+    { to: '/dashboard', label: t('common.nav.dashboard') },
+  ];
 
   // Close the "More" menu when the route changes.
   const currentPath = location.pathname;
@@ -45,8 +94,34 @@ export function Layout() {
     if (moreOpen) setMoreOpen(false);
   }
 
+  const renderMoreGroups = (onNavigate: () => void) => (
+    <>
+      {MORE_GROUPS.map((group, gi) => (
+        <div key={group.heading} className={gi === 0 ? '' : 'mt-2 border-t border-line pt-2'}>
+          <p className="px-3 pb-1 pt-2 text-[11px] font-bold uppercase tracking-[0.18em] text-gold">
+            {group.heading}
+          </p>
+          {group.items.map((item) => (
+            <NavLink
+              key={item.to}
+              to={item.to}
+              onClick={onNavigate}
+              className={({ isActive }) =>
+                `block rounded-lg px-3 py-2 text-sm font-semibold ${
+                  isActive ? 'bg-gold/20 text-white' : 'text-platinum hover:text-white'
+                }`
+              }
+            >
+              {item.label}
+            </NavLink>
+          ))}
+        </div>
+      ))}
+    </>
+  );
+
   return (
-    <div className="flex min-h-screen flex-col bg-ink text-platinum-bright">
+    <div className="flex min-h-screen flex-col bg-ink pb-16 text-platinum-bright xl:pb-0">
       {/* PERF-08: skip link — first focusable element, visible on focus. */}
       <a
         href="#main-content"
@@ -77,6 +152,7 @@ export function Layout() {
               <NavLink
                 key={item.to}
                 to={item.to}
+                end={item.to === '/'}
                 className={({ isActive }) =>
                   `rounded-full px-1.5 py-2 text-sm font-semibold transition ${
                     isActive
@@ -92,76 +168,27 @@ export function Layout() {
               <button
                 onClick={() => setMoreOpen((v) => !v)}
                 aria-expanded={moreOpen}
-                className="whitespace-nowrap rounded-full px-1.5 py-2 text-sm font-semibold text-platinum transition hover:text-white"
+                className={`whitespace-nowrap rounded-full px-1.5 py-2 text-sm font-semibold transition hover:text-white ${
+                  isMoreActive ? 'bg-gold/20 text-white' : 'text-platinum'
+                }`}
               >
-                {t('common.nav.more')} ▾
+                {t('common.nav.more')} {moreOpen ? '▴' : '▾'}
               </button>
               {moreOpen ? (
-                <div className="absolute right-0 mt-2 w-48 rounded-[14px] border border-line bg-surface p-2 shadow-xl">
-                  {NAV_MORE.map((item) => (
-                    <NavLink
-                      key={item.to}
-                      to={item.to}
-                      onClick={() => setMoreOpen(false)}
-                      className={({ isActive }) =>
-                        `block rounded-lg px-3 py-2 text-sm font-semibold ${
-                          isActive
-                            ? 'bg-gold/20 text-white'
-                            : 'text-platinum hover:text-white'
-                        }`
-                      }
-                    >
-                      {item.label}
-                    </NavLink>
-                  ))}
+                <div className="absolute right-0 mt-2 max-h-[75vh] w-72 overflow-y-auto rounded-[14px] border border-line bg-surface p-2 shadow-xl">
+                  {renderMoreGroups(() => setMoreOpen(false))}
                 </div>
               ) : null}
             </div>
           </nav>
 
-          <div className="hidden shrink-0 items-center gap-2 md:flex">
-            <LanguageSwitcher />
+          <div className="flex shrink-0 items-center gap-2">
+            <span className="hidden sm:block">
+              <LanguageSwitcher />
+            </span>
             <WalletButton />
           </div>
-
-          <button
-            className="rounded-lg border border-line bg-surface px-3 py-2 text-sm font-semibold xl:hidden"
-            onClick={() => setOpen((v) => !v)}
-            aria-expanded={open}
-            aria-label={t('common.nav.toggleMenu')}
-          >
-            {open ? t('common.nav.close') : t('common.nav.menu')}
-          </button>
         </div>
-
-        {open ? (
-          <div className="border-t border-line bg-ink px-5 py-4 xl:hidden">
-            <nav className="grid grid-cols-2 gap-1" aria-label={t('common.nav.mobileNav')}>
-              {NAV.map((item) => (
-                <NavLink
-                  key={item.to}
-                  to={item.to}
-                  onClick={() => setOpen(false)}
-                  className={({ isActive }) =>
-                    `rounded-lg px-3 py-2 text-sm font-semibold ${
-                      isActive
-                        ? 'bg-gold/20 text-white'
-                        : 'text-platinum hover:text-white'
-                    }`
-                  }
-                >
-                  {item.label}
-                </NavLink>
-              ))}
-            </nav>
-            <div className="mt-4 flex flex-wrap items-center gap-3 border-t border-line pt-4">
-              <LanguageSwitcher />
-              <div className="md:hidden">
-                <WalletButton />
-              </div>
-            </div>
-          </div>
-        ) : null}
       </header>
 
       <main key={location.pathname} id="main-content" tabIndex={-1} className="flex-1">
@@ -279,6 +306,53 @@ export function Layout() {
           </p>
         </div>
       </footer>
+
+      {/* Mobile bottom navigation (replaces the old hamburger grid).
+          Five items: Home, Mint, Marketplace, Dashboard, More. The More
+          button opens the same grouped menu as a sheet above the bar. */}
+      <div className="fixed inset-x-0 bottom-0 z-40 xl:hidden">
+        {moreOpen ? (
+          <div
+            className="max-h-[70vh] overflow-y-auto border-t border-line bg-ink px-5 py-4"
+            role="dialog"
+            aria-label={t('common.nav.more')}
+          >
+            {renderMoreGroups(() => setMoreOpen(false))}
+            <div className="mt-3 flex items-center gap-3 border-t border-line pt-4">
+              <LanguageSwitcher />
+            </div>
+          </div>
+        ) : null}
+        <nav
+          className="grid grid-cols-5 border-t border-line bg-ink/95 backdrop-blur"
+          aria-label={t('common.nav.mobileNav')}
+        >
+          {BOTTOM_NAV.map((item) => (
+            <NavLink
+              key={item.to}
+              to={item.to}
+              end={item.to === '/'}
+              className={({ isActive }) =>
+                `flex flex-col items-center gap-0.5 px-1 py-3 text-xs font-semibold transition ${
+                  isActive ? 'text-gold' : 'text-platinum hover:text-white'
+                }`
+              }
+            >
+              {item.label}
+            </NavLink>
+          ))}
+          <button
+            type="button"
+            onClick={() => setMoreOpen((v) => !v)}
+            aria-expanded={moreOpen}
+            className={`flex flex-col items-center gap-0.5 px-1 py-3 text-xs font-semibold transition hover:text-white ${
+              isMoreActive ? 'text-gold' : 'text-platinum'
+            }`}
+          >
+            {t('common.nav.more')} {moreOpen ? '▴' : '▾'}
+          </button>
+        </nav>
+      </div>
     </div>
   );
 }

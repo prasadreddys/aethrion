@@ -10,7 +10,7 @@ import { LanguageProvider, useLanguage } from './i18n';
 
 // PERF-01 / LOW-13: every route except Home is lazy-loaded, so the
 // first paint ships only the shell + Home instead of one 991 kB chunk
-// containing all 19 routes. Pages use named exports, so each lazy()
+// containing all 20 routes. Pages use named exports, so each lazy()
 // maps the named export to default. Home stays eager: it is the
 // landing route and the fallback would flash on every first load.
 const MintPage = lazy(() => import('./pages/Mint').then((m) => ({ default: m.MintPage })));
@@ -32,6 +32,7 @@ const AIAgentsPage = lazy(() => import('./pages/AIAgents').then((m) => ({ defaul
 const PrivacyPage = lazy(() => import('./pages/Privacy').then((m) => ({ default: m.PrivacyPage })));
 const TermsPage = lazy(() => import('./pages/Terms').then((m) => ({ default: m.TermsPage })));
 const MarketplacePage = lazy(() => import('./pages/Marketplace').then((m) => ({ default: m.MarketplacePage })));
+const FreeMintTasksPage = lazy(() => import('./pages/FreeMintTasks').then((m) => ({ default: m.FreeMintTasksPage })));
 import './index.css';
 
 const queryClient = new QueryClient({
@@ -93,6 +94,7 @@ ReactDOM.createRoot(document.getElementById('root')!).render(
                 <Route path="privacy" element={<PrivacyPage />} />
                 <Route path="terms" element={<TermsPage />} />
                 <Route path="marketplace" element={<MarketplacePage />} />
+                <Route path="free-mint-tasks" element={<FreeMintTasksPage />} />
                 <Route path="*" element={<NotFound />} />
               </Route>
             </Routes>
