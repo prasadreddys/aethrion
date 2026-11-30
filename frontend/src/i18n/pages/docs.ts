@@ -27,7 +27,7 @@ export const docsEn = {
   },
   deployedTitle: 'Deployed on BSC Testnet',
   notDeployedBody:
-    'Five Genesis contracts are deployed on BSC Testnet (chain 97). All five are verified on Sourcify, and 168 Foundry tests pass. No independent audit exists, and none is claimed.',
+    'Seven Genesis contracts are deployed on BSC Testnet (chain 97). All seven are verified on Sourcify, and 222 Foundry tests pass (30 November 2026). No independent audit exists, and none is claimed.',
   search: {
     label: 'Search the archive',
     placeholder:
@@ -56,7 +56,7 @@ export const docsEn = {
       entries: [
         {
           title: 'Architecture and Technical Specification',
-          desc: 'System overview, tokenomics, NFT collection, the five Genesis smart contracts, mint and presale flows, website plan, security model, test plan and deployment plan. Economics verified by computation.',
+          desc: 'System overview, tokenomics, NFT collection, the seven Genesis smart contracts, mint and presale flows, website plan, security model, test plan and deployment plan. Economics verified by computation.',
           status: 'repository',
         },
         {
@@ -69,17 +69,17 @@ export const docsEn = {
     {
       numeral: 'II',
       name: 'Smart Contracts',
-      tagline: 'Five modules, deployed on BSC Testnet.',
+      tagline: 'Seven modules, deployed on BSC Testnet.',
       entries: [
         {
-          title: 'The five Genesis contracts',
-          desc: 'AethrionToken, AethrionGenesisNFT, GenesisPresale, PublicSale, ReferralManager, VestingTreasury. OpenZeppelin libraries, reentrancy guards, role-based access control. ABIs are compiled from the contract output, never hand-written.',
+          title: 'The seven Genesis contracts',
+          desc: 'AethrionToken, AethrionGenesisNFT, GenesisPresale, PublicSale, ReferralManager, VestingTreasury, Marketplace. OpenZeppelin libraries, reentrancy guards, role-based access control. ABIs are compiled from the contract output, never hand-written.',
           status: 'onSite',
           to: '#register',
           linkLabel: 'See the contract register below',
         },
         {
-          title: 'Tests — 168 Foundry tests, all passing',
+          title: 'Tests — 222 Foundry tests, all passing',
           desc: 'Genesis mint limits, presale caps, referral rules, release accounting and vesting schedules. Static analysis ran during the 26 Nov 2026 review; findings were triaged. An independent audit is still to come; nothing is marketed as audited.',
           status: 'onSite',
           to: '/transparency',
@@ -150,8 +150,8 @@ export const docsEn = {
       tagline: 'Who controls what, and what is not claimed.',
       entries: [
         {
-          title: 'Treasury and multisig',
-          desc: 'Treasury custody sits with the deployer wallet as placeholder until a multisig is set up. Team vesting: 12-month cliff, then 36-month linear release. The multisig setup is still open.',
+          title: 'Treasury and owner wallet',
+          desc: 'Treasury custody sits with the owner wallet, the sole owner of all contracts (decision D3, 28 November 2026); no multisig is planned. Team vesting: 12-month cliff, then 36-month linear release; all 7 schedules were created on-chain on 30 November 2026.',
           status: 'onSite',
           to: '/transparency',
           linkLabel: 'See vesting and treasury',
@@ -253,7 +253,7 @@ export const docsEn = {
     },
     {
       q: 'Is AETHRION audited?',
-      a: 'No. The contract test suite has 168 Foundry tests, all passing, but no independent audit exists yet and none is claimed.',
+      a: 'No. The contract test suite has 222 Foundry tests, all passing, but no independent audit exists yet and none is claimed.',
     },
     {
       q: 'Where is the Genesis artwork?',
@@ -285,7 +285,7 @@ export const docsZh: typeof docsEn = {
   },
   deployedTitle: '已部署至 BSC 测试网',
   notDeployedBody:
-    '五个创世合约已部署至 BSC 测试网（链 97）。全部五个合约均已在 Sourcify 上验证，168 项 Foundry 测试全部通过。目前尚无独立审计，也未宣称有审计。',
+    '七个创世合约已部署至 BSC 测试网（链 97）。全部七个合约均已在 Sourcify 上验证，222 项 Foundry 测试全部通过（2026 年 11 月 30 日）。目前尚无独立审计，也未宣称有审计。',
   search: {
     label: '搜索档案',
     placeholder: '搜索档案 — 试试“预售”、“版税”或“归属”…',
@@ -313,7 +313,7 @@ export const docsZh: typeof docsEn = {
       entries: [
         {
           title: '架构与技术规范',
-          desc: '系统概览、代币经济学、NFT 系列、五个创世智能合约、铸造与预售流程、网站规划、安全模型、测试计划与部署计划。经济模型已通过计算验证。',
+          desc: '系统概览、代币经济学、NFT 系列、七个创世智能合约、铸造与预售流程、网站规划、安全模型、测试计划与部署计划。经济模型已通过计算验证。',
           status: 'repository',
         },
         {
@@ -326,17 +326,17 @@ export const docsZh: typeof docsEn = {
     {
       numeral: 'II',
       name: '智能合约',
-      tagline: '五个模块，已部署至 BSC 测试网。',
+      tagline: '七个模块，已部署至 BSC 测试网。',
       entries: [
         {
-          title: '五个创世合约',
-          desc: 'AethrionToken、AethrionGenesisNFT、GenesisPresale、PublicSale、ReferralManager、VestingTreasury。使用 OpenZeppelin 库、重入保护与基于角色的访问控制。ABI 由合约输出编译生成，绝非手写。',
+          title: '七个创世合约',
+          desc: 'AethrionToken、AethrionGenesisNFT、GenesisPresale、PublicSale、ReferralManager、VestingTreasury、Marketplace。使用 OpenZeppelin 库、重入保护与基于角色的访问控制。ABI 由合约输出编译生成，绝非手写。',
           status: 'onSite',
           to: '#register',
           linkLabel: '见下方的合约登记',
         },
         {
-          title: '测试 — 168 项 Foundry 测试，全部通过',
+          title: '测试 — 222 项 Foundry 测试，全部通过',
           desc: '创世铸造上限、预售上限、推荐规则、释放核算与归属计划。静态分析已在 2026 年 11 月 26 日审查期间进行，检查结果已分类。独立审计尚待进行；本站不以“已审计”进行宣传。',
           status: 'onSite',
           to: '/transparency',
@@ -407,8 +407,8 @@ export const docsZh: typeof docsEn = {
       tagline: '谁控制什么，以及未宣称什么。',
       entries: [
         {
-          title: '金库与多签',
-          desc: '金库由部署者钱包暂时代持，直至多签建立。团队归属：12 个月锁定期，之后 36 个月线性释放。多签设置尚待完成。',
+          title: '金库与所有者钱包',
+          desc: '金库由所有者钱包持有，所有者钱包是所有合约的唯一所有者（D3 决定，2026 年 11 月 28 日）；无多签计划。团队归属：12 个月锁定期，之后 36 个月线性释放；7 项计划已于 2026 年 11 月 30 日在链上创建。',
           status: 'onSite',
           to: '/transparency',
           linkLabel: '查看归属与金库',
@@ -510,7 +510,7 @@ export const docsZh: typeof docsEn = {
     },
     {
       q: 'AETHRION 经过审计吗？',
-      a: '没有。合约测试套件共有 168 项 Foundry 测试，全部通过，但目前尚无独立审计，也未宣称有审计。',
+      a: '没有。合约测试套件共有 222 项 Foundry 测试，全部通过，但目前尚无独立审计，也未宣称有审计。',
     },
     {
       q: '创世艺术品在哪里？',

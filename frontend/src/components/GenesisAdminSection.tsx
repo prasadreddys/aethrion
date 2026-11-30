@@ -1,6 +1,8 @@
-import { useWriteContract, useWaitForTransactionReceipt } from 'wagmi';
+import { useEffect, useRef } from 'react';
+import { useAccount, useWriteContract, useWaitForTransactionReceipt } from 'wagmi';
 import { useLanguage } from '../i18n';
 import { CONTRACT_ABIS, CONTRACT_ADDRESSES, GENESIS_CONTRACTS_DEPLOYED } from '../config/contracts';
+import { useResetTxOnAccountChange } from '../hooks/useResetTxOnAccountChange';
 import {
   formatBnb,
   formatTokenAmount,
@@ -25,17 +27,34 @@ function PauseControl({
   pauseLabel: string;
   unpauseLabel: string;
 }) {
+  const { address: connectedAddress } = useAccount();
   const tx = useWriteContract();
   const receipt = useWaitForTransactionReceipt({ hash: tx.data });
   const busy = tx.isPending || receipt.isLoading;
   const disabled = address === undefined || paused === undefined || busy;
+  // W4-05: the admin tx had no double-submit guard (paid mint and
+  // claims do). Same synchronous ref pattern.
+  const txInFlight = useRef(false);
+  useEffect(() => {
+    if (receipt.isSuccess || receipt.isError || tx.isError) {
+      txInFlight.current = false;
+    }
+  }, [receipt.isSuccess, receipt.isError, tx.isError]);
+  // W4-03: discard in-flight tx state if the wallet disconnects or
+  // switches accounts mid-transaction (see useResetTxOnAccountChange).
+  useResetTxOnAccountChange(connectedAddress, () => {
+    tx.reset();
+    txInFlight.current = false;
+  });
   return (
     <div className="rounded-[14px] border border-line bg-panel p-5">
       <button
         type="button"
         disabled={disabled}
         onClick={() => {
+          if (txInFlight.current) return;
           if (address) {
+            txInFlight.current = true;
             tx.writeContract({
               address,
               abi: abi as never,
@@ -57,6 +76,8 @@ function PauseControl({
         isConfirming={receipt.isLoading}
         isConfirmed={receipt.isSuccess}
         error={tx.error}
+        isReverted={receipt.isError}
+        receiptError={receipt.error}
       />
     </div>
   );
@@ -66,11 +87,12 @@ function PauseControl({
  * Genesis monitoring on the Admin page: read-only live rows for the
  * three Genesis contracts plus pause controls for the NFT and the
  * presale. Controls render only when the contracts are deployed and
- * the connected wallet is the configured admin wallet. The
- * ReferralManager has no pause function by design, so no control
- * exists for it. Multisig administration does not exist yet.
+ * the connected wallet is the OWNER wallet (ADM-1: the admin wallet
+ * is not the contract owner, so its pause transactions would revert).
+ * The ReferralManager has no pause function by design, so no control
+ * exists for it. No multisig is planned (decision D3).
  */
-export function GenesisAdminSection({ isAdminWallet }: { isAdminWallet: boolean }) {
+export function GenesisAdminSection({ isOwnerWallet }: { isOwnerWallet: boolean }) {
   const { t } = useLanguage();
   const mintLive = useGenesisMintLive();
   const presaleLive = useGenesisPresaleLive();
@@ -138,7 +160,7 @@ export function GenesisAdminSection({ isAdminWallet }: { isAdminWallet: boolean 
 
       <h2 className="mt-12 text-3xl">{t('admin.genesis.controls.title')}</h2>
       <p className="mt-3 max-w-3xl text-sm text-muted">{t('admin.genesis.controls.intro')}</p>
-      {GENESIS_CONTRACTS_DEPLOYED && isAdminWallet ? (
+      {GENESIS_CONTRACTS_DEPLOYED && isOwnerWallet ? (
         <div className="mt-6 grid gap-4 sm:grid-cols-2">
           <PauseControl
             address={nftAddress}

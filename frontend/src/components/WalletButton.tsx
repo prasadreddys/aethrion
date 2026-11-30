@@ -6,7 +6,7 @@ import {
   useSwitchChain,
 } from 'wagmi';
 import { bscTestnet } from 'wagmi/chains';
-import { isWalletConnectConfigured } from '../config/wagmi';
+import { isBinanceW3WInstalled, isWalletConnectConfigured } from '../config/wagmi';
 import { useLanguage } from '../i18n';
 
 function shortAddress(address: string) {
@@ -18,7 +18,9 @@ export function WalletButton() {
   const { address, isConnected, chainId } = useAccount();
   const { connect, connectors, error, isPending } = useConnect();
   const { disconnect } = useDisconnect();
-  const { switchChain, isPending: isSwitching } = useSwitchChain();
+  // W4-02: the switch error is surfaced next to the switch button
+  // (previously a rejected switch failed silently).
+  const { switchChain, isPending: isSwitching, error: switchError } = useSwitchChain();
   const [chooserOpen, setChooserOpen] = useState(false);
   const chooserRef = useRef<HTMLDivElement>(null);
 
@@ -63,21 +65,33 @@ export function WalletButton() {
             <p className="px-3 pb-2 pt-1 text-xs font-bold uppercase tracking-[0.18em] text-muted">
               {t('common.wallet.chooseWallet')}
             </p>
-            {connectors.map((connector) => (
-              <button
-                key={connector.id}
-                role="menuitem"
-                onClick={() => {
-                  setChooserOpen(false);
-                  connect({ connector });
-                }}
-                disabled={isPending}
-                className="flex w-full items-center justify-between rounded-lg px-3 py-2 text-left text-sm font-semibold text-platinum transition hover:bg-gold/20 hover:text-white disabled:opacity-50"
-              >
-                <span>{connector.name}</span>
-                <span className="text-xs text-muted">{t('common.wallet.connectAction')}</span>
-              </button>
-            ))}
+            {connectors.map((connector) => {
+              // W4-06: the Binance Web3 Wallet entry is always in the
+              // connector list, but its provider exists only when the
+              // extension/app is installed. Disable the entry (with a
+              // "Not installed" label) instead of letting the click
+              // fail with a raw connector error.
+              const binanceMissing =
+                connector.id === 'binance-w3w' && !isBinanceW3WInstalled();
+              return (
+                <button
+                  key={connector.id}
+                  role="menuitem"
+                  onClick={() => {
+                    setChooserOpen(false);
+                    connect({ connector });
+                  }}
+                  disabled={isPending || binanceMissing}
+                  className="flex w-full items-center justify-between rounded-lg px-3 py-2 text-left text-sm font-semibold text-platinum transition hover:bg-gold/20 hover:text-white disabled:opacity-50"
+                >
+                  <span>
+                    {connector.name}
+                    {binanceMissing ? ` (${t('common.wallet.notInstalled')})` : ''}
+                  </span>
+                  <span className="text-xs text-muted">{t('common.wallet.connectAction')}</span>
+                </button>
+              );
+            })}
             {error ? (
               <p className="px-3 pb-1 pt-2 text-xs text-red-400">
                 {t('common.wallet.connectionFailed')}
@@ -129,6 +143,9 @@ export function WalletButton() {
           >
             {isSwitching ? t('common.wallet.switching') : t('common.wallet.switchToTestnet')}
           </button>
+          {switchError ? (
+            <p className="text-xs text-red-400">{t('common.wallet.switchFailed')}</p>
+          ) : null}
         </div>
       ) : (
         <p className="text-xs text-muted">{t('common.wallet.testnetLabel')}</p>

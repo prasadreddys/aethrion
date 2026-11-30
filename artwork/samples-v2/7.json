@@ -1,0 +1,51 @@
+{
+  "name": "AETHRION Genesis #7",
+  "description": "A Genesis Sentinel of the AETHRION ecosystem on BNB Smart Chain.",
+  "image": "ipfs://AETHRION/7.png",
+  "attributes": [
+    {
+      "trait_type": "Background",
+      "value": "Genesis Gold"
+    },
+    {
+      "trait_type": "Environment",
+      "value": "Orbital Ring"
+    },
+    {
+      "trait_type": "Character",
+      "value": "Genesis Prime"
+    },
+    {
+      "trait_type": "Armor",
+      "value": "Platinum Plate"
+    },
+    {
+      "trait_type": "Helmet",
+      "value": "Crown"
+    },
+    {
+      "trait_type": "Eyes",
+      "value": "Violet"
+    },
+    {
+      "trait_type": "Energy",
+      "value": "Violet Surge"
+    },
+    {
+      "trait_type": "Accessories",
+      "value": "Back Blades"
+    },
+    {
+      "trait_type": "Emblem",
+      "value": "Hexagon"
+    },
+    {
+      "trait_type": "Effects",
+      "value": "Aurora"
+    },
+    {
+      "trait_type": "Rarity",
+      "value": "Legendary"
+    }
+  ]
+}

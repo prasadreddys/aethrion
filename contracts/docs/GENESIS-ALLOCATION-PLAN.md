@@ -1,5 +1,7 @@
 # AETHRION Genesis — Allocation Plan
 
+> **HISTORICAL.** Superseded by the 2.0 9-way allocation (docs/AETHRION-2.0-Allocation-Ledger.md) and D3 (owner wallet only, no multisig). Do not use for funding or deployment.
+
 Date: 26 Nov 2026. Phase 3 (local development). No deployment has happened
 from this plan; every funding step below is a deploy-time action that needs
 its own approval at the Phase 5 gate.

@@ -37,14 +37,14 @@ export const transparencyEn = {
   locked: {
     heading: 'Nothing deployed yet',
     body1:
-      'All five Genesis contracts are written and tested locally. None is deployed to BSC Testnet or mainnet. Addresses, verified source links and BscScan entries appear here only after a real deployment.',
+      'All seven Genesis contracts are written and tested locally. None is deployed to BSC Testnet or mainnet. Addresses, verified source links and BscScan entries appear here only after a real deployment.',
     body2:
       'Every panel below is wired and ready — it fills with real chain data the moment the first transaction exists. No entry, hash or timestamp is shown until a real transaction exists.',
   },
   deployed: {
     heading: 'Deployed on BSC Testnet',
     body1:
-      'All five Genesis contracts are live on BSC Testnet (chain 97), deployed 26 Nov 2026. Every address below links to its verified source on BscScan and Sourcify.',
+      'All seven Genesis contracts are live on BSC Testnet (chain 97), deployed 28 Nov 2026. Every address below links to its verified source on BscScan and Sourcify.',
     body2:
       'Every panel below reads live chain data, except the Transaction details panels, which are not indexed yet. A value shown as — is still loading, never a placeholder.',
   },
@@ -145,10 +145,10 @@ export const transparencyEn = {
         name: 'VestingTreasury',
         file: 'contracts/src/VestingTreasury.sol',
         address: '0x6C0ce0f848855642d97B3D2a62895Be274a2315b',
-        role: 'Team vesting, treasury controls, multisig',
+        role: 'Team vesting, treasury controls, owner wallet',
         detail: [
           'Team vesting: 12-month cliff, then 36-month linear release. Holds the 100,000,000 team allocation. Treasury controls live here.',
-          'Treasury multisig setup and marketing vesting parameters are still open.',
+          'All 7 vesting schedules were created on-chain on 30 November 2026; marketing vesting parameters are set. No multisig is planned (decision D3).',
         ],
       },
     ],
@@ -189,12 +189,12 @@ export const transparencyEn = {
       {
         item: 'BscScan source verification',
         status: 'pending',
-        note: 'Source is verified on Sourcify (exact match) for all five Genesis contracts. BscScan verification is still open.',
+        note: 'Source is verified on Sourcify (exact match) for all seven Genesis contracts. BscScan verification is still open.',
       },
       {
         item: 'Testnet deployment',
         status: 'done',
-        note: 'All five Genesis contracts deployed to BSC Testnet (chain 97) on 26 Nov 2026.',
+        note: 'All seven Genesis contracts deployed to BSC Testnet (chain 97) on 28 Nov 2026.',
       },
       {
         item: 'Presale reserve funding',
@@ -207,14 +207,14 @@ export const transparencyEn = {
         note: 'Deployer 0x91E02A06659BC8512180A741D55e471cC0b66CdD funded the deployment.',
       },
       {
-        item: 'Treasury multisig',
-        status: 'tbc',
-        note: 'Treasury controls live in the Genesis VestingTreasury contract. The multisig setup is still open.',
+        item: 'Treasury ownership (D3)',
+        status: 'done',
+        note: 'Treasury controls live in the Genesis VestingTreasury contract. The owner wallet is the sole owner (decision D3, 28 November 2026); no multisig is planned.',
       },
       {
         item: 'Marketing vesting parameters',
-        status: 'tbc',
-        note: 'The marketing allocation vesting schedule is not set yet.',
+        status: 'done',
+        note: 'The marketing allocation vesting schedule (schedule 4) was created on-chain on 30 November 2026 (decision D4).',
       },
       {
         item: 'Whitepaper',
@@ -257,9 +257,9 @@ export const transparencyEn = {
     title: 'Security',
     index: '07 — What has been checked',
     intro:
-      'The contract test suite carries 168 Foundry tests, all passing, covering Genesis mint limits, presale caps, referral rules, release accounting and vesting schedules.',
+      'The contract test suite carries 222 Foundry tests, all passing (30 November 2026), covering Genesis mint limits, presale caps, referral rules, release accounting and vesting schedules.',
     rows: [
-      { label: 'Foundry tests', value: '168 passed / 0 failed' },
+      { label: 'Foundry tests', value: '222 passed / 0 failed' },
       { label: 'Presale recovery', value: 'Capped at the unallocated remainder' },
       { label: 'Internal project review', value: 'Done — not an independent audit' },
       { label: 'Static analysis', value: 'Done — Slither, findings triaged (26 Nov 2026)' },
@@ -301,7 +301,7 @@ export const transparencyEn = {
     body: 'No alerts are live yet. The watch list is planned to track large mints, presale claims, and referral payouts. Alerts are configured only against real on-chain events — none are invented here.',
   },
   footer:
-    'Open items: treasury multisig and marketing vesting parameters are to be confirmed; the whitepaper is coming soon. No independent audit exists yet, and none is claimed.',
+    'Open items: the whitepaper is coming soon. Treasury ownership is decided (D3, owner wallet only) and all 7 vesting schedules are created (D4). No independent audit exists yet, and none is claimed.',
 };
 
 export const transparencyZh: typeof transparencyEn = {
@@ -335,14 +335,14 @@ export const transparencyZh: typeof transparencyEn = {
   locked: {
     heading: '尚未部署',
     body1:
-      '五个创世合约均已在本地编写并测试。无一部署至 BSC 测试网或主网。地址、已验证源码链接与 BscScan 条目仅在真实部署后出现于此。',
+      '七个创世合约均已在本地编写并测试。无一部署至 BSC 测试网或主网。地址、已验证源码链接与 BscScan 条目仅在真实部署后出现于此。',
     body2:
       '下方每个面板均已接线就绪，首笔交易出现后即填入真实链上数据。在真实交易出现之前，不会显示任何条目、哈希或时间戳。',
   },
   deployed: {
     heading: '已部署至 BSC 测试网',
     body1:
-      '五个创世合约均已上线 BSC 测试网（链 97），部署于 2026 年 11 月 26 日。下方每个地址均可链接至 BscScan 与 Sourcify 的已验证源码。',
+      '七个创世合约均已上线 BSC 测试网（链 97），部署于 2026 年 11 月 28 日。下方每个地址均可链接至 BscScan 与 Sourcify 的已验证源码。',
     body2: '下方每个面板均读取实时链上数据，交易详情面板除外，该部分尚未索引。显示为 — 的数值正在加载中，绝非占位符。',
   },
   index: {
@@ -442,10 +442,10 @@ export const transparencyZh: typeof transparencyEn = {
         name: 'VestingTreasury',
         file: 'contracts/src/VestingTreasury.sol',
         address: '0x6C0ce0f848855642d97B3D2a62895Be274a2315b',
-        role: '团队归属、国库控制、多签',
+        role: '团队归属、国库控制、所有者钱包',
         detail: [
           '团队归属：12 个月锁定期，随后 36 个月线性释放。持有 100,000,000 枚团队分配代币。国库控制均在此合约中。',
-          '国库多签设置与市场归属参数尚待确定。',
+          '7 项归属计划已于 2026 年 11 月 30 日在链上创建；营销归属参数已确定。无多签计划（D3 决定）。',
         ],
       },
     ],
@@ -481,12 +481,12 @@ export const transparencyZh: typeof transparencyEn = {
       {
         item: 'BscScan 源码验证',
         status: 'pending',
-        note: '五个创世合约的源码均已在 Sourcify 上验证（完全匹配）。BscScan 验证仍在进行。',
+        note: '七个创世合约的源码均已在 Sourcify 上验证（完全匹配）。BscScan 验证仍在进行。',
       },
       {
         item: '测试网部署',
         status: 'done',
-        note: '五个创世合约已于 2026 年 11 月 26 日部署至 BSC 测试网（链 97）。',
+        note: '七个创世合约已于 2026 年 11 月 28 日部署至 BSC 测试网（链 97）。',
       },
       {
         item: '预售储备注资',
@@ -499,9 +499,9 @@ export const transparencyZh: typeof transparencyEn = {
         note: '部署钱包 0x91E02A06659BC8512180A741D55e471cC0b66CdD 为部署提供了资金。',
       },
       {
-        item: '国库多签',
-        status: 'tbc',
-        note: '国库控制位于创世 VestingTreasury 合约中。多签设置尚待决定。',
+        item: '国库所有权（D3）',
+        status: 'done',
+        note: '国库控制位于创世 VestingTreasury 合约中。所有者钱包是唯一所有者（D3 决定，2026 年 11 月 28 日）；无多签计划。',
       },
       {
         item: '市场归属参数',
@@ -549,9 +549,9 @@ export const transparencyZh: typeof transparencyEn = {
     title: '安全',
     index: '07 — 已检查内容',
     intro:
-      '合约测试套件共有 168 项 Foundry 测试，全部通过，覆盖创世铸造上限、预售上限、推荐规则、释放核算与归属计划。',
+      '合约测试套件共有 222 项 Foundry 测试，全部通过（2026 年 11 月 30 日），覆盖创世铸造上限、预售上限、推荐规则、释放核算与归属计划。',
     rows: [
-      { label: 'Foundry 测试', value: '168 通过 / 0 失败' },
+      { label: 'Foundry 测试', value: '222 通过 / 0 失败' },
       { label: '预售回收', value: '仅限未分配剩余部分' },
       { label: '内部项目审查', value: '已完成——非独立审计' },
       { label: '静态分析', value: '已完成——Slither，检查结果已分类（2026 年 11 月 26 日）' },
@@ -584,5 +584,5 @@ export const transparencyZh: typeof transparencyEn = {
     body: '目前尚无生效的提醒。关注列表计划追踪大额铸造、预售申领与推荐佣金。提醒仅针对真实链上事件配置，此处不虚构任何提醒。',
   },
   footer:
-    '待办事项：国库多签与市场归属参数有待确认；白皮书即将发布。目前尚无独立审计，也未宣称有审计。',
+    '待办事项：白皮书即将发布。国库所有权已决定（D3，仅所有者钱包），7 项归属计划均已创建（D4）。目前尚无独立审计，也未宣称有审计。',
 };

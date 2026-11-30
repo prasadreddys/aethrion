@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import { QRCodeSVG } from 'qrcode.react';
 import { useAccount, useSwitchChain, useWaitForTransactionReceipt, useWriteContract } from 'wagmi';
 import { bscTestnet } from 'wagmi/chains';
@@ -13,6 +13,7 @@ import {
 } from '../hooks/useLiveChain';
 import { LiveReadError } from '../components/LiveReadError';
 import { TxStatus } from '../components/TxStatus';
+import { useResetTxOnAccountChange } from '../hooks/useResetTxOnAccountChange';
 import {
   GenesisNotDeployedCard,
   GenesisStatRow,
@@ -36,7 +37,9 @@ export function ReferralsPage() {
   const { t, dict } = useLanguage();
   const { address, isConnected } = useAccount();
   const { isCorrectChain } = useChainGate();
-  const { switchChain, isPending: isSwitching } = useSwitchChain();
+  // W4-02: the switch error is surfaced under the switch button
+  // (previously a rejected switch failed silently).
+  const { switchChain, isPending: isSwitching, error: switchError } = useSwitchChain();
   const [copied, setCopied] = useState(false);
 
   const live = useReferralLive();
@@ -72,6 +75,20 @@ export function ReferralsPage() {
   const withdrawTx = useWriteContract();
   const withdrawReceipt = useWaitForTransactionReceipt({ hash: withdrawTx.data });
   const withdrawBusy = withdrawTx.isPending || withdrawReceipt.isLoading;
+  // W4-05: the withdraw had no double-submit guard (paid mint and
+  // claims do). Same synchronous ref pattern.
+  const withdrawInFlight = useRef(false);
+  useEffect(() => {
+    if (withdrawReceipt.isSuccess || withdrawReceipt.isError || withdrawTx.isError) {
+      withdrawInFlight.current = false;
+    }
+  }, [withdrawReceipt.isSuccess, withdrawReceipt.isError, withdrawTx.isError]);
+  // W4-03: discard in-flight tx state if the wallet disconnects or
+  // switches accounts mid-transaction (see useResetTxOnAccountChange).
+  useResetTxOnAccountChange(address, () => {
+    withdrawTx.reset();
+    withdrawInFlight.current = false;
+  });
   const withdrawReason = !GENESIS_CONTRACTS_DEPLOYED
     ? t('referrals.notDeployed.title')
     : !isConnected
@@ -112,14 +129,19 @@ export function ReferralsPage() {
 
   const switchAction =
     wrongNetwork ? (
-      <button
-        type="button"
-        onClick={() => switchChain({ chainId: bscTestnet.id })}
-        disabled={isSwitching}
-        className="mt-2 rounded-full border border-gold/60 bg-gold/10 px-4 py-1.5 text-xs font-bold text-platinum-bright transition disabled:opacity-50"
-      >
-        {isSwitching ? t('common.wallet.switching') : t('common.wallet.switchToTestnet')}
-      </button>
+      <div>
+        <button
+          type="button"
+          onClick={() => switchChain({ chainId: bscTestnet.id })}
+          disabled={isSwitching}
+          className="mt-2 rounded-full border border-gold/60 bg-gold/10 px-4 py-1.5 text-xs font-bold text-platinum-bright transition disabled:opacity-50"
+        >
+          {isSwitching ? t('common.wallet.switching') : t('common.wallet.switchToTestnet')}
+        </button>
+        {switchError ? (
+          <p className="mt-2 text-xs text-red-400">{t('common.wallet.switchFailed')}</p>
+        ) : null}
+      </div>
     ) : null;
 
   return (
@@ -276,7 +298,9 @@ export function ReferralsPage() {
               type="button"
               disabled={withdrawReason !== null}
               onClick={() => {
+                if (withdrawInFlight.current) return;
                 if (manager) {
+                  withdrawInFlight.current = true;
                   withdrawTx.writeContract({
                     address: manager,
                     abi: CONTRACT_ABIS.ReferralManager,
@@ -300,6 +324,8 @@ export function ReferralsPage() {
               isConfirming={withdrawReceipt.isLoading}
               isConfirmed={withdrawReceipt.isSuccess}
               error={withdrawTx.error}
+              isReverted={withdrawReceipt.isError}
+              receiptError={withdrawReceipt.error}
             />
             {withdrawReason ? (
               <p className="mt-3 text-xs text-muted">{withdrawReason}</p>

@@ -1,4 +1,7 @@
 // SPDX-License-Identifier: MIT
+// RETIRED v1 contract. The live minting path is AethrionGenesisNFT plus
+// the frontend, not this controller. Not deployed in v5. Kept for the v1
+// test suite only. Do not change the constants below: the v1 tests assert them.
 pragma solidity ^0.8.24;
 
 import {Ownable} from "@openzeppelin/contracts/access/Ownable.sol";

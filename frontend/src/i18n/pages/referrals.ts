@@ -41,8 +41,8 @@ export const referralsEn = {
     earnedSub: 'Lifetime commission, BNB',
     withdrawableLabel: 'Withdrawable',
     withdrawableSub: 'Ready to withdraw, BNB',
-    paidLabel: 'Paid out',
-    paidSub: 'Paid to this wallet, BNB',
+    paidLabel: 'Paid out (all referrers)',
+    paidSub: 'Protocol-wide total paid, BNB',
   },
   withdraw: {
     title: 'Withdraw commission',
@@ -133,8 +133,8 @@ export const referralsZh: typeof referralsEn = {
     earnedSub: '终身佣金，BNB',
     withdrawableLabel: '可提取',
     withdrawableSub: '可提取金额，BNB',
-    paidLabel: '已支付',
-    paidSub: '已支付到本钱包，BNB',
+    paidLabel: '已支付（全部推荐人）',
+    paidSub: '全协议已支付总额，BNB',
   },
   withdraw: {
     title: '提取佣金',

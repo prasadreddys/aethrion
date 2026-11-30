@@ -1,0 +1,51 @@
+{
+  "name": "AETHRION Genesis #3",
+  "description": "A Genesis Sentinel of the AETHRION ecosystem on BNB Smart Chain.",
+  "image": "ipfs://AETHRION/3.png",
+  "attributes": [
+    {
+      "trait_type": "Background",
+      "value": "Void Black"
+    },
+    {
+      "trait_type": "Environment",
+      "value": "Crystal Cavern"
+    },
+    {
+      "trait_type": "Character",
+      "value": "Vanguard"
+    },
+    {
+      "trait_type": "Armor",
+      "value": "Obsidian"
+    },
+    {
+      "trait_type": "Helmet",
+      "value": "Halo Ring"
+    },
+    {
+      "trait_type": "Eyes",
+      "value": "Icy Blue"
+    },
+    {
+      "trait_type": "Energy",
+      "value": "Violet Surge"
+    },
+    {
+      "trait_type": "Accessories",
+      "value": "None"
+    },
+    {
+      "trait_type": "Emblem",
+      "value": "Hexagon"
+    },
+    {
+      "trait_type": "Effects",
+      "value": "None"
+    },
+    {
+      "trait_type": "Rarity",
+      "value": "Common"
+    }
+  ]
+}

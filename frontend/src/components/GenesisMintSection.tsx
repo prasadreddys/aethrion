@@ -6,6 +6,7 @@ import { GENESIS_COLLECTION } from '../data/collection';
 import { useLanguage } from '../i18n';
 import { CONTRACT_ABIS, CONTRACT_ADDRESSES, GENESIS_CONTRACTS_DEPLOYED } from '../config/contracts';
 import { useChainGate, useGenesisMintLive } from '../hooks/useLiveChain';
+import { useResetTxOnAccountChange } from '../hooks/useResetTxOnAccountChange';
 import { LiveReadError } from './LiveReadError';
 import { TxStatus } from './TxStatus';
 import {
@@ -30,9 +31,11 @@ const QUICK_QTY = [1, 5, 10, 25];
  */
 export function GenesisMintSection() {
   const { t, dict } = useLanguage();
-  const { isConnected } = useAccount();
+  const { address, isConnected } = useAccount();
   const { isCorrectChain } = useChainGate();
-  const { switchChain, isPending: isSwitching } = useSwitchChain();
+  // W4-02: the switch error is surfaced under the switch button
+  // (previously a rejected switch failed silently).
+  const { switchChain, isPending: isSwitching, error: switchError } = useSwitchChain();
   const [qty, setQty] = useState(1);
 
   const live = useGenesisMintLive();
@@ -80,6 +83,16 @@ export function GenesisMintSection() {
   const freeTx = useWriteContract();
   const freeReceipt = useWaitForTransactionReceipt({ hash: freeTx.data });
   const freeBusy = freeTx.isPending || freeReceipt.isLoading;
+  // W4-05: the free mint had no double-submit guard (paid mint does).
+  // Same synchronous ref pattern: the button's disabled state only
+  // updates after a re-render, so a double click inside one render
+  // cycle could dispatch twice.
+  const freeInFlight = useRef(false);
+  useEffect(() => {
+    if (freeReceipt.isSuccess || freeReceipt.isError || freeTx.isError) {
+      freeInFlight.current = false;
+    }
+  }, [freeReceipt.isSuccess, freeReceipt.isError, freeTx.isError]);
   const freeReason = !GENESIS_CONTRACTS_DEPLOYED
     ? t('mint.genesis.reasons.notDeployed')
     : !isConnected
@@ -114,6 +127,15 @@ export function GenesisMintSection() {
       paidInFlight.current = false;
     }
   }, [paidReceipt.isSuccess, paidReceipt.isError, paidTx.isError]);
+  // W4-03: if the wallet disconnects or switches accounts while a
+  // mint is in flight, discard the in-flight tx state so the old
+  // account's mint is never shown as the new account's.
+  useResetTxOnAccountChange(address, () => {
+    freeTx.reset();
+    paidTx.reset();
+    freeInFlight.current = false;
+    paidInFlight.current = false;
+  });
   const maxQty =
     mintedPerWallet !== undefined
       ? Math.max(1, GENESIS_COLLECTION.maxPerWallet - Number(mintedPerWallet))
@@ -155,14 +177,19 @@ export function GenesisMintSection() {
 
   const switchAction =
     wrongNetwork ? (
-      <button
-        type="button"
-        onClick={() => switchChain({ chainId: bscTestnet.id })}
-        disabled={isSwitching}
-        className="mt-2 rounded-full border border-gold/60 bg-gold/10 px-4 py-1.5 text-xs font-bold text-platinum-bright transition disabled:opacity-50"
-      >
-        {isSwitching ? t('common.wallet.switching') : t('common.wallet.switchToTestnet')}
-      </button>
+      <div>
+        <button
+          type="button"
+          onClick={() => switchChain({ chainId: bscTestnet.id })}
+          disabled={isSwitching}
+          className="mt-2 rounded-full border border-gold/60 bg-gold/10 px-4 py-1.5 text-xs font-bold text-platinum-bright transition disabled:opacity-50"
+        >
+          {isSwitching ? t('common.wallet.switching') : t('common.wallet.switchToTestnet')}
+        </button>
+        {switchError ? (
+          <p className="mt-2 text-xs text-red-400">{t('common.wallet.switchFailed')}</p>
+        ) : null}
+      </div>
     ) : null;
 
   const statusLine = !isConnected
@@ -260,7 +287,9 @@ export function GenesisMintSection() {
             type="button"
             disabled={freeReason !== null}
             onClick={() => {
+              if (freeInFlight.current) return;
               if (nft) {
+                freeInFlight.current = true;
                 freeTx.writeContract({
                   address: nft,
                   abi: CONTRACT_ABIS.AethrionGenesisNFT,
@@ -282,6 +311,8 @@ export function GenesisMintSection() {
             isConfirming={freeReceipt.isLoading}
             isConfirmed={freeReceipt.isSuccess}
             error={freeTx.error}
+            isReverted={freeReceipt.isError}
+            receiptError={freeReceipt.error}
           />
           <p className="mt-3 text-xs text-muted">
             {freeReason ??
@@ -408,6 +439,8 @@ export function GenesisMintSection() {
             isConfirming={paidReceipt.isLoading}
             isConfirmed={paidReceipt.isSuccess}
             error={paidTx.error}
+            isReverted={paidReceipt.isError}
+            receiptError={paidReceipt.error}
           />
           {/* The note always renders one line, mirroring the left card: when
               paidReason is null the right card used to render nothing here,

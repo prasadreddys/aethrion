@@ -1,4 +1,7 @@
 // SPDX-License-Identifier: MIT
+// RETIRED v1 contract. Superseded by AethrionGenesisNFT.sol (50,000 NFTs).
+// Not deployed in v5. Kept for the v1 test suite only. Do not change the
+// constants below: the v1 tests assert them.
 pragma solidity ^0.8.24;
 
 import {ERC721} from "@openzeppelin/contracts/token/ERC721/ERC721.sol";

@@ -1,5 +1,7 @@
 # AETHRION Genesis — Migration Plan (audit fixes, 26 Nov 2026)
 
+> **HISTORICAL.** Superseded by the v5 fresh deployment on 28 November 2026. Do not execute any step in this plan. The multisig-first ordering in section 5 is superseded by D3 (owner wallet only, no multisig).
+
 Date: 26 Nov 2026. Status: PLAN ONLY. Nothing in this document has been
 executed, and no step in it executes without the user's explicit word.
 

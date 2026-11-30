@@ -1,4 +1,7 @@
 // SPDX-License-Identifier: MIT
+// RETIRED v1 contract (old presale: 150M allocation, unit sales).
+// Superseded by GenesisPresale.sol + PublicSale.sol. Not deployed in v5.
+// Kept for the v1 test suite only.
 pragma solidity ^0.8.24;
 
 import {Ownable} from "@openzeppelin/contracts/access/Ownable.sol";

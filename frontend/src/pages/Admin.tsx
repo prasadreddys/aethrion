@@ -1,6 +1,6 @@
 import { useAccount } from 'wagmi';
 import { PageHeader, NotDeployed } from '../components/ui';
-import { GENESIS_CONTRACTS_DEPLOYED } from '../config/contracts';
+import { GENESIS_CONTRACTS_DEPLOYED, OWNER_ADDRESS } from '../config/contracts';
 import { GenesisAdminSection } from '../components/GenesisAdminSection';
 import {
   formatBnb,
@@ -15,9 +15,12 @@ import { useLanguage } from '../i18n';
 // environment (never a secret, key, seed phrase or password). Empty means
 // admin access is not configured yet: no wallet is treated as admin.
 // This gate decides what the page SHOWS. It is not the enforcement for
-// a live admin action — the on-chain role check lands with deployment,
-// when contracts exist to check a role against. Until then every control
-// on this page is disabled regardless of who is connected.
+// a live admin action — the on-chain enforcement is the contract owner:
+// pause calls revert unless the connected wallet is the owner wallet
+// (deployer 0x91E02A06659BC8512180A741D55e471cC0b66CdD, decision D3).
+// The Genesis pause controls are therefore gated on the owner wallet,
+// not on the admin wallet: the admin wallet can monitor but cannot
+// pause. Ownership is never transferred by this page.
 const ADMIN_ADDRESS = (import.meta.env.VITE_ADMIN_ADDRESS ?? '').trim().toLowerCase();
 const IS_ADMIN_CONFIGURED = ADMIN_ADDRESS !== '';
 
@@ -26,6 +29,11 @@ export function AdminPage() {
   const { address, isConnected } = useAccount();
   const isAdminWallet =
     IS_ADMIN_CONFIGURED && isConnected && address?.toLowerCase() === ADMIN_ADDRESS;
+  // ADM-1: the pause controls need the OWNER wallet, not the admin
+  // wallet. The admin wallet (0xFB92…) is not the contract owner, so
+  // its pause transactions would revert on-chain.
+  const isOwnerWallet =
+    isConnected && address?.toLowerCase() === OWNER_ADDRESS.toLowerCase();
   // Live status reads from the Genesis contracts. Every row below has a
   // live Genesis read; there is no legacy panel on this page.
   const mintLive = useGenesisMintLive();
@@ -180,7 +188,7 @@ export function AdminPage() {
         </div>
 
         {/* Genesis monitoring + pause controls */}
-        <GenesisAdminSection isAdminWallet={isAdminWallet} />
+        <GenesisAdminSection isOwnerWallet={isOwnerWallet} />
 
         <h2 className="mt-12 text-3xl">{t('admin.events.title')}</h2>
         <div className="mt-6 rounded-[14px] border border-line bg-panel p-6">

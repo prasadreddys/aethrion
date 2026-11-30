@@ -1,17 +1,19 @@
 # AETHRION: Architecture and Technical Specification
 
-Living specification, updated 26 November 2026. Status: specification plus
-implementation. Five Genesis contracts are deployed on BSC Testnet
-(chain 97) and verified on Sourcify (168 Foundry tests passing,
-0 failing). The single active collection is AETHRION Genesis: 50,000 NFTs.
+Living specification, updated 30 November 2026. Status: specification plus
+implementation. Seven v5 Genesis contracts are deployed on BSC Testnet
+(chain 97) and verified on Sourcify (222 Foundry tests passing,
+0 failing, measured 30 November 2026 — 216 from the Phase 12 audit
+plus 6 audit-fix regression tests). The single active collection is
+AETHRION Genesis: 50,000 NFTs.
 
 ## 1. System overview
 
 AETHRION is a premium NFT and token ecosystem on BNB Smart Chain. Three layers carry the system:
 
-1. **On-chain layer.** Five Solidity modules. The chain is the source of truth for NFT ownership, token balances, mint supply and presale claims.
+1. **On-chain layer.** Seven Solidity modules. The chain is the source of truth for NFT ownership, token balances, mint supply and presale claims.
 2. **Application layer.** A premium website and dashboard (React + TypeScript + Tailwind, wagmi/viem), an admin panel, and — planned, not built — Cloudflare Workers + D1 for indexing, caching and presentation. Today the site is a static frontend; there is no Worker, no D1 database, and no backend code in the repo. The backend never overrides chain state.
-3. **Content layer.** No artwork or metadata has been published for the Genesis collection yet. No renders, no trait system, and no IPFS pinning exist for it.
+3. **Content layer.** All 50,000 artwork images and metadata are published to Cloudflare R2 and serving publicly; the tokenURI base URI was set on BSC Testnet on 28 November 2026. No trait system and no IPFS pinning exist for it.
 
 Network: BSC Testnet (chain 97) first for every contract. BSC Mainnet (chain 56) only after a security review and the user's explicit approval.
 
@@ -23,31 +25,33 @@ Allocation (exact, sums to 1,000,000,000):
 
 | Allocation | Tokens | Share |
 | --- | --- | --- |
-| Public presale | 50,000,000 | 5% |
-| Liquidity | 150,000,000 | 15% |
-| Ecosystem rewards | 250,000,000 | 25% |
-| Treasury and development | 150,000,000 | 15% |
+| Public sale | 50,000,000 | 5% |
+| Liquidity | 100,000,000 | 10% |
+| Ecosystem and builder grants | 200,000,000 | 20% |
+| Treasury and operations | 120,000,000 | 12% |
 | Team and contributors | 100,000,000 | 10% |
 | Marketing and partnerships | 50,000,000 | 5% |
-| Community and NFT rewards | 250,000,000 | 25% |
+| Community and Genesis rewards | 150,000,000 | 15% |
+| Protocol utility and adoption | 150,000,000 | 15% |
+| Strategic reserve | 80,000,000 | 8% |
 
 Presale (claim-based):
 
 - One unused Genesis Pass equals one claim: exactly 0.01 BNB for 50,000 $AETHR.
 - Maximum claims: 333. Maximum initial allocation: 16,650,000 tokens.
-- Presale reserve: 50,000,000 tokens. Unallocated remainder: 33,350,000 tokens, which open as a public round (667 claims at 0.015 BNB per 50,000 $AETHR, Standard holders first).
+- Presale reserve: 50,000,000 tokens. Unallocated remainder: 33,350,000 tokens, which fund the public sale — a separate deployed contract (`PublicSale`), not a mode of the presale: 667 claims at 0.015 BNB per 50,000 $AETHR.
 - Referral: 10% commission in BNB, paid only on successful claims. 0.001 BNB to the referrer, 0.009 BNB to the project.
 - Claims are gated by `claimsEnabled`, not by a time window. Release is 100% at launch, paid only to the original claimer.
 - Recovery of the presale remainder is capped at the unallocated amount.
 
-Minting pays no token rewards. The only way to receive $AETHR is the presale.
+Minting pays no token rewards. The only way to receive $AETHR before launch is a presale or public sale claim.
 
 Vesting:
 
 - Team: 12-month cliff, then 36-month linear release.
-- Treasury: held by the deployer wallet as placeholder until a multisig is set up.
-- Ecosystem and community: release mechanics are still open.
-- Liquidity: no liquidity is locked yet. Any future arrangement is documented with evidence.
+- Treasury: held by the owner wallet. Decision D3 (28 November 2026): owner wallet only, no multisig.
+- Ecosystem and community: all 7 vesting schedules were created on-chain on 30 November 2026 (decision D4), starting 30 December 2026; see the Allocation Ledger.
+- Liquidity: decision D6 (28 November 2026): PancakeSwap V2, 20,000,000 $AETHR + 6 BNB at 0.0000003 BNB per $AETHR, 12-month LP lock, created at launch.
 - Presale: 100% release at launch.
 - Every vesting contract exposes claimable amounts and release schedules.
 
@@ -55,14 +59,14 @@ Vesting:
 
 Supply: 50,000. Genesis Passes: 333, free, 1 per wallet. Standard NFTs: 49,667 at 0.002 BNB each. Free and paid count toward one combined cap of 25 NFTs per wallet. Only Genesis Pass NFTs qualify for the exclusive token presale.
 
-Artwork: no artwork has been published for the Genesis collection yet. The token URI base is not set, so no token metadata resolves today. The owner sets it with `setBaseURI` when artwork is ready. There is no trait system and no reveal mechanism for this collection.
+Artwork: all 50,000 artwork images and metadata are published to Cloudflare R2 and serving publicly. The token URI base was set with `setBaseURI` on BSC Testnet on 28 November 2026, so token metadata resolves. There is no trait system and no reveal mechanism for this collection.
 
-## 4. Smart contracts (five modules)
+## 4. Smart contracts (seven modules)
 
 All contracts use OpenZeppelin libraries at pinned versions, Solidity with Hardhat or Foundry, checks-effects-interactions, role-based access control, reentrancy guards, and safe NFT transfers. No unlimited admin mint. No hidden owner privileges. No private keys in frontend code.
 
 ### Contract A: AETHRION Token
-BEP-20 compatible ERC-20. Fixed 1B maximum supply, minted once at deployment. Genesis 7-way allocation (see section 2). No owner mint function. Verified source code.
+BEP-20 compatible ERC-20. Fixed 1B maximum supply, minted once at deployment. 2.0 9-way allocation (see section 2). No owner mint function. Verified source code.
 
 ### Contract B: AETHRION Genesis NFT
 ERC-721. Maximum supply 50,000: 333 Genesis Passes and 49,667 Standard NFTs. Token IDs, metadata URI, ownership, transfer, approval, EIP-2981 royalty interface (5% default, configurable up to 10%). One combined per-wallet cap of 25, free and paid together. Emergency pause.
@@ -74,7 +78,13 @@ Claim-based presale. One unused Genesis Pass equals one claim: exactly 0.01 BNB 
 Referral tracking and commission payment. 10% of each presale payment goes to the referrer: 0.001 BNB per claim, 0.009 BNB to the project. One permanent referrer per buyer. Self-referrals are rejected. Commissions are withdrawable by the referrer at any time. No pause function by design: commissions must never be frozen.
 
 ### Contract E: Vesting and Treasury
-Team vesting (12-month cliff, 36-month linear). Treasury controls. Holds the 100,000,000 team allocation. Multisig authorisation for sensitive operations. Transparent release schedules.
+Team vesting (12-month cliff, 36-month linear). Treasury controls. Holds the 100,000,000 team allocation. Owner-wallet authorisation for sensitive operations (decision D3, 28 November 2026: owner wallet only, no multisig). Transparent release schedules. All 7 vesting schedules were created on-chain on 30 November 2026 (decision D4); the contract holds 850,000,000 $AETHR.
+
+### Contract F: PublicSale
+Claim-based public sale. One claim equals 50,000 $AETHR for exactly 0.015 BNB. Maximum 667 claims, 33,350,000 tokens, funded from the presale remainder. Referral: 10% commission in BNB (0.0015 BNB to the referrer, 0.0135 BNB to the project). Claims gated by `claimsEnabled`. Launch is once-only and requires claims closed. Release pays only the original claimer. Emergency pause.
+
+### Contract G: Marketplace
+Secondary marketplace for the Genesis NFT. 2.5% fee, 5% default royalty (EIP-2981). Redeployed for the Genesis NFT on 30 November 2026 (`0x50374cdFd6f8F71A521F493259E13DFaf9B8Fa61`); activation gate is closed and no frontend UI exists yet.
 
 ## 5. Mint and presale flow
 
@@ -109,7 +119,7 @@ Release:
 
 Failure rule: a claim without an unused Genesis Pass fails. A second free claim from the same wallet fails. A self-referral fails. No duplicate claims are possible.
 
-## 6. Website and dashboard (10 pages)
+## 6. Website and dashboard (19 routes)
 
 Design system: premium black and platinum, metallic chrome, electric violet, icy blue highlights, cinematic 3D environments, sophisticated typography, minimal professional interface, original geometric AETHRION insignia. Mobile-first, responsive on desktop, tablet and mobile. Reduced-motion support. No generic templates.
 
@@ -122,7 +132,7 @@ Design system: premium black and platinum, metallic chrome, electric violet, icy
 7. Roadmap: milestones with verified completion status.
 8. Transparency: contract addresses, verified source code, supply data, presale allocations, vesting, liquidity information.
 9. Documentation: technical architecture, tokenomics, security information, FAQs, user guides.
-10. Admin Panel: live supply, presale allocation and proceeds, referral commissions, wallet activity, contract and security status, vesting schedules, event logs. Admin controls: pause Genesis NFT, pause presale. Multisig approval for sensitive treasury and ownership operations. Admin access is gated by a configured public admin wallet address (VITE_ADMIN_ADDRESS); the on-chain role check lands with deployment. No admin functions execute for ordinary users. No secret admin password in frontend source code.
+10. Admin Panel: live supply, presale allocation and proceeds, referral commissions, wallet activity, contract and security status, vesting schedules, event logs. Admin controls: pause Genesis NFT, pause presale. Owner-wallet approval for sensitive treasury and ownership operations (decision D3). Admin access is gated by a configured public admin wallet address (VITE_ADMIN_ADDRESS), set to 0xFB92c7612444d69f9C03d1a2bE937D64B21035E8 on 30 November 2026; the pause controls are additionally gated on the owner wallet, because only the owner wallet's pause transactions can succeed on-chain. No admin functions execute for ordinary users. No secret admin password in frontend source code.
 
 Hero animation: the brief asks for an original seamless cinematic video (MP4 and WebM, looping, mobile fallback). This is a Phase 6 decision: a generated video or a lightweight animated canvas/CSS alternative on the free tier. No video is claimed as done until a file exists and is reviewed.
 
@@ -136,18 +146,18 @@ Free tier only unless the user approves otherwise.
 - API and indexing: Cloudflare Workers — planned, not built.
 - Application records and indexed chain data: Cloudflare D1 — planned, not built.
 - Media storage where appropriate: Cloudflare R2 — planned, not built.
-- NFT artwork and metadata: none exists for the Genesis collection yet. IPFS pinning applies only once artwork is published.
+- NFT artwork and metadata: all 50,000 artwork images and metadata are published to Cloudflare R2; the tokenURI base URI was set on 28 November 2026. IPFS pinning does not exist for this collection.
 - Monitoring: blockchain event indexing, transaction verification, error monitoring, admin activity logs, contract health checks — planned, not built; the activity feed, event logs and admin monitoring currently have no data source.
 
 The blockchain remains the source of truth for ownership, balances, mint supply and transactions. Databases hold indexing, caching, analytics and presentation only.
 
 ## 8. Security model
 
-Controls: reentrancy protection, access control, safe arithmetic, input validation, wallet limit enforcement, supply enforcement, duplicate claim protection, safe NFT transfers, withdrawal protection, multisig treasury control, emergency pause, secure configuration, event emission, transaction monitoring, role separation.
+Controls: reentrancy protection, access control, safe arithmetic, input validation, wallet limit enforcement, supply enforcement, duplicate claim protection, safe NFT transfers, withdrawal protection, owner-wallet treasury control (D3), emergency pause, secure configuration, event emission, transaction monitoring, role separation.
 
 Attack surfaces audited: reentrancy, unauthorised minting, presale allocation overflow, NFT supply overflow, wallet limit bypass, payment manipulation, unauthorised withdrawals, metadata manipulation, privileged role abuse.
 
-Verification: 168 Foundry tests, all passing. Slither static analysis ran during the 26 Nov 2026 review; findings were triaged. An independent security audit is obtained before the contracts are publicly marketed as audited. No test is marked passed without execution.
+Verification: 222 Foundry tests, all passing (30 November 2026). Slither static analysis ran during the 26 and 28 November 2026 reviews; findings were triaged. An independent security audit is obtained before the contracts are publicly marketed as audited. No test is marked passed without execution.
 
 ## 9. Test plan (acceptance gates)
 
@@ -161,7 +171,7 @@ Frontend tests: wallet connect/disconnect, network switching, mint transactions,
 
 ## 10. Deployment plan
 
-Testnet deployment is complete (26 Nov 2026): five Genesis contracts deployed to BSC Testnet (97), source verified on Sourcify, every user flow exercised end to end in smoke tests. Deployment record: `contracts/deployments/testnet-97.json`. Deploy script: `contracts/script/DeployGenesis.s.sol`.
+Testnet v5 deployment is complete (28 November 2026): seven Genesis contracts deployed to BSC Testnet (97), source verified on Sourcify, every user flow exercised end to end in smoke tests. Marketplace redeployed for the Genesis NFT on 30 November 2026. Deployment record: `contracts/deployments/testnet-97.json`. Deploy script: `contracts/script/DeployGenesis.s.sol`.
 
 Next: security review, audit remediation, economic verification, launch readiness checklist.
 
@@ -171,15 +181,16 @@ Mint and presale public launch windows each need the user's explicit approval at
 
 ## 11. Risks and open decisions
 
-- Maximum Standard mint revenue at full sellout is 98.446 BNB, and maximum presale proceeds are 7.77 BNB. Total maximum primary revenue is 106.216 BNB before fees. The project economics are small by design; no income is promised.
+- Maximum Standard mint revenue at full sellout is 99.334 BNB (49,667 times 0.002). Maximum sale proceeds are 13.335 BNB (3.33 presale plus 10.005 public). Total maximum primary revenue is 112.669 BNB gross, before referral commissions and fees. The project economics are small by design; no income is promised.
 - No audit exists yet. Static analysis (Slither) ran on 26 Nov 2026 and its findings were triaged. Nothing is marketed as audited until an independent audit is complete.
 - No exchange listing, partnership, or liquidity lock is claimed. Any such claim needs verifiable evidence first.
-- Open decisions: deployer wallet and multisig setup, vesting beneficiaries, ecosystem and community parameters, liquidity venue and timing, Genesis token URI base, presale and mint public launch windows, project domain and GitHub repo name.
+- Decided: multisig is decided (D3, owner wallet only, no multisig). Vesting beneficiaries are decided (D4, 7 addresses, schedules created 30 November 2026). Community parameters are decided (D5). Liquidity venue and timing are decided (D6, PancakeSwap V2 at launch).
+- Open decisions: Genesis token URI base (set 28 November 2026, confirm on chain), presale and mint public launch windows, project domain and GitHub repo name.
 
 ## 12. Phase 1 completion checklist
 
 - [x] Architecture and technical specification (this document).
 - [x] Economics verified by computation against the Genesis specification.
-- [x] Repository created locally; no GitHub repo by owner choice.
+- [x] Repository created on GitHub at github.com/prasadreddys/aethrion.
 - [x] Brand identity: insignia, colour tokens, typography scale.
-- [ ] Development changelog started.
+- [x] Development changelog started (`CHANGELOG.md`).

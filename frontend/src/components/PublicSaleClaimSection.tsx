@@ -18,6 +18,7 @@ import {
 } from '../hooks/useLiveChain';
 import { LiveReadError } from './LiveReadError';
 import { TxStatus } from './TxStatus';
+import { useResetTxOnAccountChange } from '../hooks/useResetTxOnAccountChange';
 import { GenesisDetailRow } from './GenesisSections';
 
 const ZERO_ADDRESS = '0x0000000000000000000000000000000000000000' as const;
@@ -81,7 +82,9 @@ export function PublicSaleClaimSection() {
   const { t } = useLanguage();
   const { address, isConnected } = useAccount();
   const { isCorrectChain } = useChainGate();
-  const { switchChain, isPending: isSwitching } = useSwitchChain();
+  // W4-02: the switch error is surfaced under the switch button
+  // (previously a rejected switch failed silently).
+  const { switchChain, isPending: isSwitching, error: switchError } = useSwitchChain();
   const [searchParams] = useSearchParams();
   const refParam = searchParams.get('ref') ?? '';
   const [referrerInput, setReferrerInput] = useState(() => refParam);
@@ -219,6 +222,22 @@ export function PublicSaleClaimSection() {
   const releaseTx = useWriteContract();
   const releaseReceipt = useWaitForTransactionReceipt({ hash: releaseTx.data });
   const releaseBusy = releaseTx.isPending || releaseReceipt.isLoading;
+  // W4-05: the release had no double-submit guard (the claim does).
+  // Same synchronous ref pattern.
+  const releaseInFlight = useRef(false);
+  useEffect(() => {
+    if (releaseReceipt.isSuccess || releaseReceipt.isError || releaseTx.isError) {
+      releaseInFlight.current = false;
+    }
+  }, [releaseReceipt.isSuccess, releaseReceipt.isError, releaseTx.isError]);
+  // W4-03: discard in-flight tx state if the wallet disconnects or
+  // switches accounts mid-transaction (see useResetTxOnAccountChange).
+  useResetTxOnAccountChange(address, () => {
+    claimTx.reset();
+    releaseTx.reset();
+    claimInFlight.current = false;
+    releaseInFlight.current = false;
+  });
   const reservedTokens = live.reservedTokens.data;
   const releasedTokens = live.releasedTokens.data;
   const releaseReason = !isConnected
@@ -278,14 +297,19 @@ export function PublicSaleClaimSection() {
 
   const switchAction =
     wrongNetwork ? (
-      <button
-        type="button"
-        onClick={() => switchChain({ chainId: bscTestnet.id })}
-        disabled={isSwitching}
-        className="mt-2 rounded-full border border-gold/60 bg-gold/10 px-4 py-1.5 text-xs font-bold text-platinum-bright transition disabled:opacity-50"
-      >
-        {isSwitching ? t('common.wallet.switching') : t('common.wallet.switchToTestnet')}
-      </button>
+      <div>
+        <button
+          type="button"
+          onClick={() => switchChain({ chainId: bscTestnet.id })}
+          disabled={isSwitching}
+          className="mt-2 rounded-full border border-gold/60 bg-gold/10 px-4 py-1.5 text-xs font-bold text-platinum-bright transition disabled:opacity-50"
+        >
+          {isSwitching ? t('common.wallet.switching') : t('common.wallet.switchToTestnet')}
+        </button>
+        {switchError ? (
+          <p className="mt-2 text-xs text-red-400">{t('common.wallet.switchFailed')}</p>
+        ) : null}
+      </div>
     ) : null;
 
   return (
@@ -467,6 +491,8 @@ export function PublicSaleClaimSection() {
                   isConfirming={claimReceipt.isLoading}
                   isConfirmed={claimReceipt.isSuccess}
                   error={claimTx.error}
+                  isReverted={claimReceipt.isError}
+                  receiptError={claimReceipt.error}
                 />
                 {/* Note line always reserves two lines, so the buttons stay level even when one reason wraps and the other does not. */}
                 <p className="mt-3 min-h-8 text-xs text-muted">{claimReason}</p>
@@ -496,7 +522,9 @@ export function PublicSaleClaimSection() {
               type="button"
               disabled={releaseReason !== null}
               onClick={() => {
+                if (releaseInFlight.current) return;
                 if (publicSale) {
+                  releaseInFlight.current = true;
                   releaseTx.writeContract({
                     address: publicSale,
                     abi: CONTRACT_ABIS.PublicSale,
@@ -518,6 +546,8 @@ export function PublicSaleClaimSection() {
               isConfirming={releaseReceipt.isLoading}
               isConfirmed={releaseReceipt.isSuccess}
               error={releaseTx.error}
+              isReverted={releaseReceipt.isError}
+              receiptError={releaseReceipt.error}
             />
             {/* Note line always reserves two lines, so the buttons stay level even when one reason wraps and the other does not. */}
             <p className="mt-3 min-h-8 text-xs text-muted">{releaseReason}</p>

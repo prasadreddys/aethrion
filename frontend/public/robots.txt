@@ -1,0 +1,5 @@
+# AETHRION — The Genesis Protocol
+User-agent: *
+Allow: /
+
+Sitemap: https://aethrion.pages.dev/sitemap.xml

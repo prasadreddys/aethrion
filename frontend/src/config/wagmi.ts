@@ -35,13 +35,36 @@ function binanceW3WProvider(): EIP1193Provider | undefined {
   return w.binancew3w?.ethereum;
 }
 
+/**
+ * W4-06: the Binance entry in the connect menu is static, but the
+ * extension is commonly absent — clicking it then fails with a raw
+ * connector error. The menu disables the entry (with a "Not
+ * installed" label) when no Binance provider is present.
+ */
+export function isBinanceW3WInstalled(): boolean {
+  if (typeof window === 'undefined') return false;
+  const w = window as unknown as { binancew3w?: { ethereum?: unknown } };
+  return w.binancew3w?.ethereum !== undefined;
+}
+
 // WalletConnect is wired only when a project ID is supplied through
 // VITE_WALLETCONNECT_PROJECT_ID. Without it the app still builds and
 // injected wallets (MetaMask, Trust Wallet) keep working, and the UI
 // shows a clear "WalletConnect not configured" state.
 if (isWalletConnectConfigured) {
   connectors.push(
-    walletConnect({ projectId: WALLETCONNECT_PROJECT_ID }),
+    // W4-07: pass dApp metadata so the pairing modal shows AETHRION
+    // (name, icon, URL) instead of Reown defaults.
+    walletConnect({
+      projectId: WALLETCONNECT_PROJECT_ID,
+      metadata: {
+        name: 'AETHRION — The Genesis Protocol',
+        description:
+          'Genesis NFT collection and $AETHR token on BSC Testnet.',
+        url: 'https://aethrion.pages.dev',
+        icons: ['https://aethrion.pages.dev/aethrion-insignia.svg'],
+      },
+    }),
   );
 }
 

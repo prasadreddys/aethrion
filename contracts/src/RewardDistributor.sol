@@ -1,4 +1,8 @@
 // SPDX-License-Identifier: MIT
+// RETIRED v1 contract. Minting pays no token rewards in the Genesis spec.
+// The live community rewards design is in
+// docs/AETHRION-2.0-Community-Rewards-Design.md; its distributor contract is
+// Phase 2, not shipped. Not deployed in v5. Kept for the v1 test suite only.
 pragma solidity ^0.8.24;
 
 import {Ownable} from "@openzeppelin/contracts/access/Ownable.sol";

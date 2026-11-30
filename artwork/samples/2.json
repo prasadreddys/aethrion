@@ -1,0 +1,51 @@
+{
+  "name": "AETHRION Genesis #2",
+  "description": "A Genesis Sentinel of the AETHRION ecosystem on BNB Smart Chain.",
+  "image": "ipfs://AETHRION/2.png",
+  "attributes": [
+    {
+      "trait_type": "Background",
+      "value": "Nebula"
+    },
+    {
+      "trait_type": "Environment",
+      "value": "Throne"
+    },
+    {
+      "trait_type": "Character",
+      "value": "Sentinel"
+    },
+    {
+      "trait_type": "Armor",
+      "value": "Platinum Plate"
+    },
+    {
+      "trait_type": "Helmet",
+      "value": "Horned"
+    },
+    {
+      "trait_type": "Eyes",
+      "value": "White"
+    },
+    {
+      "trait_type": "Energy",
+      "value": "White Current"
+    },
+    {
+      "trait_type": "Accessories",
+      "value": "Chest Core"
+    },
+    {
+      "trait_type": "Emblem",
+      "value": "Monogram"
+    },
+    {
+      "trait_type": "Effects",
+      "value": "Light Rays"
+    },
+    {
+      "trait_type": "Rarity",
+      "value": "Rare"
+    }
+  ]
+}

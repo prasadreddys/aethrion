@@ -6,6 +6,9 @@
 export const commonEn = {
   tagline: 'The Genesis Protocol',
   brandAlt: 'AETHRION Shield Crest',
+  a11y: {
+    skipToContent: 'Skip to main content',
+  },
   nav: {
     home: 'Home',
     mint: 'Mint',
@@ -72,6 +75,9 @@ export const commonEn = {
     wrongNetwork: 'Wrong network. AETHRION targets BSC Testnet (chain 97).',
     switchToTestnet: 'Switch to BSC Testnet',
     switching: 'Switching…',
+    switchFailed:
+      'Network switch failed. Please switch to BSC Testnet (chain 97) in your wallet.',
+    notInstalled: 'Not installed',
     testnetLabel: 'BSC Testnet · chain 97',
   },
   status: {
@@ -92,6 +98,7 @@ export const commonEn = {
     confirmed: 'Confirmed on BSC Testnet.',
     viewTransaction: 'View transaction on BscScan',
     failed: 'Transaction failed.',
+    reverted: 'Transaction reverted on-chain.',
   },
   principles: [
     'Ownership verified on-chain.',
@@ -130,27 +137,27 @@ export const commonEn = {
     'Phase 2': {
       title: 'Genesis artwork',
       detail:
-        'No Genesis artwork is published yet. The collection is defined: 50,000 NFTs, 333 free Genesis Passes, 49,667 Standard NFTs. No renders, no trait system, and no base URI exist. Artwork is an open decision.',
+        'Artwork published: all 50,000 artwork images and metadata published to Cloudflare R2; tokenURI base URI set on BSC Testnet 28 Nov 2026. The collection is defined: 50,000 NFTs, 333 free Genesis Passes, 49,667 Standard NFTs.',
     },
     'Phase 3': {
       title: 'Smart contracts',
       detail:
-        'Five Genesis contracts written locally with 168 Foundry tests, all passing (26 Nov 2026 audit). Deployed to BSC Testnet (chain 97) on 26 Nov 2026 and verified on Sourcify.',
+        'Seven v5 Genesis contracts with 222 Foundry tests, all passing (30 November 2026). Deployed to BSC Testnet (chain 97) on 28 Nov 2026 and verified on Sourcify. Marketplace redeployed for the Genesis NFT on 30 November 2026.',
     },
     'Phase 4': {
       title: 'Website',
       detail:
-        'This site: 10 pages, wallet integration, live chain state from the deployed Genesis testnet contracts.',
+        'This site: 19 routes, wallet integration, live chain state from the deployed Genesis testnet contracts.',
     },
     'Phase 5': {
       title: 'Token and vesting',
       detail:
-        'A 1 billion Genesis token with a 9-way split, and a VestingTreasury with seven defined vesting schedules. No schedules exist yet on-chain; beneficiaries are an open decision. Deployed to BSC Testnet (chain 97) on 26 Nov 2026 and verified on Sourcify.',
+        'A 1 billion Genesis token with a 9-way split, and a VestingTreasury with seven vesting schedules. All 7 schedules were created on-chain on 30 November 2026 (decision D4), starting 30 December 2026. Deployed to BSC Testnet (chain 97) on 28 Nov 2026 and verified on Sourcify.',
     },
     'Phase 6': {
       title: 'Genesis presale and referrals',
       detail:
-        'Claim-based presale: 0.01 BNB per Genesis Pass for 50,000 tokens, 100% release at launch. Referral system: 10% commission in BNB, withdrawable by the referrer. Contracts deployed on BSC Testnet on 26 Nov 2026; claim, launch and release proven in smoke tests. Public launch needs approval.',
+        'Claim-based presale: 0.01 BNB per Genesis Pass for 50,000 tokens, 100% release at launch. Referral system: 10% commission in BNB, withdrawable by the referrer. Contracts deployed on BSC Testnet on 28 Nov 2026; claim, launch and release proven in smoke tests. Public launch needs approval.',
     },
     'Phase 7': {
       title: 'Genesis frontend',
@@ -165,17 +172,17 @@ export const commonEn = {
     'Phase 9': {
       title: 'Genesis metadata',
       detail:
-        'Set the tokenURI base URI so Genesis NFT metadata resolves. No artwork is published and no IPFS pinning exists yet. Needs the user’s decision.',
+        'TokenURI base URI set on BSC Testnet 28 Nov 2026; all 50,000 artwork images and metadata published to Cloudflare R2 and serving publicly.',
     },
     'Phase 10': {
       title: 'Security review',
       detail:
-        'Full functional audit complete 26 Nov 2026: 168 Foundry tests, Slither triaged, economics verified. No independent external audit exists yet. Redeployed contracts need a fresh audit before mainnet.',
+        'Full functional audit complete 26 Nov 2026: 222 Foundry tests passing (30 November 2026), Slither triaged, economics verified. No independent external audit exists yet. Redeployed contracts need a fresh audit before mainnet.',
     },
     'Phase 11': {
       title: 'Genesis testnet deployment',
       detail:
-        'Deployed to BSC Testnet (chain 97) on 26 Nov 2026, source verified on Sourcify, every user flow exercised end to end in smoke tests. The deployer wallet owns the contracts as a placeholder; multisig setup is still open.',
+        'Deployed to BSC Testnet (chain 97) on 28 Nov 2026, source verified on Sourcify, every user flow exercised end to end in smoke tests. The owner wallet is the sole owner of the contracts (decision D3, 28 November 2026); no multisig is planned.',
     },
     'Phase 12': {
       title: 'Mainnet and launch',
@@ -193,6 +200,9 @@ export const commonEn = {
 export const commonZh: typeof commonEn = {
   tagline: '创世协议',
   brandAlt: 'AETHRION 盾徽',
+  a11y: {
+    skipToContent: '跳到主要内容',
+  },
   nav: {
     home: '首页',
     mint: '铸造',
@@ -259,6 +269,8 @@ export const commonZh: typeof commonEn = {
     wrongNetwork: '网络错误。AETHRION 面向 BSC 测试网（链 97）。',
     switchToTestnet: '切换至 BSC 测试网',
     switching: '切换中…',
+    switchFailed: '网络切换失败。请在钱包中手动切换至 BSC 测试网（链 97）。',
+    notInstalled: '未安装',
     testnetLabel: 'BSC 测试网 · 链 97',
   },
   status: {
@@ -278,6 +290,7 @@ export const commonZh: typeof commonEn = {
     confirmed: '已在 BSC 测试网确认。',
     viewTransaction: '在 BscScan 查看交易',
     failed: '交易失败。',
+    reverted: '交易已在链上回滚。',
   },
   principles: [
     '所有权链上验证。',
@@ -316,27 +329,27 @@ export const commonZh: typeof commonEn = {
     'Phase 2': {
       title: '创世艺术品',
       detail:
-        '创世艺术品尚未发布。收藏系列已确定：50,000 个 NFT、333 张免费创世通行证、49,667 个标准 NFT。暂无渲染图、无特征体系、无基础 URI。艺术品方案待定。',
+        '艺术品已发布：全部 50,000 张艺术品图片与元数据已发布至 Cloudflare R2；tokenURI 基础 URI 已于 2026 年 11 月 28 日在 BSC 测试网上设置。收藏系列已确定：50,000 个 NFT、333 张免费创世通行证、49,667 个标准 NFT。',
     },
     'Phase 3': {
       title: '智能合约',
       detail:
-        '五个创世合约已在本地编写，168 项 Foundry 测试全部通过（2026 年 11 月 26 日审计）。2026 年 11 月 26 日部署至 BSC 测试网（链 97），并在 Sourcify 上验证。',
+        '七个 v5 创世合约，222 项 Foundry 测试全部通过（2026 年 11 月 30 日）。2026 年 11 月 28 日部署至 BSC 测试网（链 97），并在 Sourcify 上验证。市场合约已于 2026 年 11 月 30 日为创世 NFT 重新部署。',
     },
     'Phase 4': {
       title: '网站',
       detail:
-        '本站：10 个页面、钱包集成，链上实时状态来自已部署的创世测试网合约。',
+        '本站：19 个路由、钱包集成，链上实时状态来自已部署的创世测试网合约。',
     },
     'Phase 5': {
       title: '代币与归属',
       detail:
-        '10 亿枚创世代币，九向分配；归属金库已有七项归属计划定义。链上暂无归属计划，受益人待定。2026 年 11 月 26 日部署至 BSC 测试网（链 97），并在 Sourcify 上验证。',
+        '10 亿枚创世代币，九向分配；归属金库已有七项归属计划。7 项计划已于 2026 年 11 月 30 日在链上创建（D4 决定），起始时间为 2026 年 12 月 30 日。2026 年 11 月 28 日部署至 BSC 测试网（链 97），并在 Sourcify 上验证。',
     },
     'Phase 6': {
       title: '创世预售与推荐',
       detail:
-        '按申领预售：每张创世通行证 0.01 BNB 可申领 50,000 枚代币，上线时 100% 释放。推荐系统：10% BNB 佣金，由推荐人提取。合约已于 2026 年 11 月 26 日部署至 BSC 测试网；申领、上线与释放在冒烟测试中已验证。公开上线需批准。',
+        '按申领预售：每张创世通行证 0.01 BNB 可申领 50,000 枚代币，上线时 100% 释放。推荐系统：10% BNB 佣金，由推荐人提取。合约已于 2026 年 11 月 28 日部署至 BSC 测试网；申领、上线与释放在冒烟测试中已验证。公开上线需批准。',
     },
     'Phase 7': {
       title: '创世前端',
@@ -351,17 +364,17 @@ export const commonZh: typeof commonEn = {
     'Phase 9': {
       title: '创世元数据',
       detail:
-        '设置 tokenURI 基础 URI，使创世 NFT 元数据可解析。暂无已发布的艺术品，也无 IPFS 固定。需用户决定。',
+        'tokenURI 基础 URI 已于 2026 年 11 月 28 日在 BSC 测试网上设置；全部 50,000 张艺术品图片与元数据已发布至 Cloudflare R2 并可公开访问。',
     },
     'Phase 10': {
       title: '安全审查',
       detail:
-        '功能审计已于 2026 年 11 月 26 日完成：168 项 Foundry 测试、Slither 已分类、经济模型已验证。尚无独立外部审计。重新部署的合约在主网之前需要新的审计。',
+        '功能审计已于 2026 年 11 月 26 日完成：222 项 Foundry 测试全部通过（2026 年 11 月 30 日）、Slither 已分类、经济模型已验证。尚无独立外部审计。重新部署的合约在主网之前需要新的审计。',
     },
     'Phase 11': {
       title: '创世测试网部署',
       detail:
-        '已于 2026 年 11 月 26 日部署至 BSC 测试网（链 97），源码已在 Sourcify 上验证，全部用户流程已在冒烟测试中端到端演练。部署钱包暂以占位身份持有合约；多签设置仍待完成。',
+        '已于 2026 年 11 月 28 日部署至 BSC 测试网（链 97），源码已在 Sourcify 上验证，全部用户流程已在冒烟测试中端到端演练。所有者钱包是合约的唯一所有者（D3 决定，2026 年 11 月 28 日）；无多签计划。',
     },
     'Phase 12': {
       title: '主网与上线',

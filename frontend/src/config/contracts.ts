@@ -9,11 +9,12 @@ import PublicSaleAbi from '../abis/PublicSale.json';
 // fresh; same ABI.
 import AethrionGenesisTokenAbi from '../abis/AethrionToken.json';
 import GenesisVestingTreasuryAbi from '../abis/VestingTreasury.json';
+import MarketplaceAbi from '../abis/Marketplace.json';
 
 // ABIs are taken from the compiled contract output in
 // repo/contracts/out/. They are never hand-written here.
 //
-// Contract addresses: the six Genesis contracts, redeployed to BNB
+// Contract addresses: the seven Genesis contracts, redeployed to BNB
 // Smart Chain Testnet (chain 97) on 2026-11-28 (v5, Variant A, fresh
 // token — the AETHRION 2.0 deployment: 9-way allocation, PublicSale
 // contract, ReferralManager extended to both sales).
@@ -36,6 +37,12 @@ export const CONTRACT_ADDRESSES = {
   AethrionGenesisToken: '0xC26437FA1f94a05c776CB92f54E186d083B42cC6' as string | null,
   GenesisVestingTreasury: '0x6C0ce0f848855642d97B3D2a62895Be274a2315b' as string | null,
   PublicSale: '0x278ED98a9A44D7a4740F7d899795d4e3679748f5' as string | null,
+  // Marketplace (P9-1 wiring, 30 Nov 2026): redeployed 30 Nov 2026 for
+  // the Genesis NFT, fee 2.5%, feeRecipient the deployer. Activation
+  // gate is CLOSED (activated false) — the marketplace UI is not
+  // built yet, so this address + ABI is the wiring first step only.
+  // Deploy tx 0x4545a5da429213c3b2f592a354da6c2007cd348eff1e3333cbe13f968f8dcd2b.
+  Marketplace: '0x50374cdFd6f8F71A521F493259E13DFaf9B8Fa61' as string | null,
 } as const;
 
 export type ContractName = keyof typeof CONTRACT_ADDRESSES;
@@ -47,6 +54,7 @@ export const CONTRACT_ABIS = {
   PublicSale: PublicSaleAbi,
   AethrionGenesisToken: AethrionGenesisTokenAbi,
   GenesisVestingTreasury: GenesisVestingTreasuryAbi,
+  Marketplace: MarketplaceAbi,
 } as const;
 
 /**
@@ -57,7 +65,16 @@ export const CONTRACT_ABIS = {
  */
 export const GENESIS_DEPLOY_BLOCK = 145220682n;
 
-/** True only once all five Genesis contracts have real addresses. */
+/**
+ * The owner wallet (decision D3, 28 Nov 2026): the deployer wallet
+ * is the sole owner of every Genesis contract. No multisig is
+ * planned. On-chain pause calls revert for any other wallet, so the
+ * Admin page gates its pause controls on this address.
+ */
+export const OWNER_ADDRESS =
+  '0x91E02A06659BC8512180A741D55e471cC0b66CdD' as const;
+
+/** True only once all seven Genesis contracts have real addresses. */
 export const GENESIS_CONTRACTS_DEPLOYED =
   CONTRACT_ADDRESSES.AethrionGenesisNFT !== null &&
   CONTRACT_ADDRESSES.GenesisPresale !== null &&

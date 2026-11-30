@@ -1,4 +1,7 @@
 // SPDX-License-Identifier: MIT
+// Tests the RETIRED v1 system (AethrionNFT / MintController /
+// RewardDistributor), not the Genesis collection. Its 7,777 / 222 / 7,555
+// figures are correct for those contracts, not live spec.
 pragma solidity ^0.8.24;
 
 import {AethrionTestBase} from "./AethrionTestBase.sol";

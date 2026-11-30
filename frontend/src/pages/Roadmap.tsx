@@ -65,8 +65,11 @@ const CHAPTERS = [
 export function RoadmapPage() {
   const { t, dict } = useLanguage();
   const totalDone = ROADMAP.filter((m) => m.status === 'done').length;
-  const totalPending = ROADMAP.filter((m) => m.status === 'pending').length;
   const totalLocked = ROADMAP.filter((m) => m.status === 'locked').length;
+  // Pending is the remainder: no phase currently carries the 'pending'
+  // status (Phase 2 artwork completed 28 Nov 2026), so a direct
+  // === 'pending' filter would fail the literal-union type check.
+  const totalPending = ROADMAP.length - totalDone - totalLocked;
 
   return (
     <div>

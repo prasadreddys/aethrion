@@ -1,0 +1,24 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- AETHRION sitemap — static only (PERF-07). Per-page titles and
+     meta descriptions are still to come. -->
+<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
+  <url><loc>https://aethrion.pages.dev/</loc></url>
+  <url><loc>https://aethrion.pages.dev/mint</loc></url>
+  <url><loc>https://aethrion.pages.dev/presale</loc></url>
+  <url><loc>https://aethrion.pages.dev/public-sale</loc></url>
+  <url><loc>https://aethrion.pages.dev/referrals</loc></url>
+  <url><loc>https://aethrion.pages.dev/dashboard</loc></url>
+  <url><loc>https://aethrion.pages.dev/tokenomics</loc></url>
+  <url><loc>https://aethrion.pages.dev/vesting</loc></url>
+  <url><loc>https://aethrion.pages.dev/treasury</loc></url>
+  <url><loc>https://aethrion.pages.dev/liquidity</loc></url>
+  <url><loc>https://aethrion.pages.dev/governance</loc></url>
+  <url><loc>https://aethrion.pages.dev/roadmap</loc></url>
+  <url><loc>https://aethrion.pages.dev/transparency</loc></url>
+  <url><loc>https://aethrion.pages.dev/docs</loc></url>
+  <url><loc>https://aethrion.pages.dev/community</loc></url>
+  <url><loc>https://aethrion.pages.dev/ai-agents</loc></url>
+  <url><loc>https://aethrion.pages.dev/admin</loc></url>
+  <url><loc>https://aethrion.pages.dev/privacy</loc></url>
+  <url><loc>https://aethrion.pages.dev/terms</loc></url>
+</urlset>

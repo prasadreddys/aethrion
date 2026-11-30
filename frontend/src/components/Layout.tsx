@@ -46,6 +46,13 @@ export function Layout() {
 
   return (
     <div className="flex min-h-screen flex-col bg-ink text-platinum-bright">
+      {/* PERF-08: skip link — first focusable element, visible on focus. */}
+      <a
+        href="#main-content"
+        className="sr-only focus:not-sr-only focus:absolute focus:left-4 focus:top-4 focus:z-50 focus:rounded-full focus:bg-gold focus:px-5 focus:py-3 focus:text-sm focus:font-bold focus:text-ink"
+      >
+        {t('common.a11y.skipToContent')}
+      </a>
       <header className="sticky top-0 z-40 border-b border-line bg-ink/90 backdrop-blur">
         <div className="mx-auto flex max-w-7xl items-center justify-between gap-3 px-5 py-3">
           <Link to="/" className="flex shrink-0 items-center gap-3">
@@ -156,7 +163,7 @@ export function Layout() {
         ) : null}
       </header>
 
-      <main key={location.pathname} className="flex-1">
+      <main key={location.pathname} id="main-content" tabIndex={-1} className="flex-1">
         <Outlet />
       </main>
 

@@ -1,0 +1,51 @@
+{
+  "name": "AETHRION Genesis #6",
+  "description": "A Genesis Sentinel of the AETHRION ecosystem on BNB Smart Chain.",
+  "image": "ipfs://AETHRION/6.png",
+  "attributes": [
+    {
+      "trait_type": "Background",
+      "value": "Chrome Grid"
+    },
+    {
+      "trait_type": "Environment",
+      "value": "Data Stream"
+    },
+    {
+      "trait_type": "Character",
+      "value": "Vanguard"
+    },
+    {
+      "trait_type": "Armor",
+      "value": "Celestial"
+    },
+    {
+      "trait_type": "Helmet",
+      "value": "Visor"
+    },
+    {
+      "trait_type": "Eyes",
+      "value": "Genesis"
+    },
+    {
+      "trait_type": "Energy",
+      "value": "Blue Pulse"
+    },
+    {
+      "trait_type": "Accessories",
+      "value": "Gauntlets"
+    },
+    {
+      "trait_type": "Emblem",
+      "value": "Shield Crest"
+    },
+    {
+      "trait_type": "Effects",
+      "value": "Hologram"
+    },
+    {
+      "trait_type": "Rarity",
+      "value": "Epic"
+    }
+  ]
+}

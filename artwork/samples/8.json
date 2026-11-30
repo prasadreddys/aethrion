@@ -1,0 +1,51 @@
+{
+  "name": "AETHRION Genesis #8",
+  "description": "A Genesis Sentinel of the AETHRION ecosystem on BNB Smart Chain.",
+  "image": "ipfs://AETHRION/8.png",
+  "attributes": [
+    {
+      "trait_type": "Background",
+      "value": "Void Black"
+    },
+    {
+      "trait_type": "Environment",
+      "value": "Throne"
+    },
+    {
+      "trait_type": "Character",
+      "value": "Sentinel"
+    },
+    {
+      "trait_type": "Armor",
+      "value": "Obsidian"
+    },
+    {
+      "trait_type": "Helmet",
+      "value": "Genesis Helm"
+    },
+    {
+      "trait_type": "Eyes",
+      "value": "Icy Blue"
+    },
+    {
+      "trait_type": "Energy",
+      "value": "Prismatic"
+    },
+    {
+      "trait_type": "Accessories",
+      "value": "Shoulder Sigil"
+    },
+    {
+      "trait_type": "Emblem",
+      "value": "Genesis Mark"
+    },
+    {
+      "trait_type": "Effects",
+      "value": "Particles"
+    },
+    {
+      "trait_type": "Rarity",
+      "value": "Mythic"
+    }
+  ]
+}

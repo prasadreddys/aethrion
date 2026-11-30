@@ -1,0 +1,51 @@
+{
+  "name": "AETHRION Genesis #4",
+  "description": "A Genesis Sentinel of the AETHRION ecosystem on BNB Smart Chain.",
+  "image": "ipfs://AETHRION/4.png",
+  "attributes": [
+    {
+      "trait_type": "Background",
+      "value": "Void Black"
+    },
+    {
+      "trait_type": "Environment",
+      "value": "Orbital Ring"
+    },
+    {
+      "trait_type": "Character",
+      "value": "Vanguard"
+    },
+    {
+      "trait_type": "Armor",
+      "value": "Platinum Plate"
+    },
+    {
+      "trait_type": "Helmet",
+      "value": "Visor"
+    },
+    {
+      "trait_type": "Eyes",
+      "value": "Violet"
+    },
+    {
+      "trait_type": "Energy",
+      "value": "None"
+    },
+    {
+      "trait_type": "Accessories",
+      "value": "None"
+    },
+    {
+      "trait_type": "Emblem",
+      "value": "Monogram"
+    },
+    {
+      "trait_type": "Effects",
+      "value": "None"
+    },
+    {
+      "trait_type": "Rarity",
+      "value": "Common"
+    }
+  ]
+}

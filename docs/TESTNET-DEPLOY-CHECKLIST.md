@@ -1,34 +1,44 @@
 # AETHRION Testnet Deploy Checklist
 
-Status: **Genesis DEPLOYED and SMOKE-TESTED 2026-11-26 ~09:36 IST (Variant A, fresh token) — all five Genesis contracts live on BSC
-Testnet (chain 97), verified on Sourcify (exact_match), full claim → launch → release cycle proven on-chain.**
+Status: **Genesis v5 DEPLOYED and SMOKE-TESTED 2026-11-28 00:47 IST (Variant A, fresh token) — all seven Genesis contracts live on BSC
+Testnet (chain 97), verified on Sourcify (exact_match), full claim → launch → release cycle proven on-chain for both sales. Marketplace
+redeployed for the Genesis NFT on 30 November 2026; all 7 vesting schedules created on-chain on 30 November 2026 (D4).**
 Deployment record: `contracts/deployments/testnet-97.json`. The deploy script is
 `contracts/script/DeployGenesis.s.sol`. The script hard-refuses chain 56
 (mainnet). Mainnet is a separate decision and a separate approval.
 
-## 0. Live deployment — Genesis (26 Nov 2026, Variant A, fresh token)
+## 0. Live deployment — Genesis v5 (28 Nov 2026, Variant A, fresh token)
 
 | Contract | Address | Deploy tx |
 |----------|---------|-----------|
-| AethrionToken (fresh) | 0xD4596B08b67574A62696d7dc41fEff8B584cC098 | 0x02bcdc6e4ea171b37ed420a667da671b68248e451df4a1d7297856dad7ba1792 |
-| VestingTreasury (fresh) | 0xd230BCE375FdDEd0582eaB4EC5FFA12BD595da11 | 0x6a8cf70660abcd236135eb67827314c2316adfea42b6ea9568a855f69b8d3ccf |
-| AethrionGenesisNFT | 0x57704F20e5367b7577F134afCDDAAD436e3c97f5 | 0x3bbe2fe32b651048c576ef03c9ad6d35e01306831e39385e7c200959dcbcabec |
-| ReferralManager | 0xAD66b3E1eD1588B923Ae29DFF882Aab42d81eF4f | 0xbf3e81db6e20873ecd1645563fbb65d4e747c4df86a0a662c670a56235ce2b75 |
-| GenesisPresale | 0xF8A64564Ed165BcE65E6547812A49632E0B1C9dC | 0xae887387a4ab8c3d25a591b9f21b51c068f08e861b22f78902af84be85d816a7 |
+| AethrionToken (fresh) | 0xC26437FA1f94a05c776CB92f54E186d083B42cC6 | 0x624d898c0bb0780310253b23a37ba5e97d57dc088f0de5183bc0b51297e99189 |
+| VestingTreasury (fresh) | 0x6C0ce0f848855642d97B3D2a62895Be274a2315b | 0xe6877b31b630f97ff790511fca9e426c3883fa797eb0d8e81dab11358dbb7d17 |
+| AethrionGenesisNFT | 0x24622fa2f68D704cF293530d821F94F6524abca6 | 0x6154cda473cff7981bbad50a5f31d0c61efd6719d31c28d6e74f42dc5079954c |
+| ReferralManager | 0xfE0C2cce40C0D68FF3d1F3aA377CEab65b8Ac059 | 0xf367d6116b4994a3f84289a4c2b683f97a75036f64d1f009f526a607f81ee947 |
+| GenesisPresale | 0x3a56a3218e386d73a0B5Fb8F416c941E942D7B3a | 0xc56c5b25192a7f5c20ab3c00fa9880e85bc65b13bfa458995b2efde9bf98a975 |
+| PublicSale | 0x278ED98a9A44D7a4740F7d899795d4e3679748f5 | 0xfa1faf24a7cbb02f8997b43c8e8359ff692c493d02162122f85141b2f17922ec |
+| Marketplace | 0x50374cdFd6f8F71A521F493259E13DFaf9B8Fa61 | 0x4545a5da429213c3b2f592a354da6c2007cd348eff1e3333cbe13f968f8dcd2b |
 
-- Deployer: **0x91E02A06659BC8512180A741D55e471cC0b66CdD** (same testnet-only wallet; keystore + password in goal `hidden_files/deployer/`, mode 600). Owner, treasury and royalty receiver are the deployer as a **testnet placeholder** — transferable later to a multisig.
-- Funding (full 1B plan, Variant A): 50M to the presale, 100M to vesting, 650M/50M/150M to the treasury/marketing/liquidity wallets, which default to the deployer until the multisig exists — so the deployer keeps 850,000,000. Presale `isFunded()` true.
-- Deploy cost: **10,498,138 gas, 0.0010498138 tBNB actual** (matches the anvil-fork simulation exactly; the 1 gwei flag estimated 0.0105 tBNB, but the chain charged an effective 0.1 gwei). Deployer balance 0.0383816584 → 0.0373318446 tBNB.
-- No presale time window: GenesisPresale claims are gated by `claimsEnabled`, not timestamps. No base URI (no Genesis artwork exists yet). Deployed with minting disabled and claims closed.
-- Verification: **all 5 exact_match on Sourcify** (creation + runtime). VestingTreasury needed a retry after two proxy tunnel failures. BscScan direct verification does NOT work — see §7 lessons.
-- Smoke tests (deployer wallet, COMPLETE — all 10 steps passed, corrected order): claim before openClaims reverts `ClaimsNotOpen` (0x3b036449) as expected; `openClaims()` (tx 0x244f15dfc12f2e9cff84efb605283b66f3eeb026e6455bd9bc6d65ac36f570b2, status 1); first `freeMint()` attempt reverted `MintingNotEnabled` (0x3990ac68) — the prescribed order ran freeMint BEFORE `enableMinting()`, but the contract requires minting enabled first; the contract behaved as designed, so the order was corrected to enableMinting first. `enableMinting()` (tx 0x78558e32eeba0cae3d6b40d78e49788c42f68e019289d1f31599c95d32fc0289); `freeMint()` → Genesis #1 (tx 0x6574b7dfa18c865eb06a5574535c89758dd12963c2044ba30d5fbe8cb48d2bf7); `claim(1, zero)` with 0.01 tBNB → 50,000 reserved (tx 0x3fd6a0452e3f3c5f39a94e2363e6617de7bef9fb4c167dcbd71f4553d98dfd78); `closeClaims()` (tx 0x14b4b78dc8d0a94cad0e88e3c48682170e86f78fd1aeaf5cd8606a75ce9355de); `paidMint(1)` with 0.002 tBNB → Standard #778 (tx 0x4a2aaad81a081656fbbd9da5f96cbf644cbae80e991b60f08ac7b3d199e392d1); `launch()` (tx 0x25ae76934bf32b6c951c1cbf3ee69d94b5c8b793d5b52fad151c8041a0ad12e9); `release(1)` → exactly 50,000 to the deployer (tx 0xeea5f5b814abc6d83ee12fee2f7107727b319448b8d356b56bcc32b956678f56). Final state: totalMinted 2, totalClaims 1, totalAllocated 50,000, totalReleased 50,000, claimsEnabled false, launched true, mintingEnabled true, presale balance 49,950,000, deployer 850,050,000 tokens and 0.0246000376 tBNB. NFT #1 isGenesis true, #778 isGenesis false, both owned by the deployer.
+- Deployer and owner: **0x91E02A06659BC8512180A741D55e471cC0b66CdD** (same testnet-only wallet; keystore + password in goal `hidden_files/deployer/`, mode 600). Decision D3 (28 November 2026): the owner wallet is the sole owner of all seven contracts — no multisig is planned. Treasury and royalty receiver are the deployer as a testnet placeholder.
+- Funding (full 1B plan, Variant A, 9-way): 50M to the presale, 33.35M to the public sale, 100M to vesting at deploy (topped to 850,000,000 on 30 November 2026 when the 7 schedules were created, funding tx 0x964f19fcd0b25410c04882f9423eaef0c22cb08eb3b734ce8bca95d54bed52bd), 50M marketing, 100M liquidity, 666.65M deployer placeholder pool. Presale `isFunded()` true.
+- Deploy cost: **14,178,296 gas, 0.0014216952 tBNB actual**. Deployer balance after deploy: see the deployment record.
+- No presale time window: both sales' claims are gated by `claimsEnabled`, not timestamps. TokenURI base URI set on 28 November 2026 (all 50,000 artwork images and metadata published to Cloudflare R2). Deployed with minting disabled and claims closed.
+- Verification: **all 7 exact_match on Sourcify** (creation + runtime). BscScan direct verification does NOT work — see §7 lessons.
+- Smoke tests (deployer wallet, COMPLETE — all steps passed, corrected order): claim before openClaims reverts `ClaimsNotOpen` as expected; `openClaims()` presale (tx 0xc67ab4391f9a696e9270296316e7911e5d22c5338227d0c0460345d2891fa2e3, status 1); `enableMinting()` (tx 0xcd9b44c9cfb3ac7ed53a00e1dc5ff082946dd10012681cdee4b7dd3680453bbe); `freeMint()` → Genesis #1 (tx 0x1a6302146828dfdfc992c97607e8c4cea832f914b11006f41b105c149934018d); presale `claim(1, zero)` with 0.01 tBNB → 50,000 reserved (tx 0xa92adade57b9811d539a7d019f83edb96a11f5cbdc583d42a6a90b9bdf7d11f4, referrer withdrawable 0.001 tBNB); `closeClaims()` presale (tx 0x6992c24286ed18194129a8b8ceec68bb92db4702c164d4c695c0d1bf9a5b9b99); `paidMint(1)` with 0.002 tBNB → Standard #334 (tx 0xac9644c05dc8a9ae229e0b7f623d3deb178438a7fbd1ba0b128dd378a20fcb91); public sale claim → 50,000 reserved; both sales launched; both `release(1)` → exactly 50,000 to the deployer each. Final state: totalMinted 2 (Genesis #1 + Standard #334), presale totalClaims 1 / totalAllocated 50,000 / totalReleased 50,000, public totalClaims 1 / totalAllocated 50,000 / totalReleased 50,000, presale balance 49,950,000, public balance 33,300,000, deployer 816,750,000 tokens. NFT #1 isGenesis true, #334 isGenesis false, both owned by the deployer.
+- 30 November 2026 follow-ups: all 7 vesting schedules created on-chain (D4), VestingTreasury funded to exactly 850,000,000; Marketplace redeployed for the Genesis NFT (address above, fee 2.5%, Sourcify exact_match, activation gate CLOSED); admin wallet set to 0xFB92c7612444d69f9C03d1a2bE937D64B21035E8.
+
+### Retired v3 deployment (historical record)
+
+The v3 deployment of 26 November 2026 (Token 0xD4596B08b67574A62696d7dc41fEff8B584cC098, Vesting 0xd230BCE375FdDEd0582eaB4EC5FFA12BD595da11, NFT 0x57704F20e5367b7577F134afCDDAAD436e3c97f5, Referral 0xAD66b3E1eD1588B923Ae29DFF882Aab42d81eF4f, Presale 0xF8A64564Ed165BcE65E6547812A49632E0B1C9dC) is retired, superseded by v5 above. Its smoke-test state was totalMinted 2, totalClaims 1, Standard #778. Its contracts stay live on BSC Testnet as history only.
 
 ## 0b. Retired deployments (historical record)
 
-The earlier v2 and v1 deployments are retired. Their contracts are not
+The v1, v2, v3, and v4 deployments are retired. v5 is live. Their contracts are not
 part of the active project and must not be rewired into the site. The
-full records stay in `contracts/deployments/testnet-97-v2.json` (v2) and
-`contracts/deployments/testnet-97-v1.json` (v1).
+full records stay in `contracts/deployments/testnet-97-v4.json` (v4),
+`contracts/deployments/testnet-97-v2.json` (v2) and
+`contracts/deployments/testnet-97-v1.json` (v1). The v3 record is in the
+retired note at the end of §0 above.
 
 ## 1. Deployment order and wiring (established by the Genesis deploy)
 
@@ -42,6 +52,8 @@ contract's address:
 | 3 | AethrionGenesisNFT | royaltyReceiver, treasury | — (EIP-2981 royalty 5% to the receiver) |
 | 4 | ReferralManager | — | — |
 | 5 | GenesisPresale | token, nft, treasury, referralManager | Token + NFT + treasury + referral manager |
+| 6 | PublicSale | token, nft, treasury, referralManager | Token + NFT + treasury + referral manager |
+| 7 | Marketplace | nft, treasury | NFT + treasury (fee 2.5%, royalty 5% default) |
 
 Post-deploy wiring, all inside the same script run, in this order:
 
@@ -49,25 +61,26 @@ Post-deploy wiring, all inside the same script run, in this order:
    credit a referral commission.
 2. Fund the presale with **exactly 50,000,000** tokens. The script
    asserts `presale.isFunded()` before continuing.
-3. Fund vesting with **exactly 100,000,000** tokens (team allocation).
-4. Fund the treasury wallet (**650,000,000**), marketing wallet
-   (**50,000,000**) and liquidity wallet (**150,000,000**). While the
-   multisig does not exist these default to the deployer, which then
-   keeps 850,000,000. Moving them to the multisig wallets is a treasury
-   action after deployment, per the published allocation.
+3. Fund vesting with **exactly 100,000,000** tokens (team allocation; topped to 850,000,000 on 30 November 2026 when the 7 D4 schedules were created).
+4. Fund the public sale with **33,350,000** tokens, the marketing wallet
+   (**50,000,000**) and liquidity wallet (**100,000,000**). The remaining
+   buckets (ecosystem 200M, treasury 120M, community 150M, protocol 150M,
+   strategic 80M = 700M, minus the 33.35M fronted to the public sale)
+   stay in the deployer placeholder pool (**666,650,000**). These default
+   to the deployer as placeholder; moving them is a treasury action after
+   deployment, per the published allocation. No multisig is planned (D3).
 5. `nft.setBaseURI(baseURI)` — only when `BASE_URI` is supplied. Empty
    means metadata stays unrevealed until the owner sets it later.
 6. Minting and claims BOTH stay closed at deploy (defaults false); the
    owner opens them later only when the launch sequence is approved.
-7. `transferOwnership(owner)` on **all five** contracts to the owner
-   (multisig) address. After this the deployer can no longer pause, close,
-   withdraw or reconfigure anything.
+7. `transferOwnership(owner)` on **all seven** contracts to the owner
+   (deployer wallet, D3) address. After this the deployer can no longer pause, close,
+   withdraw or reconfigure anything. (In the v5 deploy the deployer IS the owner, so no transfer was needed.)
 
 What the script deliberately does **not** do:
 
-- It does **not** create vesting schedules. Team/ecosystem/community
-  schedules are created later by the owner via `createVesting`
-  (team default: 12-month cliff, then 36 months linear).
+- It does **not** create vesting schedules at deploy time. All 7 schedules were created by the owner via `createVesting` on 30 November 2026 (D4), starting 30 December 2026
+  (team: 12-month cliff, then 36 months linear).
 - It does **not** open claims or enable minting. Both stay closed until
   the owner approves the launch sequence.
 
@@ -91,14 +104,14 @@ Corrected order, enforced by the contracts: `enableMinting` BEFORE
 
 | Input | Env var | Status | Question for the user |
 |-------|---------|--------|-----------------------|
-| Owner / multisig address | `OWNER` | **Undecided** | Which address (ideally a 2-of-3 multisig) receives ownership of all five contracts? |
+| Owner address | `OWNER` | **Decided (D3)** | The deployer wallet 0x91E02A06659BC8512180A741D55e471cC0b66CdD is the sole owner of all seven contracts. No multisig. |
 | Deployer wallet | (broadcast sender) | **Undecided** | Which wallet deploys and pays gas? It must hold testnet BNB (see §3) and will briefly hold the full 1B supply. Use a Foundry keystore (`--account`), never a raw private key on the command line. |
 | Treasury address | `TREASURY` | **Undecided** | Which address receives mint + presale BNB proceeds? |
 | NFT royalty receiver | `ROYALTY_RECEIVER` | **Undecided** | Which address receives the 5% EIP-2981 royalty? |
-| Treasury / marketing / liquidity wallets | `TREASURY_WALLET`, `MARKETING_WALLET`, `LIQUIDITY_WALLET` | **Undecided** | Multisig wallets for the allocation buckets (Variant A only). Default: the deployer, as placeholder until the multisig exists. |
-| NFT base URI | `BASE_URI` | **Undecided** | IPFS base URI for metadata, e.g. `ipfs://<cid>/`. No Genesis artwork exists yet. Empty = deploy without a base URI and set it later. |
-| WalletConnect project ID | `VITE_WALLETCONNECT_PROJECT_ID` | **Undecided** | Site-side only, not a deploy input. Without it injected wallets still work and the site shows "WalletConnect not configured". |
-| Admin wallet address | `VITE_ADMIN_ADDRESS` | **Undecided** | Site-side only (frontend `.env`). Empty = no wallet is treated as admin. |
+| Treasury / marketing / liquidity wallets | `TREASURY_WALLET`, `MARKETING_WALLET`, `LIQUIDITY_WALLET` | **Decided** | Deployer placeholder wallets. The 7 vesting schedules for the vested buckets were created on-chain on 30 November 2026 (D4). No multisig. |
+| NFT base URI | `BASE_URI` | **Set 28 Nov 2026** | Cloudflare R2 base URI; all 50,000 artwork images and metadata published, tokenURI base set on-chain. |
+| WalletConnect project ID | `VITE_WALLETCONNECT_PROJECT_ID` | **Set 28 Nov 2026** | Site-side only, not a deploy input. WalletConnect is configured with dApp metadata (AETHRION — The Genesis Protocol). |
+| Admin wallet address | `VITE_ADMIN_ADDRESS` | **Set 30 Nov 2026** | 0xFB92c7612444d69f9C03d1a2bE937D64B21035E8. Site-side only (frontend `.env`). The admin wallet can monitor but cannot pause — pause controls are gated on the owner wallet (ADM-1). |
 
 Decided already: chain (BSC Testnet 97 first), token name/symbol
 (AETHRION / $AETHR), NFT name/symbol (AETHRION Genesis / AETHRION),
@@ -124,14 +137,14 @@ faucet.
 ### Preflight
 1. Confirm the inputs in §2 are decided and written down.
 2. Confirm the deployer wallet holds at least 0.1 tBNB on BSC Testnet.
-3. `cd repo/contracts && forge build && forge test` — expect 168/168.
+3. `cd repo/contracts && forge build && forge test` — expect 222/222 (measured 30 November 2026).
 4. Confirm `git status` is clean on the deploy commit and no contract
    source changed since the last test run.
 
 ### Deploy (after the user's explicit testnet go-ahead)
 5. Run from `repo/contracts`, with the env vars from §2:
    ```
-   OWNER=<multisig> TREASURY=<treasury> ROYALTY_RECEIVER=<royalty> \
+   OWNER=<deployer> TREASURY=<treasury> ROYALTY_RECEIVER=<royalty> \
    [BASE_URI=<uri>] \
    forge script script/DeployGenesis.s.sol \
      --rpc-url https://data-seed-prebsc-1-s1.binance.org:8545 \
@@ -140,18 +153,19 @@ faucet.
    ```
    The script refuses chain 56, so a wrong-network accident cannot deploy to mainnet. Verify later on Sourcify (BscScan direct verification does not work for chain 97 — see §7 lessons).
 6. Save the printed addresses and the broadcast file
-   (`broadcast/DeployGenesis.s.sol/97/run-latest.json`). Record all five
+   (`broadcast/DeployGenesis.s.sol/97/run-latest.json`). Record all seven
    addresses in the deployment record
    (`contracts/deployments/testnet-97.json`).
 
 ### Verify on Sourcify
-7. Confirm all five contracts show exact_match on Sourcify.
+7. Confirm all seven contracts show exact_match on Sourcify.
 8. Read back on-chain: `totalSupply` = 1,000,000,000; presale balance
-   = 50,000,000 and `isFunded()` true; vesting balance = 100,000,000;
+   = 50,000,000 and `isFunded()` true; vesting balance = 850,000,000 (100,000,000 at deploy, topped to 850,000,000 on 30 November 2026);
    `mintingEnabled()` false; `claimsEnabled()` false; `owner()` of all
-   five = the multisig; `royaltyInfo(1, 1 ether)` = (royalty receiver,
+   seven = the deployer (D3); `royaltyInfo(1, 1 ether)` = (royalty receiver,
    0.05 ether). Presale parameters: `CLAIM_PRICE` 0.01 ether,
-   `TOKENS_PER_CLAIM` 50,000 ether, `MAX_CLAIMS` 333.
+   `TOKENS_PER_CLAIM` 50,000 ether, `MAX_CLAIMS` 333. PublicSale parameters: `CLAIM_PRICE` 0.015 ether,
+   `TOKENS_PER_CLAIM` 50,000 ether, `MAX_CLAIMS` 667.
 
 ### Smoke-test on testnet (small amounts, testnet only — corrected order)
 9. Owner opens claims with `presale.openClaims()`; confirm
@@ -169,23 +183,20 @@ faucet.
     tokens to the claimer.
 
 ### Wire the addresses into the site
-17. In `frontend/src/config/contracts.ts`, set the five Genesis
-    addresses in `CONTRACT_ADDRESSES`. (The ABIs in
+17. In `frontend/src/config/contracts.ts`, set the seven Genesis
+    addresses in `CONTRACT_ADDRESSES` (including the Marketplace, wired 30 November 2026). (The ABIs in
     `frontend/src/abis/` already match the current contracts; regenerate
     them only if contract source changes.)
 18. Optionally set `VITE_WALLETCONNECT_PROJECT_ID` and
     `VITE_ADMIN_ADDRESS` in the deployment environment (never commit real
     values; see `frontend/.env.example`).
 19. `npm run build`, redeploy to Cloudflare Pages project `aethrion`,
-    and verify live: Transparency shows the five addresses, Mint /
+    and verify live: Transparency shows the seven addresses, Mint /
     Presale read live testnet state, no console errors.
 
 ### After deployment (separate decisions, not part of the deploy)
-20. Move the allocation buckets to the multisig wallets once they exist
-    (treasury wallet 650M, marketing 50M, liquidity 150M); create the
-    team vesting schedule via `VestingTreasury.createVesting`.
-21. Set the NFT base URI once Genesis artwork exists
-    (`nft.setBaseURI`, owner-only).
+20. The 7 vesting schedules are created (D4, 30 November 2026). Allocation-bucket moves, if any, are owner-wallet treasury actions (D3, no multisig).
+21. NFT base URI is set (28 November 2026; R2 artwork published).
 22. Mint / presale public launch windows — each needs the user's explicit
     approval at the time. Mainnet deployment is a separate approval
     entirely.
@@ -200,8 +211,7 @@ breakdown is recorded here.
 
 - [x] Testnet Genesis deploy go-ahead (Genesis spec adopted by the user
       26 Nov ~07:45 IST; deployed 26 Nov ~09:36 IST).
-- [ ] The inputs in §2 for the **real launch** (owner/multisig
-      first — everything else follows from it). Testnet currently uses the
+- [x] The inputs in §2 for the **real launch** (owner decided D3, 28 November 2026: deployer wallet is the sole owner; admin wallet set 30 November 2026). Testnet currently uses the
       deployer as placeholder for the role addresses.
 - [ ] Mainnet deploy — **not covered here**, separate decision and
       separate approval after testnet verification.

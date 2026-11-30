@@ -1,6 +1,7 @@
 // Dictionary namespace for the Vesting dashboard. Schedule figures
-// come from repo/docs/AETHRION-2.0-Vesting-Schedules.md. No schedule
-// exists on-chain yet: every beneficiary is TBD and is never invented.
+// come from repo/docs/AETHRION-2.0-Vesting-Schedules.md. All 7
+// schedules were created on-chain 30 Nov 2026 (decision D4) with the
+// beneficiaries named in contracts/deployments/testnet-97.json.
 export const vestingEn = {
   hero: {
     eyebrow: 'Vesting Dashboard',
@@ -8,7 +9,7 @@ export const vestingEn = {
     titleBefore: 'Vesting.',
     titleAfter: 'Seven schedules, defined.',
     intro:
-      'Every vested bucket has a defined schedule: amount, cliff and duration. No schedule exists on-chain yet, because no beneficiary is named. Schedules are created by the owner once beneficiaries are named.',
+      'Every vested bucket has a defined schedule: amount, cliff and duration. All 7 schedules were created on-chain on 30 November 2026 (decision D4), starting 30 December 2026, and 850,000,000 $AETHR is funded into the vesting contract. The live panel below shows the on-chain state; the table lists each schedule.',
   },
   schedules: {
     title: 'Vesting schedules',
@@ -28,8 +29,8 @@ export const vestingEn = {
         cliff: '12 months',
         duration: '36 months linear',
         mechanism: 'Linear vesting',
-        beneficiary: 'TBD',
-        status: 'Not created',
+        beneficiary: '0xFB92…35E8',
+        status: 'Created',
       },
       {
         bucket: 'Ecosystem and builder grants',
@@ -37,8 +38,8 @@ export const vestingEn = {
         cliff: '6 months',
         duration: '42 months controlled',
         mechanism: 'Maximum release envelope',
-        beneficiary: 'Program operator, TBD',
-        status: 'Not created',
+        beneficiary: '0x423C…70Fd6',
+        status: 'Created',
       },
       {
         bucket: 'Treasury and operations',
@@ -46,8 +47,8 @@ export const vestingEn = {
         cliff: '6 months',
         duration: '48 months controlled',
         mechanism: 'Maximum release envelope',
-        beneficiary: 'TBD',
-        status: 'Not created',
+        beneficiary: '0x1205…42496',
+        status: 'Created',
       },
       {
         bucket: 'Marketing and partnerships',
@@ -55,8 +56,8 @@ export const vestingEn = {
         cliff: '3 months',
         duration: '36 months controlled',
         mechanism: 'Maximum release envelope',
-        beneficiary: 'TBD',
-        status: 'Not created',
+        beneficiary: '0x00dc…42Bc0',
+        status: 'Created',
       },
       {
         bucket: 'Strategic reserve',
@@ -64,8 +65,8 @@ export const vestingEn = {
         cliff: '12 months',
         duration: '48 months linear',
         mechanism: 'Linear vesting',
-        beneficiary: 'TBD',
-        status: 'Not created',
+        beneficiary: '0xd19e…4e740',
+        status: 'Created',
       },
       {
         bucket: 'Community and Genesis rewards',
@@ -73,8 +74,8 @@ export const vestingEn = {
         cliff: 'None',
         duration: '48 months program-based',
         mechanism: 'Program distribution',
-        beneficiary: 'Program operator, TBD',
-        status: 'Not created',
+        beneficiary: '0x0CBc…37e8A',
+        status: 'Created',
       },
       {
         bucket: 'Protocol utility and adoption',
@@ -82,8 +83,8 @@ export const vestingEn = {
         cliff: 'None',
         duration: '48 months controlled',
         mechanism: 'Maximum release envelope',
-        beneficiary: 'TBD',
-        status: 'Not created',
+        beneficiary: '0xC018…ed5A0',
+        status: 'Created',
       },
     ],
     totalLabel: 'Total vested',
@@ -100,7 +101,7 @@ export const vestingEn = {
   },
   engine: {
     title: 'How the engine works',
-    body: 'A schedule releases nothing before its cliff, then linearly up to its total amount. Releases pay only the claimable amount and track released tokens per schedule, so nothing is paid twice. The schedule is the maximum release envelope for controlled buckets; actual releases follow program rules and multisig approval.',
+    body: 'A schedule releases nothing before its cliff, then linearly up to its total amount. Releases pay only the claimable amount and track released tokens per schedule, so nothing is paid twice. The schedule is the maximum release envelope for controlled buckets; actual releases follow program rules and owner approval (decision D3, 28 November 2026: owner wallet only, no multisig).',
   },
 };
 
@@ -111,7 +112,7 @@ export const vestingZh: typeof vestingEn = {
     titleBefore: '归属。',
     titleAfter: '七项计划，已定义。',
     intro:
-      '每个归属部分都有明确的计划：金额、锁定期与期限。链上尚无任何计划，因为受益人尚未确定。受益人确定后，由所有者创建计划。',
+      '每个归属部分都有明确的计划：金额、锁定期与期限。7 项计划已于 2026 年 11 月 30 日在链上创建（D4 决定），起始时间为 2026 年 12 月 30 日，850,000,000 枚 $AETHR 已注入归属合约。下方实时面板显示链上状态，下表列出每项计划。',
   },
   schedules: {
     title: '归属计划',
@@ -131,8 +132,8 @@ export const vestingZh: typeof vestingEn = {
         cliff: '12 个月',
         duration: '36 个月线性释放',
         mechanism: '线性归属',
-        beneficiary: '待定',
-        status: '未创建',
+        beneficiary: '0xFB92…35E8',
+        status: '已创建',
       },
       {
         bucket: '生态与建设者资助',
@@ -140,8 +141,8 @@ export const vestingZh: typeof vestingEn = {
         cliff: '6 个月',
         duration: '42 个月受控释放',
         mechanism: '最大释放上限',
-        beneficiary: '计划运营方，待定',
-        status: '未创建',
+        beneficiary: '0x423C…70Fd6',
+        status: '已创建',
       },
       {
         bucket: '金库与运营',
@@ -149,8 +150,8 @@ export const vestingZh: typeof vestingEn = {
         cliff: '6 个月',
         duration: '48 个月受控释放',
         mechanism: '最大释放上限',
-        beneficiary: '待定',
-        status: '未创建',
+        beneficiary: '0x1205…42496',
+        status: '已创建',
       },
       {
         bucket: '营销与合作',
@@ -158,8 +159,8 @@ export const vestingZh: typeof vestingEn = {
         cliff: '3 个月',
         duration: '36 个月受控释放',
         mechanism: '最大释放上限',
-        beneficiary: '待定',
-        status: '未创建',
+        beneficiary: '0x00dc…42Bc0',
+        status: '已创建',
       },
       {
         bucket: '战略储备',
@@ -167,8 +168,8 @@ export const vestingZh: typeof vestingEn = {
         cliff: '12 个月',
         duration: '48 个月线性释放',
         mechanism: '线性归属',
-        beneficiary: '待定',
-        status: '未创建',
+        beneficiary: '0xd19e…4e740',
+        status: '已创建',
       },
       {
         bucket: '社区与创世奖励',
@@ -176,8 +177,8 @@ export const vestingZh: typeof vestingEn = {
         cliff: '无',
         duration: '48 个月计划型分配',
         mechanism: '计划分配',
-        beneficiary: '计划运营方，待定',
-        status: '未创建',
+        beneficiary: '0x0CBc…37e8A',
+        status: '已创建',
       },
       {
         bucket: '协议效用与采用',
@@ -185,8 +186,8 @@ export const vestingZh: typeof vestingEn = {
         cliff: '无',
         duration: '48 个月受控释放',
         mechanism: '最大释放上限',
-        beneficiary: '待定',
-        status: '未创建',
+        beneficiary: '0xC018…ed5A0',
+        status: '已创建',
       },
     ],
     totalLabel: '归属总额',
@@ -203,6 +204,6 @@ export const vestingZh: typeof vestingEn = {
   },
   engine: {
     title: '引擎如何运作',
-    body: '计划在锁定期结束前不释放任何代币，之后线性释放至总额。每次释放仅支付可领取金额，并按计划记录已释放数量，因此不会重复支付。对于受控部分，计划只是最大释放上限；实际释放遵循计划规则与多签批准。',
+    body: '计划在锁定期结束前不释放任何代币，之后线性释放至总额。每次释放仅支付可领取金额，并按计划记录已释放数量，因此不会重复支付。对于受控部分，计划只是最大释放上限；实际释放遵循计划规则与所有者批准（D3 决定，2026 年 11 月 28 日：仅所有者钱包，无多签）。',
   },
 };

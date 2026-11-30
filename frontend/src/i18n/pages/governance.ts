@@ -1,14 +1,15 @@
 // Dictionary namespace for the Governance dashboard. The deployer
-// key is the placeholder owner of every live contract; the multisig,
-// timelock and roles do not exist yet and are never invented.
+// wallet is the sole owner of every live contract (decision D3,
+// 28 Nov 2026: owner wallet only, no multisig). The timelock and
+// roles do not exist yet and are never invented.
 export const governanceEn = {
   hero: {
     eyebrow: 'Governance Dashboard',
     alt: 'AETHRION Shield Crest',
     titleBefore: 'Governance.',
-    titleAfter: 'Ownership, pause authority and the road to multisig.',
+    titleAfter: 'Ownership, pause authority and the owner wallet.',
     intro:
-      'Governance today is the deployer placeholder owner. The 3-of-5 multisig, the timelock and role-based access are the mainnet prerequisites; none exist yet.',
+      'Governance today is the owner wallet: the deployer wallet is the sole owner of all contracts (decision D3, 28 November 2026). No multisig is planned. The timelock and role-based access do not exist yet.',
   },
   ownership: {
     title: 'Ownership',
@@ -24,12 +25,12 @@ export const governanceEn = {
       { contract: 'ReferralManager', owner: 'Deployer (placeholder)' },
       { contract: 'VestingTreasury', owner: 'Deployer (placeholder)' },
     ],
-    note: 'The deployer key must not remain the permanent owner. Ownership transfers to the multisig before mainnet.',
+    note: 'The owner wallet is the sole owner (decision D3). Ownership can only change by an explicit owner transfer; no multisig is planned.',
   },
   multisig: {
-    title: 'Multisig',
-    body: '3-of-5 multisig ownership is required before mainnet. The five members are a user decision and are never invented here. Mainnet deployment stays blocked until the multisig exists.',
-    status: 'Pending',
+    title: 'Owner wallet',
+    body: 'No multisig: the owner wallet is the sole owner of all contracts (decision D3, 28 November 2026). Mainnet deployment stays locked until the user explicitly approves it — not until a multisig exists.',
+    status: 'Decided (D3)',
   },
   timelock: {
     title: 'Timelock',
@@ -47,9 +48,9 @@ export const governanceZh: typeof governanceEn = {
     eyebrow: '治理仪表盘',
     alt: 'AETHRION 盾徽',
     titleBefore: '治理。',
-    titleAfter: '所有权、暂停权限与多签之路。',
+    titleAfter: '所有权、暂停权限与所有者钱包。',
     intro:
-      '目前的治理方为部署者占位所有者。3-of-5 多签、时间锁与基于角色的访问控制是主网的前提条件；目前均不存在。',
+      '目前的治理方为所有者钱包：部署者钱包是所有合约的唯一所有者（D3 决定，2026 年 11 月 28 日）。无多签计划。时间锁与基于角色的访问控制目前均不存在。',
   },
   ownership: {
     title: '所有权',
@@ -65,12 +66,12 @@ export const governanceZh: typeof governanceEn = {
       { contract: 'ReferralManager', owner: '部署者（占位）' },
       { contract: 'VestingTreasury', owner: '部署者（占位）' },
     ],
-    note: '部署者密钥不得成为永久所有者。主网之前，所有权将转移至多签。',
+    note: '所有者钱包是唯一所有者（D3 决定）。所有权仅可通过所有者的明确转让变更；无多签计划。',
   },
   multisig: {
-    title: '多签',
-    body: '主网之前需要 3-of-5 多签所有权。五位成员由用户决定，此处绝不编造。主网部署在多签成立之前保持锁定。',
-    status: '待定',
+    title: '所有者钱包',
+    body: '无多签：所有者钱包是所有合约的唯一所有者（D3 决定，2026 年 11 月 28 日）。主网部署在用户明确批准之前保持锁定——而非等到多签成立。',
+    status: '已决定（D3）',
   },
   timelock: {
     title: '时间锁',

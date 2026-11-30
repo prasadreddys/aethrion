@@ -25,8 +25,7 @@ import {ReferralManager} from "./ReferralManager.sol";
 ///      reserved in this contract until `launch()` releases 100% of
 ///      confirmed purchases; release is per token ID, tracked so nothing
 ///      can be withdrawn twice. The launch is an owner-only action.
-///      TODO: transfer contract ownership to a multisig before mainnet
-///      so launch activation is multisig-authorised.
+///      Decision D3 (28 Nov 2026): owner wallet only, no multisig.
 ///      Referral wiring: `claim(tokenId, referrer)` passes the referrer
 ///      address (from the referral link's `?ref=` code) to the
 ///      ReferralManager, which resolves the buyer's permanent referrer
@@ -136,6 +135,12 @@ contract GenesisPresale is Ownable, Pausable, ReentrancyGuard {
     }
 
     function openClaims() external onlyOwner {
+        // P7-01 fix (audit 30 Nov 2026): launch is terminal for claims.
+        // launch() already requires claims closed; without this guard
+        // the owner could reopen claims after launch and sell new
+        // claims against a reserve whose remainder accounting assumed
+        // the sale was settled. Reopening now reverts AlreadyLaunched.
+        if (launched) revert AlreadyLaunched();
         claimsEnabled = true;
         emit ClaimsOpened();
     }
@@ -207,8 +212,8 @@ contract GenesisPresale is Ownable, Pausable, ReentrancyGuard {
     ///         close claims, then launch, so no claim can land after
     ///         launch has been authorised. Launch still works when
     ///         claims were never opened (claimsEnabled starts false).
-    ///         TODO: transfer contract ownership to a multisig before
-    ///         mainnet so launch activation is multisig-authorised.
+    ///         Decision D3 (28 Nov 2026): owner wallet only, no multisig;
+    ///         launch activation is owner-authorised.
     function launch() external onlyOwner {
         if (launched) revert AlreadyLaunched();
         if (claimsEnabled) revert ClaimsStillOpen();

@@ -1,0 +1,51 @@
+{
+  "name": "AETHRION Genesis #5",
+  "description": "A Genesis Sentinel of the AETHRION ecosystem on BNB Smart Chain.",
+  "image": "ipfs://AETHRION/5.png",
+  "attributes": [
+    {
+      "trait_type": "Background",
+      "value": "Ice Field"
+    },
+    {
+      "trait_type": "Environment",
+      "value": "Throne"
+    },
+    {
+      "trait_type": "Character",
+      "value": "Warden"
+    },
+    {
+      "trait_type": "Armor",
+      "value": "Celestial"
+    },
+    {
+      "trait_type": "Helmet",
+      "value": "Halo Ring"
+    },
+    {
+      "trait_type": "Eyes",
+      "value": "Dual"
+    },
+    {
+      "trait_type": "Energy",
+      "value": "Violet Surge"
+    },
+    {
+      "trait_type": "Accessories",
+      "value": "Back Blades"
+    },
+    {
+      "trait_type": "Emblem",
+      "value": "Genesis Mark"
+    },
+    {
+      "trait_type": "Effects",
+      "value": "Light Rays"
+    },
+    {
+      "trait_type": "Rarity",
+      "value": "Legendary"
+    }
+  ]
+}

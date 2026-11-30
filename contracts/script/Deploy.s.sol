@@ -1,4 +1,6 @@
 // SPDX-License-Identifier: MIT
+// RETIRED v1 deploy script. Superseded by contracts/script/DeployGenesis.s.sol
+// (v5, 9-way allocation). Do not run.
 pragma solidity ^0.8.24;
 
 import {Script, console} from "forge-std/Script.sol";

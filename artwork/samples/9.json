@@ -1,0 +1,51 @@
+{
+  "name": "AETHRION Genesis #9",
+  "description": "A Genesis Sentinel of the AETHRION ecosystem on BNB Smart Chain.",
+  "image": "ipfs://AETHRION/9.png",
+  "attributes": [
+    {
+      "trait_type": "Background",
+      "value": "Genesis Gold"
+    },
+    {
+      "trait_type": "Environment",
+      "value": "City Spire"
+    },
+    {
+      "trait_type": "Character",
+      "value": "Genesis Prime"
+    },
+    {
+      "trait_type": "Armor",
+      "value": "Violet Alloy"
+    },
+    {
+      "trait_type": "Helmet",
+      "value": "Genesis Helm"
+    },
+    {
+      "trait_type": "Eyes",
+      "value": "Violet"
+    },
+    {
+      "trait_type": "Energy",
+      "value": "None"
+    },
+    {
+      "trait_type": "Accessories",
+      "value": "Shoulder Sigil"
+    },
+    {
+      "trait_type": "Emblem",
+      "value": "Genesis Mark"
+    },
+    {
+      "trait_type": "Effects",
+      "value": "Aurora"
+    },
+    {
+      "trait_type": "Rarity",
+      "value": "Genesis One-of-One"
+    }
+  ]
+}

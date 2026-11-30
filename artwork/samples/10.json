@@ -1,0 +1,51 @@
+{
+  "name": "AETHRION Genesis #10",
+  "description": "A Genesis Sentinel of the AETHRION ecosystem on BNB Smart Chain.",
+  "image": "ipfs://AETHRION/10.png",
+  "attributes": [
+    {
+      "trait_type": "Background",
+      "value": "Ice Field"
+    },
+    {
+      "trait_type": "Environment",
+      "value": "Throne"
+    },
+    {
+      "trait_type": "Character",
+      "value": "Genesis Prime"
+    },
+    {
+      "trait_type": "Armor",
+      "value": "Celestial"
+    },
+    {
+      "trait_type": "Helmet",
+      "value": "Horned"
+    },
+    {
+      "trait_type": "Eyes",
+      "value": "Genesis"
+    },
+    {
+      "trait_type": "Energy",
+      "value": "Prismatic"
+    },
+    {
+      "trait_type": "Accessories",
+      "value": "Shoulder Sigil"
+    },
+    {
+      "trait_type": "Emblem",
+      "value": "Shield Crest"
+    },
+    {
+      "trait_type": "Effects",
+      "value": "None"
+    },
+    {
+      "trait_type": "Rarity",
+      "value": "Genesis One-of-One"
+    }
+  ]
+}

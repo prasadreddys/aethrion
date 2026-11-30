@@ -155,6 +155,12 @@ contract PublicSale is Ownable, Pausable, ReentrancyGuard {
     }
 
     function openClaims() external onlyOwner {
+        // P7-01 fix (audit 30 Nov 2026): launch is terminal for claims.
+        // launch() already requires claims closed; without this guard
+        // the owner could reopen claims after launch and sell new
+        // claims against a reserve whose remainder accounting assumed
+        // the sale was settled. Reopening now reverts AlreadyLaunched.
+        if (launched) revert AlreadyLaunched();
         claimsEnabled = true;
         emit ClaimsOpened();
     }

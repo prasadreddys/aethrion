@@ -1,0 +1,31 @@
+{
+  "name": "AETHRION Genesis #2",
+  "description": "A Genesis Sentinel of the AETHRION ecosystem on BNB Smart Chain.",
+  "image": "ipfs://AETHRION/2.png",
+  "attributes": [
+    {
+      "trait_type": "Base",
+      "value": "Crowned Sentinel"
+    },
+    {
+      "trait_type": "Energy",
+      "value": "Blue"
+    },
+    {
+      "trait_type": "Emblem",
+      "value": "Monogram"
+    },
+    {
+      "trait_type": "Frame",
+      "value": "Corner"
+    },
+    {
+      "trait_type": "Effects",
+      "value": "Particles"
+    },
+    {
+      "trait_type": "Rarity",
+      "value": "Rare"
+    }
+  ]
+}

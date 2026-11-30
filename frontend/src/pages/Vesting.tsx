@@ -7,9 +7,10 @@ import { genesisValue } from '../components/GenesisSections';
 
 /**
  * Vesting dashboard (/vesting). The seven schedule definitions are
- * the 2.0 spec (repo/docs/AETHRION-2.0-Vesting-Schedules.md);
- * beneficiaries are TBD and are never invented. Live state comes
- * from the VestingTreasury contract: 0 schedules today.
+ * the 2.0 spec (repo/docs/AETHRION-2.0-Vesting-Schedules.md). All
+ * 7 schedules were created on-chain on 30 Nov 2026 (decision D4)
+ * with the beneficiaries named in contracts/deployments/testnet-97.json.
+ * Live state comes from the VestingTreasury contract.
  */
 export function VestingPage() {
   const { t, dict } = useLanguage();

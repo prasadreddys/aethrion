@@ -1,4 +1,4 @@
-import React from 'react';
+import React, { lazy, Suspense } from 'react';
 import ReactDOM from 'react-dom/client';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { WagmiProvider } from 'wagmi';
@@ -6,28 +6,45 @@ import { BrowserRouter, Routes, Route } from 'react-router-dom';
 import { wagmiConfig } from './config/wagmi';
 import { Layout } from './components/Layout';
 import { HomePage } from './pages/Home';
-import { MintPage } from './pages/Mint';
-import { PresalePage } from './pages/Presale';
-import { ReferralsPage } from './pages/Referrals';
-import { DashboardPage } from './pages/Dashboard';
-import { TokenomicsPage } from './pages/Tokenomics';
-import { RoadmapPage } from './pages/Roadmap';
-import { TransparencyPage } from './pages/Transparency';
-import { DocsPage } from './pages/Docs';
-import { AdminPage } from './pages/Admin';
-import { PublicSalePage } from './pages/PublicSale';
-import { VestingPage } from './pages/Vesting';
-import { CommunityPage } from './pages/Community';
-import { TreasuryPage } from './pages/Treasury';
-import { LiquidityPage } from './pages/Liquidity';
-import { GovernancePage } from './pages/Governance';
-import { AIAgentsPage } from './pages/AIAgents';
-import { PrivacyPage } from './pages/Privacy';
-import { TermsPage } from './pages/Terms';
 import { LanguageProvider, useLanguage } from './i18n';
+
+// PERF-01 / LOW-13: every route except Home is lazy-loaded, so the
+// first paint ships only the shell + Home instead of one 991 kB chunk
+// containing all 19 routes. Pages use named exports, so each lazy()
+// maps the named export to default. Home stays eager: it is the
+// landing route and the fallback would flash on every first load.
+const MintPage = lazy(() => import('./pages/Mint').then((m) => ({ default: m.MintPage })));
+const PresalePage = lazy(() => import('./pages/Presale').then((m) => ({ default: m.PresalePage })));
+const ReferralsPage = lazy(() => import('./pages/Referrals').then((m) => ({ default: m.ReferralsPage })));
+const DashboardPage = lazy(() => import('./pages/Dashboard').then((m) => ({ default: m.DashboardPage })));
+const TokenomicsPage = lazy(() => import('./pages/Tokenomics').then((m) => ({ default: m.TokenomicsPage })));
+const RoadmapPage = lazy(() => import('./pages/Roadmap').then((m) => ({ default: m.RoadmapPage })));
+const TransparencyPage = lazy(() => import('./pages/Transparency').then((m) => ({ default: m.TransparencyPage })));
+const DocsPage = lazy(() => import('./pages/Docs').then((m) => ({ default: m.DocsPage })));
+const AdminPage = lazy(() => import('./pages/Admin').then((m) => ({ default: m.AdminPage })));
+const PublicSalePage = lazy(() => import('./pages/PublicSale').then((m) => ({ default: m.PublicSalePage })));
+const VestingPage = lazy(() => import('./pages/Vesting').then((m) => ({ default: m.VestingPage })));
+const CommunityPage = lazy(() => import('./pages/Community').then((m) => ({ default: m.CommunityPage })));
+const TreasuryPage = lazy(() => import('./pages/Treasury').then((m) => ({ default: m.TreasuryPage })));
+const LiquidityPage = lazy(() => import('./pages/Liquidity').then((m) => ({ default: m.LiquidityPage })));
+const GovernancePage = lazy(() => import('./pages/Governance').then((m) => ({ default: m.GovernancePage })));
+const AIAgentsPage = lazy(() => import('./pages/AIAgents').then((m) => ({ default: m.AIAgentsPage })));
+const PrivacyPage = lazy(() => import('./pages/Privacy').then((m) => ({ default: m.PrivacyPage })));
+const TermsPage = lazy(() => import('./pages/Terms').then((m) => ({ default: m.TermsPage })));
 import './index.css';
 
-const queryClient = new QueryClient();
+const queryClient = new QueryClient({
+  defaultOptions: {
+    queries: {
+      // PERF-06: TanStack defaults refetch every mounted query on
+      // window focus, on top of the 30 s poll in useLiveChain — every
+      // tab focus re-issued up to 41 eth_calls. Focus refetch off;
+      // the 30 s poll still keeps live numbers fresh.
+      refetchOnWindowFocus: false,
+      staleTime: 15_000,
+    },
+  },
+});
 
 function NotFound() {
   const { t } = useLanguage();
@@ -46,6 +63,13 @@ ReactDOM.createRoot(document.getElementById('root')!).render(
       <WagmiProvider config={wagmiConfig}>
         <QueryClientProvider client={queryClient}>
           <BrowserRouter>
+            <Suspense
+              fallback={
+                <div className="mx-auto max-w-6xl px-5 py-24 text-center">
+                  <p className="text-muted">Loading…</p>
+                </div>
+              }
+            >
             <Routes>
               <Route element={<Layout />}>
                 <Route index element={<HomePage />} />
@@ -70,6 +94,7 @@ ReactDOM.createRoot(document.getElementById('root')!).render(
                 <Route path="*" element={<NotFound />} />
               </Route>
             </Routes>
+            </Suspense>
           </BrowserRouter>
         </QueryClientProvider>
       </WagmiProvider>

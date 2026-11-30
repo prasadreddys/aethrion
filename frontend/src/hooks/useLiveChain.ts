@@ -3,7 +3,7 @@
 // reads. Nothing here is hardcoded: a read that has not returned yet
 // yields undefined, and the pages render "—" for it, never a fabricated
 // number.
-import { useEffect, useState, useCallback, useMemo } from 'react';
+import { useEffect, useState, useCallback, useMemo, useRef } from 'react';
 import {
   useAccount,
   usePublicClient,
@@ -193,33 +193,10 @@ export function useGenesisVestingLive() {
   };
 }
 
-/** Live $AETHR total supply from the token contract. */
-export function useGenesisTokenLive() {
-  const token = contractAddress('AethrionGenesisToken');
-
-  const totalSupply = norm(
-    useReadContract({
-      address: token,
-      abi: CONTRACT_ABIS.AethrionGenesisToken,
-      functionName: 'totalSupply',
-      chainId: LIVE_CHAIN_ID,
-      query: genesisReadQuery(),
-    }),
-    narrowBigint,
-  );
-
-  return {
-    totalSupply,
-    refetch: () => {
-      totalSupply.refetch();
-    },
-  };
-}
-
 /**
  * Live $AETHR balance of a known address (a treasury placeholder,
- * a multisig, a sale contract). Pass undefined to disable the read:
- * unknown destinations render "—" and are never read.
+ * the owner wallet, a sale contract). Pass undefined to disable the
+ * read: unknown destinations render "—" and are never read.
  */
 export function useTokenBalanceOf(holder: Address | undefined) {
   const token = contractAddress('AethrionGenesisToken');
@@ -581,11 +558,9 @@ export function useGenesisPresaleLive() {
 
 /**
  * The 2.0 PublicSale contract (667 claims, 0.015 BNB, 50,000 per
- * claim). NOT deployed yet: PUBLIC_SALE_DEPLOYED is false, so every
- * read below is disabled and every value is undefined — the pages
- * render "—" and the claim UI stays disabled. No call is ever made
- * to the zero-address placeholder. Once Phase 3 deploys the
- * contract, this hook reads live without any code change.
+ * claim), deployed 28 Nov 2026 (Phase 3, v5). Every read below is
+ * live against the deployed contract; the pages render live values
+ * and the claim UI is enabled when the wallet is eligible.
  */
 export function usePublicSaleLive() {
   const { address } = useAccount();
@@ -837,6 +812,22 @@ export type ChainLog = {
   args: Record<string, unknown>;
 };
 
+// PERF-05: module-level log-scan cache. A full scan from
+// GENESIS_DEPLOY_BLOCK costs ~42 sequential eth_getLogs chunks, and
+// the Dashboard mounts useOwnedGenesisTokens twice, so every mount
+// re-scanned (~172 RPC calls per mount). The cache is keyed by
+// address + event + args and stores the logs plus the last scanned
+// block: a remount seeds from the cache instantly and fetches only
+// blocks after the cached toBlock. logScanInFlight dedupes two mounts
+// that start the same scan at the same time (the Dashboard double
+// mount): the second mount waits for the first mount's scan instead
+// of issuing a duplicate one. The cache is append-only per key and
+// never served past its toBlock, so a manual refetch still picks up
+// new blocks.
+type LogScanCacheEntry = { logs: ChainLog[]; toBlock: bigint };
+const logScanCache = new Map<string, LogScanCacheEntry>();
+const logScanInFlight = new Map<string, Promise<LogScanCacheEntry>>();
+
 export function useContractLogs(opts: {
   address: Address | undefined;
   abi: unknown;
@@ -884,40 +875,72 @@ export function useContractLogs(opts: {
     let cancelled = false;
     setIsLoading(true);
     setIsError(false);
+    // Cache key: one scan per contract + event + filter args. The
+    // args are addresses (strings), so JSON.stringify is stable here.
+    const cacheKey = `${opts.address}:${opts.eventName}:${JSON.stringify(opts.args ?? {})}`;
     const fetchLogs = async () => {
       try {
+        // Seed from the cache so a remount (or the Dashboard's second
+        // useOwnedGenesisTokens mount) shows the previous scan at once.
+        const cached = logScanCache.get(cacheKey);
+        if (cached && !cancelled) setLogs(cached.logs);
+        // Another mount is already scanning this exact key: wait for
+        // its result instead of issuing a duplicate scan.
+        const inFlight = logScanInFlight.get(cacheKey);
+        if (inFlight) {
+          const entry = await inFlight;
+          if (cancelled) return;
+          setLogs(entry.logs);
+          setIsLoading(false);
+          return;
+        }
         const latest = await client.getBlockNumber();
-        const all: ChainLog[] = [];
-        for (
-          let from = GENESIS_DEPLOY_BLOCK;
-          from <= latest;
-          from += LOG_CHUNK_BLOCKS
-        ) {
-          if (cancelled) return;
-          const to =
-            from + LOG_CHUNK_BLOCKS - 1n > latest
-              ? latest
-              : from + LOG_CHUNK_BLOCKS - 1n;
-          const chunk = await client.getLogs({
-            address: opts.address,
-            event: eventAbi,
-            args: opts.args,
-            fromBlock: from,
-            toBlock: to,
-          } as never);
-          if (cancelled) return;
-          for (const l of chunk) {
-            all.push({
-              blockNumber: l.blockNumber,
-              transactionHash: l.transactionHash,
-              logIndex: l.logIndex,
-              args: ((l as unknown as { args?: Record<string, unknown> }).args ??
-                {}) as Record<string, unknown>,
-            });
+        const fromBlock = cached ? cached.toBlock + 1n : GENESIS_DEPLOY_BLOCK;
+        if (fromBlock > latest) {
+          // The cache is already current; nothing new to fetch.
+          setIsLoading(false);
+          return;
+        }
+        const scanPromise = (async (): Promise<LogScanCacheEntry> => {
+          const fresh: ChainLog[] = [];
+          for (
+            let from = fromBlock;
+            from <= latest;
+            from += LOG_CHUNK_BLOCKS
+          ) {
+            const to =
+              from + LOG_CHUNK_BLOCKS - 1n > latest
+                ? latest
+                : from + LOG_CHUNK_BLOCKS - 1n;
+            const chunk = await client.getLogs({
+              address: opts.address,
+              event: eventAbi,
+              args: opts.args,
+              fromBlock: from,
+              toBlock: to,
+            } as never);
+            for (const l of chunk) {
+              fresh.push({
+                blockNumber: l.blockNumber,
+                transactionHash: l.transactionHash,
+                logIndex: l.logIndex,
+                args: ((l as unknown as { args?: Record<string, unknown> }).args ??
+                  {}) as Record<string, unknown>,
+              });
+            }
           }
+          return { logs: [...(cached?.logs ?? []), ...fresh], toBlock: latest };
+        })();
+        logScanInFlight.set(cacheKey, scanPromise);
+        let entry: LogScanCacheEntry;
+        try {
+          entry = await scanPromise;
+        } finally {
+          logScanInFlight.delete(cacheKey);
         }
         if (cancelled) return;
-        setLogs(all);
+        logScanCache.set(cacheKey, entry);
+        setLogs(entry.logs);
         setIsLoading(false);
       } catch {
         if (cancelled) return;
@@ -976,8 +999,26 @@ export function useOwnedGenesisTokens(): {
   const [tokenIds, setTokenIds] = useState<number[] | undefined>(undefined);
   const [transfers, setTransfers] = useState<ChainLog[] | undefined>(undefined);
 
+  // W4-04: the previous wallet's tokenIds stayed on screen after a
+  // disconnect or account switch, because the netting effect below
+  // returns early while the new logs load. Clear them the moment the
+  // wallet changes (or disconnects) instead.
+  const prevAddress = useRef<string | undefined>(undefined);
   useEffect(() => {
-    if (!enabled || incoming.isLoading || outgoing.isLoading) return;
+    if (prevAddress.current !== address) {
+      prevAddress.current = address;
+      setTokenIds(undefined);
+      setTransfers(undefined);
+    }
+  }, [address]);
+
+  useEffect(() => {
+    if (!enabled) {
+      setTokenIds(undefined);
+      setTransfers(undefined);
+      return;
+    }
+    if (incoming.isLoading || outgoing.isLoading) return;
     if (incoming.isError || outgoing.isError) return;
     if (!incoming.logs || !outgoing.logs) return;
     const owned = new Map<number, ChainLog[]>();

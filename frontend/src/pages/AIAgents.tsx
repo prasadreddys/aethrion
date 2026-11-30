@@ -8,7 +8,8 @@ import { CONTRACT_ADDRESSES } from '../config/contracts';
  * publishing the exact contract calls so an AI agent can drive the
  * wallet from its own environment with Developer Mode on and the baw
  * CLI. Contract addresses come from the live config, never from the
- * dictionary. The baw flow is proven on BNB mainnet; these contracts
+ * dictionary. The baw flow is documented by Binance for BNB mainnet
+ * and has NOT been verified against these contracts; these contracts
  * are on BSC Testnet, chain 97, and the page says so.
  */
 function CopyButton({ text, label }: { text: string; label: string }) {

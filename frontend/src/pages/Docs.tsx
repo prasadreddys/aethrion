@@ -171,7 +171,7 @@ export function DocsPage() {
             value={query}
             onChange={(e) => setQuery(e.target.value)}
             placeholder={t('docs.search.placeholder')}
-            className="w-full rounded-full border border-line bg-surface px-5 py-3 text-sm text-platinum-bright placeholder:text-muted focus:border-gold focus:outline-none"
+            className="w-full rounded-full border border-line bg-surface px-5 py-3 text-sm text-platinum-bright placeholder:text-muted focus:border-gold"
           />
         </div>
 

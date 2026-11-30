@@ -10,8 +10,7 @@ import {SafeERC20} from "@openzeppelin/contracts/token/ERC20/utils/SafeERC20.sol
 ///         Ecosystem and community allocations use the same schedule engine
 ///         with their own cliff/duration parameters. The treasury holds
 ///         tokens and releases them only via owner-controlled withdrawals;
-///         the owner is expected to be a multisig at deployment (open
-///         decision: deployer wallet + multisig setup).
+///         Decision D3 (28 Nov 2026): owner wallet only, no multisig.
 /// @dev Every schedule exposes its claimable amount and release schedule.
 ///      Released amounts are tracked per schedule so nothing is paid twice.
 contract VestingTreasury is Ownable {
@@ -116,8 +115,9 @@ contract VestingTreasury is Ownable {
         }
     }
 
-    /// @notice Treasury withdrawal. Owner only; the owner is expected to be
-    ///         a multisig. Every withdrawal is emitted for transparency.
+    /// @notice Treasury withdrawal. Owner only; Decision D3 (28 Nov 2026):
+    ///         owner wallet only, no multisig. Every withdrawal is emitted
+    ///         for transparency.
     ///         Capped at the contract balance minus the tokens still owed
     ///         to vesting beneficiaries (see totalUnreleased), so funds
     ///         backing a live schedule can never be withdrawn.
