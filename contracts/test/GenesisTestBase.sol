@@ -26,6 +26,10 @@ contract GenesisTestBase is Test {
     address public carol = makeAddr("carol");
     address public dave = makeAddr("dave");
 
+    // Nonce for the fresh holder wallets used by mintGenesisAsMinter
+    // when qty > 1 (each holder receives exactly one Genesis Pass).
+    uint256 internal _genesisHolderNonce;
+
     function deployGenesisStack() internal {
         token = new AethrionToken(address(this));
         nft = new AethrionGenesisNFT(royaltyReceiver, treasury);
@@ -57,13 +61,30 @@ contract GenesisTestBase is Test {
         firstTokenId = nft.paidMint{value: 0.002 ether * qty}(qty);
     }
 
-    /// @notice Mint `qty` Genesis Passes to `user` via the authorised
-    ///         minter path (the test contract is set as minter). Used
-    ///         where a single wallet must hold several Genesis NFTs,
-    ///         which the 1-free-per-wallet rule forbids via freeMint.
+    /// @notice Give `user` `qty` Genesis Passes. There is no minter
+    ///         role anymore (mint()/setMinter removed, 30 Nov 2026), so
+    ///         each pass is free-minted from a fresh wallet (1 free per
+    ///         wallet) and transferred to `user`. For qty == 1 the pass
+    ///         is free-minted directly as `user`, so the user's free
+    ///         allowance is consumed exactly as a direct freeMint
+    ///         would. The returned token IDs are in mint order, so
+    ///         existing claim calls (1, 2, 3, ...) still refer to the
+    ///         same passes.
     function mintGenesisAsMinter(address user, uint256 qty) internal returns (uint256[] memory tokenIds) {
-        nft.setMinter(address(this));
-        tokenIds = nft.mint(user, qty, true);
+        tokenIds = new uint256[](qty);
+        if (qty == 1) {
+            vm.prank(user);
+            tokenIds[0] = nft.freeMint();
+            return tokenIds;
+        }
+        for (uint256 i = 0; i < qty; i++) {
+            address holder = address(uint160(0x5000 + _genesisHolderNonce));
+            _genesisHolderNonce++;
+            vm.prank(holder);
+            tokenIds[i] = nft.freeMint();
+            vm.prank(holder);
+            nft.transferFrom(holder, user, tokenIds[i]);
+        }
     }
 
     function claimAs(address user, uint256 tokenId) internal returns (address effectiveReferrer) {

@@ -154,6 +154,32 @@ contract PublicSaleTest is GenesisTestBase {
         publicSale.claim{value: 0.015 ether}(0, address(0));
     }
 
+    /// @notice PS-01: one Standard NFT admits at most one priority-window
+    ///         claim, even if it changes hands mid-window. Alice claims
+    ///         with tokenId X, transfers X to Bob, and Bob's claim with
+    ///         the same X reverts. Bob can still claim with a different
+    ///         tokenId he owns.
+    function test_priorityTokenCannotBeReusedAfterTransfer() public {
+        uint256 firstId = mintPaidAs(alice, 1); // token ID 334, Standard
+        uint256 secondId = mintPaidAs(bob, 1); // token ID 335, Standard
+        openPublicSaleWithWindow();
+        claimPublicAs(alice, firstId);
+        assertTrue(publicSale.priorityUsed(firstId));
+        // Alice passes the NFT to Bob mid-window.
+        vm.prank(alice);
+        nft.transferFrom(alice, bob, firstId);
+        assertEq(nft.ownerOf(firstId), bob);
+        // Bob's claim with the already-used tokenId reverts.
+        vm.deal(bob, 100 ether);
+        vm.prank(bob);
+        vm.expectRevert(PublicSale.PriorityAlreadyUsed.selector);
+        publicSale.claim{value: 0.015 ether}(firstId, address(0));
+        // Bob can still claim with his own, unused tokenId.
+        claimPublicAs(bob, secondId);
+        assertTrue(publicSale.isClaimed(bob));
+        assertEq(publicSale.totalClaims(), 2);
+    }
+
     function test_duplicateClaimFails() public {
         openPublicSale();
         claimPublicAs(alice, 0);
@@ -254,9 +280,31 @@ contract PublicSaleTest is GenesisTestBase {
         vm.prank(alice);
         publicSale.releaseAll();
         assertEq(token.balanceOf(alice), 50_000 ether);
+        // PS-03: a double releaseAll reverts AlreadyReleased, the
+        // same error as a double release() — not NothingToRelease.
         vm.prank(alice);
-        vm.expectRevert(PublicSale.NothingToRelease.selector);
+        vm.expectRevert(PublicSale.AlreadyReleased.selector);
         publicSale.releaseAll();
+    }
+
+    /// @notice PS-02: setPriorityEnd rejects a non-zero past timestamp.
+    ///         A past end would silently close the priority window;
+    ///         the admin ends it early by setting 0 instead.
+    ///         (Uses abi.encodeWithSignature so the test also compiles
+    ///         against the unfixed contract, for fail-before checks.)
+    function test_setPriorityEndRejectsPastTimestamp() public {
+        vm.warp(block.timestamp + 100);
+        vm.expectRevert(abi.encodeWithSignature("InvalidPriorityEnd()"));
+        publicSale.setPriorityEnd(block.timestamp - 1);
+    }
+
+    /// @notice PS-02: setPriorityEnd accepts 0 (public from the start)
+    ///         and a future timestamp.
+    function test_setPriorityEndAcceptsZeroAndFuture() public {
+        publicSale.setPriorityEnd(0);
+        assertEq(publicSale.priorityEnd(), 0);
+        publicSale.setPriorityEnd(block.timestamp + 1 days);
+        assertEq(publicSale.priorityEnd(), block.timestamp + 1 days);
     }
 
     function test_duplicateReleaseFails() public {

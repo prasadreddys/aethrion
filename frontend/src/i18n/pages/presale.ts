@@ -26,7 +26,7 @@ export const presaleEn = {
     title: 'Genesis Presale',
     subtitle: 'Exclusive to Genesis Pass holders',
     intro:
-      'Only the 333 Genesis Pass NFTs qualify. One unused Genesis Pass equals one claim: exactly 0.01 BNB for 50,000 AETHRION. Purchased tokens stay reserved until the official launch, when 100% releases. The contracts are deployed on BSC Testnet (chain 97) and verified on Sourcify.',
+      'Only the 333 Genesis Pass NFTs qualify. One unused Genesis Pass equals one claim: exactly 0.01 BNB for 50,000 $AETHR. Purchased tokens stay reserved until the official launch, when 100% releases. The contracts are deployed on BSC Testnet (chain 97) and verified on Sourcify.',
     notDeployed: {
       title: 'Genesis Presale not deployed yet',
       body: 'The Genesis Presale and ReferralManager contracts are written and tested locally. Claims open only after they are deployed and the launch is approved.',
@@ -150,7 +150,7 @@ export const presaleZh: typeof presaleEn = {
     title: '创世预售',
     subtitle: '仅限创世通行证持有者',
     intro:
-      '仅限 333 张创世通行证 NFT 参与。一个未使用的创世通行证对应一次申领：正好 0.01 BNB 兑换 50,000 枚 AETHRION。购买的代币在正式上线前保持锁定，上线时 100% 释放。合约已部署至 BSC 测试网（链 97）并在 Sourcify 上验证。',
+      '仅限 333 张创世通行证 NFT 参与。一个未使用的创世通行证对应一次申领：正好 0.01 BNB 兑换 50,000 枚 $AETHR。购买的代币在正式上线前保持锁定，上线时 100% 释放。合约已部署至 BSC 测试网（链 97）并在 Sourcify 上验证。',
     notDeployed: {
       title: '创世预售尚未部署',
       body: '创世预售与推荐管理合约已在本地编写并测试。仅在部署且上线获批后开放申领。',

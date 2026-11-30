@@ -82,9 +82,9 @@ export const transparencyEn = {
   },
   contracts: {
     title: 'Contract register',
-    index: '01 — Five contracts',
+    index: '01 — Seven contracts',
     intro:
-      'Every Genesis contract, its purpose, its address and its verification status. Select a contract to read its detail. Source is verified on Sourcify (exact match) for all five contracts.',
+      'Every Genesis contract, its purpose, its address and its verification status. Select a contract to read its detail. Source is verified on Sourcify (exact match) for all seven contracts.',
     notDeployed: 'Not deployed',
     deployed: 'Deployed',
     addressLabel: 'Address:',
@@ -145,10 +145,20 @@ export const transparencyEn = {
         name: 'VestingTreasury',
         file: 'contracts/src/VestingTreasury.sol',
         address: '0x6C0ce0f848855642d97B3D2a62895Be274a2315b',
-        role: 'Team vesting, treasury controls, owner wallet',
+        role: 'Vesting treasury (7 schedules, 850M $AETHR), treasury controls, owner wallet',
         detail: [
-          'Team vesting: 12-month cliff, then 36-month linear release. Holds the 100,000,000 team allocation. Treasury controls live here.',
+          'Vesting treasury: 7 schedules totalling 850,000,000 $AETHR (team 100M, ecosystem 200M, treasury 120M, marketing 50M, community 150M, protocol 150M, strategic 80M), all starting 30 Dec 2026. Treasury controls live here.',
           'All 7 vesting schedules were created on-chain on 30 November 2026; marketing vesting parameters are set. No multisig is planned (decision D3).',
+        ],
+      },
+      {
+        name: 'Marketplace',
+        file: 'contracts/src/Marketplace.sol',
+        address: '0x50374cdFd6f8F71A521F493259E13DFaf9B8Fa61',
+        role: 'NFT marketplace, 2.5% fee, EIP-2981 royalty',
+        detail: [
+          'Buy and sell Genesis NFTs for BNB. 2.5% marketplace fee plus the EIP-2981 royalty (5% by default).',
+          'Activation gate: trading opens only after the owner closes the NFT mint and the token presale and activates the marketplace. Trading opens 10 December 2026.',
         ],
       },
     ],
@@ -379,9 +389,9 @@ export const transparencyZh: typeof transparencyEn = {
   },
   contracts: {
     title: '合约登记',
-    index: '01 — 五个合约',
+    index: '01 — 七个合约',
     intro:
-      '每个创世合约的用途、地址与验证状态。选择一个合约查看详情。五个合约的源码均已在 Sourcify 上验证（完全匹配）。',
+      '每个创世合约的用途、地址与验证状态。选择一个合约查看详情。七个合约的源码均已在 Sourcify 上验证（完全匹配）。',
     notDeployed: '未部署',
     deployed: '已部署',
     addressLabel: '地址：',
@@ -442,10 +452,20 @@ export const transparencyZh: typeof transparencyEn = {
         name: 'VestingTreasury',
         file: 'contracts/src/VestingTreasury.sol',
         address: '0x6C0ce0f848855642d97B3D2a62895Be274a2315b',
-        role: '团队归属、国库控制、所有者钱包',
+        role: '归属金库（7 项计划，8.5 亿枚 $AETHR）、国库控制、所有者钱包',
         detail: [
-          '团队归属：12 个月锁定期，随后 36 个月线性释放。持有 100,000,000 枚团队分配代币。国库控制均在此合约中。',
+          '归属金库：7 项计划共 850,000,000 枚 $AETHR（团队 1 亿、生态 2 亿、金库 1.2 亿、营销 5000 万、社区 1.5 亿、协议 1.5 亿、战略 8000 万），均自 2026 年 12 月 30 日起。国库控制均在此合约中。',
           '7 项归属计划已于 2026 年 11 月 30 日在链上创建；营销归属参数已确定。无多签计划（D3 决定）。',
+        ],
+      },
+      {
+        name: 'Marketplace',
+        file: 'contracts/src/Marketplace.sol',
+        address: '0x50374cdFd6f8F71A521F493259E13DFaf9B8Fa61',
+        role: 'NFT 交易市场，手续费 2.5%，EIP-2981 版税',
+        detail: [
+          '用 BNB 买卖创世 NFT。市场手续费 2.5%，另加 EIP-2981 版税（默认 5%）。',
+          '激活门槛：只有在所有者关闭 NFT 铸造与代币预售并激活市场后，交易才会开放。交易将于 2026 年 12 月 10 日开放。',
         ],
       },
     ],

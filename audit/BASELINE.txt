@@ -1,0 +1,96 @@
+AETHRION AUDIT BASELINE — 2026-11-30 05:09 UTC (branch: muse-audit-2026-11-30, HEAD: 870a84b)
+
+== git submodule status ==
+ 15b2df92a05d4d2f76a06653872fefb287e0e01c contracts/lib/forge-std (v1.17.0-11-g15b2df9)
+ c64a1edb67b6e3f4a15cca8909c9482ad33a02b0 contracts/lib/openzeppelin-contracts (v4.8.0-952-gc64a1edb)
+-> exit 0
+
+== forge --version ==
+forge Version: 1.10.0
+Commit SHA: 083e22994195d6a7e3ad3104d0b57f478c9b9062
+Build Timestamp: 2026-11-19T15:37:35.100584945Z (1795102655)
+Build Profile: build
+-> exit 0
+
+== forge build ==
+    │         ────────────────────── `vm.warp` changes this environment here
+    │
+    ├ help: capture it with `vm.getBlockTimestamp()` instead
+    ╰ help: https://getfoundry.sh/forge/linting/environment-read-across-mutation
+
+-> exit 0
+
+== forge test ==
+[PASS] test_tokenURIUsesBaseURI() (gas: 351811)
+Suite result: ok. 23 passed; 0 failed; 0 skipped; finished in 755.78ms (753.86ms CPU time)
+
+Ran 8 tests for test/GenesisFork.t.sol:GenesisForkTest
+[PASS] testFork_combinedCap25() (gas: 10824768)
+[PASS] testFork_deployAndFundPresale() (gas: 9019140)
+[PASS] testFork_fullClaimFlow() (gas: 9881893)
+[PASS] testFork_launchRequiresFullFunding() (gas: 8792981)
+[PASS] testFork_realTokenState() (gas: 37449)
+[PASS] testFork_referralSplitThreeClaims() (gas: 10563707)
+[PASS] testFork_rejectingReferrerWithdrawRestores() (gas: 9813694)
+[PASS] testFork_supplyBoundary50000() (gas: 9410272)
+Suite result: ok. 8 passed; 0 failed; 0 skipped; finished in 2.34s (991.37ms CPU time)
+
+Ran 7 tests for test/AuditScratch-2026-11-26.t.sol:AuditForkTest
+[PASS] testFork_audit_deployedV3ClaimFlow() (gas: 709580)
+[PASS] testFork_audit_liveStateMatchesRecord() (gas: 92950)
+[PASS] testFork_audit_marketplaceBuySplit() (gas: 436036)
+[PASS] testFork_audit_ownersAreSingleDeployer() (gas: 70387)
+[PASS] testFork_audit_royaltyReceiverDoS() (gas: 729938)
+[PASS] testFork_audit_royaltyReceiverZeroReverts() (gas: 31576)
+[PASS] testFork_audit_v2TwentySixthNFT() (gas: 1030014)
+Suite result: ok. 7 passed; 0 failed; 0 skipped; finished in 4.17s (6.99s CPU time)
+
+Ran 14 test suites in 4.18s (7.66s CPU time): 222 tests passed, 0 failed, 0 skipped (222 total tests)
+-> exit 0
+
+== fork tests: where they get their RPC ==
+test/GenesisFork.t.sol:56:        vm.createSelectFork(rpc);
+test/AuditScratch-2026-11-26.t.sol:308:        vm.createSelectFork(rpc);
+-> exit 0
+
+== frontend: node + npm versions ==
+v24.22.1
+10.9.4
+
+== frontend: npm ci SKIPPED (existing node_modules installed from this package-lock.json, verified working 30 Nov; npm ci would wipe and reinstall) ==
+== npx tsc -b ==
+-> exit 0
+
+== npm run build ==
+dist/assets/useLiveChain-C4uV0DO0.js     276.68 kB │ gzip:  86.41 kB
+dist/assets/index-DcBgphK5.js            523.58 kB │ gzip: 164.80 kB
+
+(!) Some chunks are larger than 500 kB after minification. Consider:
+- Using dynamic import() to code-split the application
+- Use build.rollupOptions.output.manualChunks to improve chunking: https://rollupjs.org/configuration-options/#output-manualchunks
+- Adjust chunk size limit for this warning via build.chunkSizeWarningLimit.
+✓ built in 14.22s
+-> exit 0
+
+== npm audit --omit=dev ==
+(node:24681) Warning: Setting the NODE_TLS_REJECT_UNAUTHORIZED environment variable to '0' makes TLS connections and HTTPS requests insecure by disabling certificate verification.
+(Use `node --trace-warnings ...` to show where the warning was created)
+found 0 vulnerabilities
+-> exit 0
+
+== npm run lint ==
+✖ 31 problems (0 errors, 31 warnings)
+  0 errors and 1 warning potentially fixable with the `--fix` option.
+
+-> exit 0
+
+== npx playwright test (e2e smoke) ==
+Running 4 tests using 1 worker
+
+  ✓  1 e2e/smoke.spec.ts:18:1 › home loads and shows the hero (1.3s)
+  ✓  2 e2e/smoke.spec.ts:26:1 › marketplace loads and shows the activation gate (799ms)
+  ✓  3 e2e/smoke.spec.ts:34:1 › mint loads and renders (1.5s)
+  ✓  4 e2e/smoke.spec.ts:41:1 › vesting loads and shows the seven schedules (1.2s)
+
+  4 passed (9.9s)
+-> exit 0

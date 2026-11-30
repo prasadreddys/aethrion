@@ -1,7 +1,8 @@
-// Dictionary namespace for the Governance dashboard. The deployer
-// wallet is the sole owner of every live contract (decision D3,
-// 28 Nov 2026: owner wallet only, no multisig). The timelock and
-// roles do not exist yet and are never invented.
+// Dictionary namespace for the Governance dashboard. The admin
+// wallet (main wallet) is the sole owner of every live contract
+// (decision D3, 28 Nov 2026: owner wallet only, no multisig;
+// ownership transferred to the admin wallet 30 Nov 2026, ADM-1).
+// The timelock and roles do not exist yet and are never invented.
 export const governanceEn = {
   hero: {
     eyebrow: 'Governance Dashboard',
@@ -9,7 +10,7 @@ export const governanceEn = {
     titleBefore: 'Governance.',
     titleAfter: 'Ownership, pause authority and the owner wallet.',
     intro:
-      'Governance today is the owner wallet: the deployer wallet is the sole owner of all contracts (decision D3, 28 November 2026). No multisig is planned. The timelock and role-based access do not exist yet.',
+      'Governance today is the owner wallet: the admin wallet is the sole owner of all contracts (decision D3, 28 November 2026; ownership transferred to the admin wallet 30 November 2026, ADM-1). No multisig is planned. The timelock and role-based access do not exist yet.',
   },
   ownership: {
     title: 'Ownership',
@@ -18,12 +19,13 @@ export const governanceEn = {
       owner: 'Owner',
     },
     rows: [
-      { contract: 'AethrionToken', owner: 'Deployer (placeholder)' },
-      { contract: 'AethrionGenesisNFT', owner: 'Deployer (placeholder)' },
-      { contract: 'GenesisPresale', owner: 'Deployer (placeholder)' },
-      { contract: 'PublicSale', owner: 'Deployer (placeholder)' },
-      { contract: 'ReferralManager', owner: 'Deployer (placeholder)' },
-      { contract: 'VestingTreasury', owner: 'Deployer (placeholder)' },
+      { contract: 'AethrionToken', owner: 'Admin wallet' },
+      { contract: 'AethrionGenesisNFT', owner: 'Admin wallet' },
+      { contract: 'GenesisPresale', owner: 'Admin wallet' },
+      { contract: 'PublicSale', owner: 'Admin wallet' },
+      { contract: 'ReferralManager', owner: 'Admin wallet' },
+      { contract: 'VestingTreasury', owner: 'Admin wallet' },
+      { contract: 'Marketplace', owner: 'Admin wallet' },
     ],
     note: 'The owner wallet is the sole owner (decision D3). Ownership can only change by an explicit owner transfer; no multisig is planned.',
   },
@@ -50,7 +52,7 @@ export const governanceZh: typeof governanceEn = {
     titleBefore: '治理。',
     titleAfter: '所有权、暂停权限与所有者钱包。',
     intro:
-      '目前的治理方为所有者钱包：部署者钱包是所有合约的唯一所有者（D3 决定，2026 年 11 月 28 日）。无多签计划。时间锁与基于角色的访问控制目前均不存在。',
+      '目前的治理方为所有者钱包：管理钱包是所有合约的唯一所有者（D3 决定，2026 年 11 月 28 日；所有权已于 2026 年 11 月 30 日转移至管理钱包，ADM-1）。无多签计划。时间锁与基于角色的访问控制目前均不存在。',
   },
   ownership: {
     title: '所有权',
@@ -59,12 +61,13 @@ export const governanceZh: typeof governanceEn = {
       owner: '所有者',
     },
     rows: [
-      { contract: 'AethrionToken', owner: '部署者（占位）' },
-      { contract: 'AethrionGenesisNFT', owner: '部署者（占位）' },
-      { contract: 'GenesisPresale', owner: '部署者（占位）' },
-      { contract: 'PublicSale', owner: '部署者（占位）' },
-      { contract: 'ReferralManager', owner: '部署者（占位）' },
-      { contract: 'VestingTreasury', owner: '部署者（占位）' },
+      { contract: 'AethrionToken', owner: '管理钱包' },
+      { contract: 'AethrionGenesisNFT', owner: '管理钱包' },
+      { contract: 'GenesisPresale', owner: '管理钱包' },
+      { contract: 'PublicSale', owner: '管理钱包' },
+      { contract: 'ReferralManager', owner: '管理钱包' },
+      { contract: 'VestingTreasury', owner: '管理钱包' },
+      { contract: 'Marketplace', owner: '管理钱包' },
     ],
     note: '所有者钱包是唯一所有者（D3 决定）。所有权仅可通过所有者的明确转让变更；无多签计划。',
   },

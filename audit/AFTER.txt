@@ -1,0 +1,75 @@
+AETHRION AUDIT AFTER — 2026-11-30 05:42 UTC (branch: muse-audit-2026-11-30, HEAD: 65d950d)
+
+== git submodule status ==
+ 15b2df92a05d4d2f76a06653872fefb287e0e01c contracts/lib/forge-std (v1.17.0-11-g15b2df9)
+ c64a1edb67b6e3f4a15cca8909c9482ad33a02b0 contracts/lib/openzeppelin-contracts (v4.8.0-952-gc64a1edb)
+-> exit 0
+
+== forge --version ==
+forge Version: 1.10.0
+Commit SHA: 083e22994195d6a7e3ad3104d0b57f478c9b9062
+Build Timestamp: 2026-11-19T15:37:35.100584945Z (1795102655)
+Build Profile: build
+-> exit 0
+
+== forge build (from contracts/) ==
+270 │         vm.warp(block.timestamp + 100);
+    │         ────────━━━━━━━━━━━━━━━─────── `vm.warp` changes this environment here
+    │
+    ├ help: capture it with `vm.getBlockTimestamp()` instead
+    ╰ help: https://getfoundry.sh/forge/linting/environment-read-across-mutation
+
+-> exit 0
+
+== forge test (from contracts/) ==
+Suite result: ok. 7 passed; 0 failed; 0 skipped; finished in 8.71s (18.14s CPU time)
+
+Ran 14 test suites in 8.72s (18.30s CPU time): 251 tests passed, 0 failed, 0 skipped (251 total tests)
+-> exit 0
+
+== fork tests: where they get their RPC ==
+test/GenesisFork.t.sol:56:        vm.createSelectFork(rpc);
+test/AuditScratch-2026-11-26.t.sol:312:        vm.createSelectFork(rpc);
+-> exit 0
+
+== frontend: node + npm versions ==
+v24.22.1
+10.9.4
+
+== frontend: npm ci SKIPPED (existing node_modules installed from this package-lock.json, verified working 30 Nov; npm ci would wipe and reinstall) ==
+== npx tsc -b ==
+-> exit 0
+
+== npm run build ==
+dist/assets/useLiveChain-BW62Zich.js      16.47 kB │ gzip:   4.35 kB
+dist/assets/Dashboard-Bmmx4NbJ.js         17.58 kB │ gzip:   4.40 kB
+dist/assets/Marketplace-hMBXoQH-.js       19.52 kB │ gzip:   4.51 kB
+dist/assets/Referrals-DGem-U5P.js         28.47 kB │ gzip:   9.28 kB
+dist/assets/contracts-Bj82BWY-.js         63.13 kB │ gzip:   4.69 kB
+dist/assets/wagmi-vendor-Czvfh2HZ.js     392.17 kB │ gzip: 123.57 kB
+dist/assets/index-DoSAKw2h.js            403.70 kB │ gzip: 127.10 kB
+✓ built in 9.75s
+-> exit 0
+
+== npm audit --omit=dev ==
+(node:9265) Warning: Setting the NODE_TLS_REJECT_UNAUTHORIZED environment variable to '0' makes TLS connections and HTTPS requests insecure by disabling certificate verification.
+(Use `node --trace-warnings ...` to show where the warning was created)
+found 0 vulnerabilities
+-> exit 0
+
+== npm run lint ==
+✖ 31 problems (0 errors, 31 warnings)
+  0 errors and 1 warning potentially fixable with the `--fix` option.
+
+-> exit 0
+
+== npx playwright test (e2e smoke) ==
+Running 4 tests using 1 worker
+
+  ✓  1 e2e/smoke.spec.ts:18:1 › home loads and shows the hero (989ms)
+  ✓  2 e2e/smoke.spec.ts:26:1 › marketplace loads and shows the activation gate (492ms)
+  ✓  3 e2e/smoke.spec.ts:34:1 › mint loads and renders (465ms)
+  ✓  4 e2e/smoke.spec.ts:41:1 › vesting loads and shows the seven schedules (486ms)
+
+  4 passed (10.9s)
+-> exit 0

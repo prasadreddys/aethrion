@@ -17,10 +17,11 @@ import { useLanguage } from '../i18n';
 // This gate decides what the page SHOWS. It is not the enforcement for
 // a live admin action — the on-chain enforcement is the contract owner:
 // pause calls revert unless the connected wallet is the owner wallet
-// (deployer 0x91E02A06659BC8512180A741D55e471cC0b66CdD, decision D3).
+// (the admin wallet 0xFB92c7612444d69f9C03d1a2bE937D64B21035E8, decision
+// D3; ownership transferred to the admin wallet 30 Nov 2026, ADM-1).
 // The Genesis pause controls are therefore gated on the owner wallet,
-// not on the admin wallet: the admin wallet can monitor but cannot
-// pause. Ownership is never transferred by this page.
+// which is the admin wallet: connecting the admin wallet shows them.
+// Ownership is never transferred by this page.
 const ADMIN_ADDRESS = (import.meta.env.VITE_ADMIN_ADDRESS ?? '').trim().toLowerCase();
 const IS_ADMIN_CONFIGURED = ADMIN_ADDRESS !== '';
 

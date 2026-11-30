@@ -74,6 +74,10 @@ contract PublicSale is Ownable, Pausable, ReentrancyGuard {
     mapping(address => bool) public releasedForBuyer; // buyer => released
     mapping(address => uint256) public reservedTokens; // buyer => reserved
     mapping(address => uint256) public releasedTokens; // buyer => released
+    // PS-01: token IDs already used for a priority-window claim.
+    // Added AFTER the existing mappings so no earlier storage slot
+    // moves (totalClaims stays slot 5; see the layout note above).
+    mapping(uint256 => bool) public priorityUsed; // tokenId => used in priority window
 
     event ClaimsOpened();
     event ClaimsClosed();
@@ -89,6 +93,7 @@ contract PublicSale is Ownable, Pausable, ReentrancyGuard {
     error ClaimsNotOpen();
     error NotStandardHolder();
     error AlreadyClaimed();
+    error PriorityAlreadyUsed();
     error IncorrectPayment();
     error AllocationExceeded();
     error InsufficientReserve();
@@ -97,7 +102,7 @@ contract PublicSale is Ownable, Pausable, ReentrancyGuard {
     error ClaimsStillOpen();
     error AlreadyReleased();
     error NotClaimer();
-    error NothingToRelease();
+    error InvalidPriorityEnd();
     error ReferralNotConfigured();
     error NotFunded();
 
@@ -148,8 +153,14 @@ contract PublicSale is Ownable, Pausable, ReentrancyGuard {
     /// @notice Set the end of the Standard-holder priority window. The
     ///         intended order is to set it before opening claims. It can
     ///         be changed while claims are open, but never after launch.
+    ///         PS-02: a non-zero end must be in the future. Setting a
+    ///         past timestamp would silently end the window; the admin
+    ///         ends it early by setting 0 (public from the start).
     function setPriorityEnd(uint256 _priorityEnd) external onlyOwner {
         if (launched) revert AlreadyLaunched();
+        if (_priorityEnd != 0 && _priorityEnd <= block.timestamp) {
+            revert InvalidPriorityEnd();
+        }
         priorityEnd = _priorityEnd;
         emit PriorityWindowSet(_priorityEnd);
     }
@@ -184,6 +195,13 @@ contract PublicSale is Ownable, Pausable, ReentrancyGuard {
     ///         (0 conventionally) is accepted and ignored. Exactly
     ///         0.015 BNB, no more, no less. Tokens are reserved, not
     ///         transferred: they release at launch.
+    ///         PS-01 (fixed, audit follow-up 30 Nov 2026): in the
+    ///         priority window each tokenId can be used for at most
+    ///         one claim (`priorityUsed`). Without this, wallet A could
+    ///         claim with NFT X, transfer X to wallet B, and B could
+    ///         claim again with the same X — one NFT yielding two
+    ///         claims. The check applies only in the priority window;
+    ///         the general-public path (after the window) is unaffected.
     function claim(uint256 tokenId, address referrer)
         external
         payable
@@ -193,7 +211,8 @@ contract PublicSale is Ownable, Pausable, ReentrancyGuard {
     {
         if (!claimsEnabled) revert ClaimsNotOpen();
         if (hasClaimed[msg.sender]) revert AlreadyClaimed();
-        if (priorityWindowOpen()) {
+        bool inPriorityWindow = priorityWindowOpen();
+        if (inPriorityWindow) {
             // Prove Standard holding. ownerOf reverts for unminted
             // token IDs; convert that into the uniform error so the
             // caller always sees NotStandardHolder.
@@ -204,6 +223,10 @@ contract PublicSale is Ownable, Pausable, ReentrancyGuard {
                 revert NotStandardHolder();
             }
             if (holder != msg.sender || nft.isGenesis(tokenId)) revert NotStandardHolder();
+            // PS-01: this tokenId must not have admitted a claim
+            // already. Without this, the NFT could be transferred
+            // mid-window and admit a second wallet's claim.
+            if (priorityUsed[tokenId]) revert PriorityAlreadyUsed();
         }
         if (msg.value != CLAIM_PRICE) revert IncorrectPayment();
         if (totalClaims >= MAX_CLAIMS) revert AllocationExceeded();
@@ -221,6 +244,9 @@ contract PublicSale is Ownable, Pausable, ReentrancyGuard {
 
         // Effects before any external call.
         hasClaimed[msg.sender] = true;
+        if (inPriorityWindow) {
+            priorityUsed[tokenId] = true; // PS-01: this tokenId is spent
+        }
         totalClaims += 1;
         totalAllocated += TOKENS_PER_CLAIM;
         totalRaised += msg.value;
@@ -237,11 +263,10 @@ contract PublicSale is Ownable, Pausable, ReentrancyGuard {
 
     /// @notice Authorise the official launch: 100% of confirmed
     ///         purchases become releasable. Owner only, once. Requires
-    ///         the full 33.35M reserve to be funded first, and requires
-    ///         launch has been authorised. Launch still works when
-    ///         claims were never opened (claimsEnabled starts false).
-    ///         Decision D3 (28 Nov 2026): owner wallet only, no multisig;
-    ///         launch activation is owner-authorised.
+    ///         the full 33.35M reserve to be funded first and claims
+    ///         to be closed. Launch works even if claims were never
+    ///         opened (claimsEnabled starts false).
+    ///         Decision D3 (28 Nov 2026): owner wallet only, no multisig.
     function launch() external onlyOwner {
         if (launched) revert AlreadyLaunched();
         if (claimsEnabled) revert ClaimsStillOpen();
@@ -269,11 +294,13 @@ contract PublicSale is Ownable, Pausable, ReentrancyGuard {
     /// @notice Release the caller's claim. Kept for API symmetry with
     ///         the presale's releaseAll: a public sale wallet holds at
     ///         most one claim, so this is identical to release().
-    ///         Not pausable by design (see release()).
+    ///         Not pausable by design (see release()). PS-03: uses
+    ///         AlreadyReleased (same as release()) for a double
+    ///         release, not NothingToRelease.
     function releaseAll() external nonReentrant {
         if (!launched) revert NotLaunched();
         if (!hasClaimed[msg.sender]) revert NotClaimer();
-        if (releasedForBuyer[msg.sender]) revert NothingToRelease();
+        if (releasedForBuyer[msg.sender]) revert AlreadyReleased();
 
         releasedForBuyer[msg.sender] = true;
         releasedTokens[msg.sender] += TOKENS_PER_CLAIM;
@@ -285,8 +312,8 @@ contract PublicSale is Ownable, Pausable, ReentrancyGuard {
     /// @notice Send accumulated BNB project proceeds to the treasury.
     ///         Only the 0.0135-per-claim project shares ever sit here:
     ///         referral commissions are forwarded to the ReferralManager
-    ///         at claim time. Owner only.
-    function withdrawProceeds() external onlyOwner {
+    ///         at claim time. Owner only. Non-reentrant (NFT-03).
+    function withdrawProceeds() external onlyOwner nonReentrant {
         uint256 amount = address(this).balance;
         require(amount > 0, "PublicSale: nothing to withdraw");
         (bool ok,) = treasury.call{value: amount}("");

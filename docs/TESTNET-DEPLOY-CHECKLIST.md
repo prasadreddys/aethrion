@@ -20,7 +20,7 @@ Deployment record: `contracts/deployments/testnet-97.json`. The deploy script is
 | Marketplace | 0x50374cdFd6f8F71A521F493259E13DFaf9B8Fa61 | 0x4545a5da429213c3b2f592a354da6c2007cd348eff1e3333cbe13f968f8dcd2b |
 
 - Deployer and owner: **0x91E02A06659BC8512180A741D55e471cC0b66CdD** (same testnet-only wallet; keystore + password in goal `hidden_files/deployer/`, mode 600). Decision D3 (28 November 2026): the owner wallet is the sole owner of all seven contracts — no multisig is planned. Treasury and royalty receiver are the deployer as a testnet placeholder.
-- Funding (full 1B plan, Variant A, 9-way): 50M to the presale, 33.35M to the public sale, 100M to vesting at deploy (topped to 850,000,000 on 30 November 2026 when the 7 schedules were created, funding tx 0x964f19fcd0b25410c04882f9423eaef0c22cb08eb3b734ce8bca95d54bed52bd), 50M marketing, 100M liquidity, 666.65M deployer placeholder pool. Presale `isFunded()` true.
+- Funding (Variant A funding plan, as of the current deploy script): 50M to the presale, 33.35M to the public sale, 850M to vesting at deploy (the full D4 total, in place before the 7 schedules are created), and the remaining 66.65M stays with the deployer. No separate marketing or liquidity transfers (marketing is vesting schedule 4, inside the 850M; liquidity is seeded at launch from the deployer's 66.65M remainder plus the 33.35M presale remainder recovery). Presale `isFunded()` true. (The v5 deploy on 28 November 2026 funded 100M to vesting at deploy and topped to 850,000,000 on 30 November 2026 when the 7 schedules were created, funding tx 0x964f19fcd0b25410c04882f9423eaef0c22cb08eb3b734ce8bca95d54bed52bd.)
 - Deploy cost: **14,178,296 gas, 0.0014216952 tBNB actual**. Deployer balance after deploy: see the deployment record.
 - No presale time window: both sales' claims are gated by `claimsEnabled`, not timestamps. TokenURI base URI set on 28 November 2026 (all 50,000 artwork images and metadata published to Cloudflare R2). Deployed with minting disabled and claims closed.
 - Verification: **all 7 exact_match on Sourcify** (creation + runtime). BscScan direct verification does NOT work — see §7 lessons.
@@ -53,22 +53,28 @@ contract's address:
 | 4 | ReferralManager | — | — |
 | 5 | GenesisPresale | token, nft, treasury, referralManager | Token + NFT + treasury + referral manager |
 | 6 | PublicSale | token, nft, treasury, referralManager | Token + NFT + treasury + referral manager |
-| 7 | Marketplace | nft, treasury | NFT + treasury (fee 2.5%, royalty 5% default) |
+| 7 | Marketplace | nft, feeRecipient | NFT + fee recipient (fee 2.5%, royalty 5% default) |
 
 Post-deploy wiring, all inside the same script run, in this order:
 
 1. `referrals.setPresale(presale)` — without this no claim can ever
    credit a referral commission.
 2. Fund the presale with **exactly 50,000,000** tokens. The script
-   asserts `presale.isFunded()` before continuing.
-3. Fund vesting with **exactly 100,000,000** tokens (team allocation; topped to 850,000,000 on 30 November 2026 when the 7 D4 schedules were created).
-4. Fund the public sale with **33,350,000** tokens, the marketing wallet
-   (**50,000,000**) and liquidity wallet (**100,000,000**). The remaining
-   buckets (ecosystem 200M, treasury 120M, community 150M, protocol 150M,
-   strategic 80M = 700M, minus the 33.35M fronted to the public sale)
-   stay in the deployer placeholder pool (**666,650,000**). These default
-   to the deployer as placeholder; moving them is a treasury action after
-   deployment, per the published allocation. No multisig is planned (D3).
+   asserts `presale.isFunded()` and the presale balance is 50,000,000
+   before continuing.
+3. Fund the public sale with **exactly 33,350,000** tokens. The script
+   asserts `publicSale.isFunded()` and the public-sale balance is
+   33,350,000.
+4. Fund vesting with **exactly 850,000,000** tokens (the full D4 total
+   across the 7 schedules). The script asserts the vesting balance is
+   850,000,000. The owner creates the 7 schedules after deploy; the
+   850M must be in place first, or a schedule's releases revert for
+   insufficient balance. The deployer keeps the remaining **66,650,000**
+   tokens (the script asserts the deployer balance is exactly that after
+   funding). No separate marketing or liquidity transfer: marketing is
+   vesting schedule 4 (inside the 850M), and liquidity is seeded at
+   launch from the deployer's 66.65M remainder plus the 33.35M presale
+   remainder recovery (66.65M + 33.35M = 100M, the D6 allocation).
 5. `nft.setBaseURI(baseURI)` — only when `BASE_URI` is supplied. Empty
    means metadata stays unrevealed until the owner sets it later.
 6. Minting and claims BOTH stay closed at deploy (defaults false); the
@@ -107,8 +113,8 @@ Corrected order, enforced by the contracts: `enableMinting` BEFORE
 | Owner address | `OWNER` | **Decided (D3)** | The deployer wallet 0x91E02A06659BC8512180A741D55e471cC0b66CdD is the sole owner of all seven contracts. No multisig. |
 | Deployer wallet | (broadcast sender) | **Undecided** | Which wallet deploys and pays gas? It must hold testnet BNB (see §3) and will briefly hold the full 1B supply. Use a Foundry keystore (`--account`), never a raw private key on the command line. |
 | Treasury address | `TREASURY` | **Undecided** | Which address receives mint + presale BNB proceeds? |
-| NFT royalty receiver | `ROYALTY_RECEIVER` | **Undecided** | Which address receives the 5% EIP-2981 royalty? |
-| Treasury / marketing / liquidity wallets | `TREASURY_WALLET`, `MARKETING_WALLET`, `LIQUIDITY_WALLET` | **Decided** | Deployer placeholder wallets. The 7 vesting schedules for the vested buckets were created on-chain on 30 November 2026 (D4). No multisig. |
+| NFT royalty receiver | `ROYALTY_RECEIVER` | **Undecided** | Which address receives the 5% EIP-2981 royalty? Required by the deploy script; need not be the deployer. |
+| Marketplace fee recipient | `FEE_RECIPIENT` | **Undecided** | Which address receives the 2.5% marketplace fee? Required by the deploy script; need not be the deployer. |
 | NFT base URI | `BASE_URI` | **Set 28 Nov 2026** | Cloudflare R2 base URI; all 50,000 artwork images and metadata published, tokenURI base set on-chain. |
 | WalletConnect project ID | `VITE_WALLETCONNECT_PROJECT_ID` | **Set 28 Nov 2026** | Site-side only, not a deploy input. WalletConnect is configured with dApp metadata (AETHRION — The Genesis Protocol). |
 | Admin wallet address | `VITE_ADMIN_ADDRESS` | **Set 30 Nov 2026** | 0xFB92c7612444d69f9C03d1a2bE937D64B21035E8. Site-side only (frontend `.env`). The admin wallet can monitor but cannot pause — pause controls are gated on the owner wallet (ADM-1). |
@@ -137,14 +143,14 @@ faucet.
 ### Preflight
 1. Confirm the inputs in §2 are decided and written down.
 2. Confirm the deployer wallet holds at least 0.1 tBNB on BSC Testnet.
-3. `cd repo/contracts && forge build && forge test` — expect 222/222 (measured 30 November 2026).
+3. `cd repo/contracts && forge build && forge test` — expect 251/251 (measured 30 November 2026).
 4. Confirm `git status` is clean on the deploy commit and no contract
    source changed since the last test run.
 
 ### Deploy (after the user's explicit testnet go-ahead)
 5. Run from `repo/contracts`, with the env vars from §2:
    ```
-   OWNER=<deployer> TREASURY=<treasury> ROYALTY_RECEIVER=<royalty> \
+   OWNER=<deployer> TREASURY=<treasury> ROYALTY_RECEIVER=<royalty> FEE_RECIPIENT=<fee-recipient> \
    [BASE_URI=<uri>] \
    forge script script/DeployGenesis.s.sol \
      --rpc-url https://data-seed-prebsc-1-s1.binance.org:8545 \
@@ -160,10 +166,12 @@ faucet.
 ### Verify on Sourcify
 7. Confirm all seven contracts show exact_match on Sourcify.
 8. Read back on-chain: `totalSupply` = 1,000,000,000; presale balance
-   = 50,000,000 and `isFunded()` true; vesting balance = 850,000,000 (100,000,000 at deploy, topped to 850,000,000 on 30 November 2026);
+   = 50,000,000 and `isFunded()` true; public-sale balance = 33,350,000
+   and `isFunded()` true; vesting balance = 850,000,000 at deploy (the
+   full D4 total); deployer balance = 66,650,000;
    `mintingEnabled()` false; `claimsEnabled()` false; `owner()` of all
    seven = the deployer (D3); `royaltyInfo(1, 1 ether)` = (royalty receiver,
-   0.05 ether). Presale parameters: `CLAIM_PRICE` 0.01 ether,
+   0.05 ether); `feeRecipient()` = the fee recipient. Presale parameters: `CLAIM_PRICE` 0.01 ether,
    `TOKENS_PER_CLAIM` 50,000 ether, `MAX_CLAIMS` 333. PublicSale parameters: `CLAIM_PRICE` 0.015 ether,
    `TOKENS_PER_CLAIM` 50,000 ether, `MAX_CLAIMS` 667.
 

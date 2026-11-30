@@ -88,7 +88,7 @@ export const adminEn = {
       multisigNote:
         'No multisig: the owner wallet is the sole owner of all contracts (decision D3, 28 November 2026). Contract ownership sits with the owner wallet.',
       hidden:
-        'Only the owner wallet can pause the contracts (decision D3). Connect the owner wallet to see the Genesis controls; the admin wallet can monitor but cannot pause.',
+        'Only the owner wallet can pause the contracts (decision D3). Connect the owner wallet to see the Genesis controls. The admin wallet is the owner wallet (ADM-1, 30 November 2026), so connecting it shows the controls.',
       notDeployedNote: 'Genesis controls appear once the contracts are deployed.',
     },
   },
@@ -176,7 +176,7 @@ export const adminZh: typeof adminEn = {
       unpausePresale: '恢复创世预售',
       multisigNote: '无多签：所有者钱包是所有合约的唯一所有者（2026年11月28日 D3 决定）。合约所有权属于所有者钱包。',
       hidden:
-        '仅所有者钱包可暂停合约（D3 决定）。请连接所有者钱包以查看创世控制；管理员钱包可监控，但无法暂停。',
+        '仅所有者钱包可暂停合约（D3 决定）。请连接所有者钱包以查看创世控制。管理员钱包即所有者钱包（ADM-1，2026 年 11 月 30 日），因此连接它即可显示控制。',
       notDeployedNote: '创世控制将在合约部署后显示。',
     },
   },

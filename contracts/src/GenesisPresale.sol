@@ -263,8 +263,8 @@ contract GenesisPresale is Ownable, Pausable, ReentrancyGuard {
     /// @notice Send accumulated BNB project proceeds to the treasury.
     ///         Only the 0.009-per-claim project shares ever sit here:
     ///         referral commissions are forwarded to the ReferralManager
-    ///         at claim time. Owner only.
-    function withdrawProceeds() external onlyOwner {
+    ///         at claim time. Owner only. Non-reentrant (NFT-03).
+    function withdrawProceeds() external onlyOwner nonReentrant {
         uint256 amount = address(this).balance;
         require(amount > 0, "GenesisPresale: nothing to withdraw");
         (bool ok,) = treasury.call{value: amount}("");

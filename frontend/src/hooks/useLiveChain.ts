@@ -11,7 +11,7 @@ import {
   useReadContracts,
 } from 'wagmi';
 import { bscTestnet } from 'wagmi/chains';
-import { formatEther, formatUnits } from 'viem';
+import { formatEther, ContractFunctionRevertedError } from 'viem';
 import {
   CONTRACT_ABIS,
   CONTRACT_ADDRESSES,
@@ -79,7 +79,16 @@ export function useChainGate() {
 /** A bigint token amount (18 decimals) as a grouped integer string, or "—" while loading. */
 export function formatTokenAmount(value: bigint | undefined): string {
   if (value === undefined) return '—';
-  return Number(formatUnits(value, 18)).toLocaleString();
+  // Format from the BigInt directly: routing through Number() loses
+  // sub-token precision and is floating-point money maths. Whole
+  // amounts render as a grouped integer; a non-zero remainder renders
+  // as exact decimals (trailing zeros trimmed).
+  const whole = value / 10n ** 18n;
+  const frac = value % 10n ** 18n;
+  const grouped = whole.toLocaleString();
+  if (frac === 0n) return grouped;
+  const fracStr = frac.toString().padStart(18, '0').replace(/0+$/, '');
+  return `${grouped}.${fracStr}`;
 }
 
 /** A bigint wei amount as a BNB string, or "—" while loading. */
@@ -1285,6 +1294,79 @@ export function useMarketplaceLive() {
     feeBps,
     feeRecipient,
     refetchAll,
+  };
+}
+
+/**
+ * True when a viem read error is a contract revert: the call reached
+ * the chain and the EVM reverted. The cause chain of a revert carries
+ * ContractFunctionRevertedError (and ExecutionRevertedError); a
+ * transport failure (network down, timeout, rate limit) never does —
+ * its chain carries HttpRequestError / TimeoutError instead. Both
+ * surface as ContractFunctionExecutionError at the top level, so the
+ * top-level name alone cannot tell them apart (verified live against
+ * the v5 Marketplace: the missing-function call reverts with
+ * "execution reverted: 0x", the unreachable-host call fails with
+ * "HTTP request failed"). A view function like pendingWithdrawals has
+ * no revert conditions of its own, so a revert from it means the
+ * function does not exist on the deployed contract.
+ */
+function isContractRevert(error: unknown): boolean {
+  let current: unknown = error;
+  for (let depth = 0; depth < 6 && current !== null && current !== undefined; depth++) {
+    if (current instanceof ContractFunctionRevertedError) return true;
+    const name = (current as { name?: unknown }).name;
+    if (name === 'ContractFunctionRevertedError' || name === 'ExecutionRevertedError') {
+      return true;
+    }
+    current = (current as { cause?: unknown }).cause;
+  }
+  return false;
+}
+
+/**
+ * The connected wallet's pending withdrawal balance on the
+ * Marketplace contract (pull pattern, F6): sale proceeds and
+ * cancelled-offer refunds are credited here instead of being pushed,
+ * and the seller withdraws them with withdraw(). The read is disabled
+ * while no wallet is connected, so data stays undefined and the page
+ * renders its no-wallet state. It is also disabled on the wrong
+ * network: the read is pinned to BSC Testnet, so without the gate it
+ * would return a balance for a wallet that is not on the right chain.
+ * Against the deployed v5 Marketplace the read reverts — v5 has no
+ * pendingWithdrawals — and the page renders "—" with a note that this
+ * needs a redeploy. That note shows ONLY for a genuine contract
+ * revert (isPredeploy): an RPC/transport failure is a different
+ * state (isLoadError) and shows a generic "could not load" message
+ * instead. Both flags are driven purely by the read result, so after
+ * a redeploy — when the function exists and the read succeeds — the
+ * note disappears on its own, with no code change.
+ */
+export function useMarketplacePendingBalance(): LiveRead<bigint> & {
+  isPredeploy: boolean;
+  isLoadError: boolean;
+} {
+  const { address } = useAccount();
+  const { isCorrectChain } = useChainGate();
+  const market = contractAddress('Marketplace');
+
+  const query = useReadContract({
+    address: market,
+    abi: CONTRACT_ABIS.Marketplace,
+    functionName: 'pendingWithdrawals',
+    args: [address ?? ZERO_ADDRESS],
+    chainId: LIVE_CHAIN_ID,
+    query: {
+      enabled: market !== undefined && address !== undefined && isCorrectChain,
+      refetchInterval: REFETCH_MS,
+    },
+  });
+  const isPredeploy = query.isError && isContractRevert(query.error);
+  const isLoadError = query.isError && !isPredeploy;
+  return {
+    ...norm(query, narrowBigint),
+    isPredeploy,
+    isLoadError,
   };
 }
 

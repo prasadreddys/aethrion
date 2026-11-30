@@ -173,9 +173,9 @@ export const docsEn = {
   ],
   register: {
     title: 'Contract register',
-    meta: '5 contracts · Deployed on BSC Testnet',
+    meta: '7 contracts · Deployed on BSC Testnet',
     intro:
-      'Every Genesis contract, with its role quoted from the source. All five are deployed on BSC Testnet (chain 97) and verified on Sourcify. Addresses link to BscScan.',
+      'Every Genesis contract, with its role quoted from the source. All seven are deployed on BSC Testnet (chain 97) and verified on Sourcify. Addresses link to BscScan.',
     tableContract: 'Contract',
     tableRole: 'Role',
     tableStatus: 'Status',
@@ -201,13 +201,13 @@ export const docsEn = {
       name: 'GenesisPresale',
       file: 'GenesisPresale.sol',
       address: '0x3a56a3218e386d73a0B5Fb8F416c941E942D7B3a',
-      role: 'Claim-based presale: only Genesis Pass holders qualify. One unused Genesis Pass equals one claim: exactly 0.01 BNB for 50,000 AETHRION. 100% release at launch. Maximum 333 claims, 16,650,000 tokens.',
+      role: 'Claim-based presale: only Genesis Pass holders qualify. One unused Genesis Pass equals one claim: exactly 0.01 BNB for 50,000 $AETHR. 100% release at launch. Maximum 333 claims, 16,650,000 tokens.',
     },
     {
       name: 'PublicSale',
       file: 'PublicSale.sol',
       address: '0x278ED98a9A44D7a4740F7d899795d4e3679748f5',
-      role: 'Claim-based public sale: 667 claims at 0.015 BNB per 50,000 AETHRION, one per wallet. Standard holders first in a priority window proven by an owned Standard token ID. 100% release at launch.',
+      role: 'Claim-based public sale: 667 claims at 0.015 BNB per 50,000 $AETHR, one per wallet. Standard holders first in a priority window proven by an owned Standard token ID. 100% release at launch.',
     },
     {
       name: 'ReferralManager',
@@ -219,7 +219,13 @@ export const docsEn = {
       name: 'VestingTreasury',
       file: 'VestingTreasury.sol',
       address: '0x6C0ce0f848855642d97B3D2a62895Be274a2315b',
-      role: 'Team vesting: 12-month cliff, then 36-month linear release. Holds the 100,000,000 team allocation.',
+      role: 'Vesting treasury: 7 schedules, 850,000,000 $AETHR (team 100M, ecosystem 200M, treasury 120M, marketing 50M, community 150M, protocol 150M, strategic 80M), all starting 30 Dec 2026.',
+    },
+    {
+      name: 'Marketplace',
+      file: 'Marketplace.sol',
+      address: '0x50374cdFd6f8F71A521F493259E13DFaf9B8Fa61',
+      role: 'NFT marketplace: buy and sell Genesis NFTs for BNB. 2.5% marketplace fee plus the EIP-2981 royalty (5% by default). Activation gate: trading opens after the owner closes the mint and presale and activates it (10 December 2026).',
     },
   ],
   faq: {
@@ -430,9 +436,9 @@ export const docsZh: typeof docsEn = {
   ],
   register: {
     title: '合约登记',
-    meta: '5 个合约 · 已部署至 BSC 测试网',
+    meta: '7 个合约 · 已部署至 BSC 测试网',
     intro:
-      '每个创世合约及其源自源码的职责说明。全部五个合约均已部署至 BSC 测试网（链 97）并在 Sourcify 上验证。地址链接至 BscScan。',
+      '每个创世合约及其源自源码的职责说明。全部七个合约均已部署至 BSC 测试网（链 97）并在 Sourcify 上验证。地址链接至 BscScan。',
     tableContract: '合约',
     tableRole: '职责',
     tableStatus: '状态',
@@ -458,13 +464,13 @@ export const docsZh: typeof docsEn = {
       name: 'GenesisPresale',
       file: 'GenesisPresale.sol',
       address: '0x3a56a3218e386d73a0B5Fb8F416c941E942D7B3a',
-      role: '按申领预售：仅创世通行证持有者可参与。一个未使用的创世通行证对应一次申领：正好 0.01 BNB 兑换 50,000 枚 AETHRION。上线时 100% 释放。最多 333 次申领，共 16,650,000 枚代币。',
+      role: '按申领预售：仅创世通行证持有者可参与。一个未使用的创世通行证对应一次申领：正好 0.01 BNB 兑换 50,000 枚 $AETHR。上线时 100% 释放。最多 333 次申领，共 16,650,000 枚代币。',
     },
     {
       name: 'PublicSale',
       file: 'PublicSale.sol',
       address: '0x278ED98a9A44D7a4740F7d899795d4e3679748f5',
-      role: '按申领进行的公开销售：667 次申领，每次 0.015 BNB 兑换 50,000 枚 AETHRION，每钱包一次。标准持有者在优先窗口期凭持有的标准 NFT 序号优先申领。上线时 100% 释放。',
+      role: '按申领进行的公开销售：667 次申领，每次 0.015 BNB 兑换 50,000 枚 $AETHR，每钱包一次。标准持有者在优先窗口期凭持有的标准 NFT 序号优先申领。上线时 100% 释放。',
     },
     {
       name: 'ReferralManager',
@@ -476,7 +482,13 @@ export const docsZh: typeof docsEn = {
       name: 'VestingTreasury',
       file: 'VestingTreasury.sol',
       address: '0x6C0ce0f848855642d97B3D2a62895Be274a2315b',
-      role: '团队归属：12 个月锁定期，之后 36 个月线性释放。持有 100,000,000 枚团队分配代币。',
+      role: '归属金库：7 项计划，共 850,000,000 枚 $AETHR（团队 1 亿、生态 2 亿、金库 1.2 亿、营销 5000 万、社区 1.5 亿、协议 1.5 亿、战略 8000 万），均自 2026 年 12 月 30 日起。',
+    },
+    {
+      name: 'Marketplace',
+      file: 'Marketplace.sol',
+      address: '0x50374cdFd6f8F71A521F493259E13DFaf9B8Fa61',
+      role: 'NFT 交易市场：用 BNB 买卖创世 NFT。市场手续费 2.5%，另加 EIP-2981 版税（默认 5%）。激活门槛：所有者关闭铸造与预售并激活市场后交易开放（2026 年 12 月 10 日）。',
     },
   ],
   faq: {

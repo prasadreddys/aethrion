@@ -14,6 +14,7 @@ import {
   useMarketplaceListings,
   useMarketplaceLive,
   useMarketplaceOffers,
+  useMarketplacePendingBalance,
   useMarketplaceRoyalties,
   useNftMarketplaceApproval,
   useOwnedGenesisTokens,
@@ -907,6 +908,113 @@ function MyNftCard({
   );
 }
 
+/**
+ * The seller's pending withdrawal balance (pull pattern, F6). Sale
+ * proceeds and cancelled-offer refunds are credited to
+ * pendingWithdrawals instead of being pushed, and the seller withdraws
+ * them with withdraw(). withdraw() is not gated by the activation gate
+ * or the pause, so the button needs no activated/paused reason. Against
+ * the deployed v5 Marketplace the read reverts (v5 has no
+ * pendingWithdrawals): the balance renders "—" with a note that this
+ * needs a redeploy, and the button stays disabled. That note shows
+ * ONLY for a genuine contract revert (isPredeploy): an RPC/transport
+ * failure shows a generic "could not load" note instead (isLoadError),
+ * and on the wrong network the read does not run at all, so the
+ * wrong-network reason is what the button shows. Both flags come from
+ * the read result alone, so after a redeploy the note disappears on
+ * its own, with no code change.
+ */
+function PendingBalanceSection({ onConfirmed }: { onConfirmed: () => void }) {
+  const { t } = useLanguage();
+  const { isConnected, isCorrectChain } = useChainGate();
+  const market = marketAddress();
+  const pending = useMarketplacePendingBalance();
+  const m = useMarketTx(() => {
+    pending.refetch();
+    onConfirmed();
+  });
+  const balance = pending.data;
+  const reason = !isConnected
+    ? t('marketplace.reasons.connect')
+    : !isCorrectChain
+      ? t('marketplace.reasons.wrongNetwork')
+      : pending.isPredeploy
+        ? t('marketplace.reasons.pendingUnavailable')
+        : pending.isLoadError
+          ? t('marketplace.reasons.pendingLoadError')
+          : m.busy
+            ? t('marketplace.reasons.pending')
+            : balance === undefined || balance === 0n
+              ? t('marketplace.reasons.noPendingBalance')
+              : null;
+  const label =
+    balance !== undefined && balance > 0n
+      ? t('marketplace.pending.withdrawButton', {
+          amount: formatBnb(balance),
+        })
+      : t('marketplace.pending.withdrawButtonPlain');
+  return (
+    <div className="mt-14">
+      <div className="flex items-baseline justify-between gap-4 border-b border-line pb-4">
+        <h2 className="text-2xl sm:text-3xl">
+          {t('marketplace.pending.title')}
+        </h2>
+      </div>
+      {!isConnected ? (
+        <p className="mt-8 text-sm text-muted">
+          {t('marketplace.pending.connect')}
+        </p>
+      ) : (
+        <div className="mt-8">
+          <dl>
+            <DetailRow
+              label={t('marketplace.pending.balanceLabel')}
+              value={
+                pending.isError
+                  ? '—'
+                  : `${formatBnb(balance)} BNB`
+              }
+            />
+          </dl>
+          <p className="mt-4 max-w-3xl text-sm leading-relaxed text-muted">
+            {t('marketplace.pending.note')}
+          </p>
+          {pending.isPredeploy ? (
+            <p className="mt-2 max-w-3xl text-sm leading-relaxed text-muted">
+              {t('marketplace.pending.predeployNote')}
+            </p>
+          ) : null}
+          {pending.isLoadError ? (
+            <p className="mt-2 max-w-3xl text-sm leading-relaxed text-muted">
+              {t('marketplace.pending.loadErrorNote')}
+            </p>
+          ) : null}
+          <div className="mt-6 max-w-md">
+            <MarketButton
+              label={label}
+              reason={reason}
+              onClick={() =>
+                m.submit(() => {
+                  if (market) {
+                    m.tx.writeContract({
+                      address: market,
+                      abi: CONTRACT_ABIS.Marketplace,
+                      functionName: 'withdraw',
+                      args: [],
+                    });
+                  }
+                })
+              }
+            />
+            <TxBlock m={m} />
+            <ReasonLine reason={reason} />
+          </div>
+        </div>
+      )}
+    </div>
+  );
+}
+
 export function MarketplacePage() {
   const { t } = useLanguage();
   const { address, isConnected } = useAccount();
@@ -1156,6 +1264,9 @@ export function MarketplacePage() {
             </div>
           )}
         </div>
+
+        {/* Your pending balance (pull payments) */}
+        <PendingBalanceSection onConfirmed={refetchAll} />
 
         {/* How trading works */}
         <div className="mt-14 rounded-[4px] border border-line bg-panel p-6 sm:p-8">

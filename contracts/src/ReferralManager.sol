@@ -53,12 +53,17 @@ contract ReferralManager is Ownable, ReentrancyGuard {
     uint256 public totalCommissionsPaid; // both sales
     uint256 public totalPresaleCommissionsPaid;
     uint256 public totalPublicSaleCommissionsPaid;
+    /// @notice Total BNB owed to referrers (sum of all withdrawable
+    ///         balances). The contract balance should equal this; any
+    ///         excess is force-sent BNB (REF-02) and is rescuable.
+    uint256 public totalOwed;
 
     event PresaleSet(address indexed presale);
     event PublicSaleSet(address indexed publicSale);
     event ReferrerSet(address indexed buyer, address indexed referrer);
     event ReferralRecorded(address indexed buyer, address indexed referrer, address indexed sale, uint256 commission);
     event CommissionWithdrawn(address indexed referrer, uint256 amount);
+    event ExcessRescued(uint256 amount);
 
     error NotSale();
     error SelfReferral();
@@ -66,6 +71,9 @@ contract ReferralManager is Ownable, ReentrancyGuard {
     error IncorrectCommission();
     error NothingToWithdraw();
     error WithdrawFailed();
+    error AlreadySet();
+    error NothingToRescue();
+    error RescueFailed();
 
     modifier onlySale() {
         if (msg.sender != presale && msg.sender != publicSale) revert NotSale();
@@ -74,14 +82,23 @@ contract ReferralManager is Ownable, ReentrancyGuard {
 
     constructor() Ownable(msg.sender) {}
 
+    /// @notice Point the presale contract. Set-once (REF-01): once
+    ///         set, it cannot be re-pointed. Re-pointing to a wrong
+    ///         contract would brick referred claims, because the
+    ///         recorded commission would go to a contract that is
+    ///         not the real sale.
     function setPresale(address _presale) external onlyOwner {
         require(_presale != address(0), "ReferralManager: zero presale");
+        if (presale != address(0)) revert AlreadySet();
         presale = _presale;
         emit PresaleSet(_presale);
     }
 
+    /// @notice Point the public sale contract. Set-once (REF-01),
+    ///         same reason as setPresale.
     function setPublicSale(address _publicSale) external onlyOwner {
         require(_publicSale != address(0), "ReferralManager: zero public sale");
+        if (publicSale != address(0)) revert AlreadySet();
         publicSale = _publicSale;
         emit PublicSaleSet(_publicSale);
     }
@@ -137,6 +154,7 @@ contract ReferralManager is Ownable, ReentrancyGuard {
         totalEarned[effective] += msg.value;
         referralCount[effective] += 1;
         totalReferrals += 1;
+        totalOwed += msg.value; // REF-02: track the total owed
         emit ReferralRecorded(buyer, effective, msg.sender, msg.value);
     }
 
@@ -162,7 +180,21 @@ contract ReferralManager is Ownable, ReentrancyGuard {
         totalPresaleCommissionsPaid += presaleAmount;
         totalPublicSaleCommissionsPaid += publicSaleAmount;
         totalCommissionsPaid += amount;
+        totalOwed -= amount; // REF-02: the paid commission is no longer owed
         emit CommissionWithdrawn(msg.sender, amount);
+    }
+
+    /// @notice Rescue force-sent BNB (REF-02). The contract has no
+    ///         receive/fallback, so BNB can only arrive via recordClaim
+    ///         (counted in totalOwed) or forced in (selfdestruct /
+    ///         coinbase). Any balance above totalOwed is excess and
+    ///         goes to the owner. Owner only.
+    function rescueExcess() external onlyOwner nonReentrant {
+        uint256 excess = address(this).balance - totalOwed;
+        if (excess == 0) revert NothingToRescue();
+        (bool ok,) = owner().call{value: excess}("");
+        if (!ok) revert RescueFailed();
+        emit ExcessRescued(excess);
     }
 
     /// @notice The referral code for a referrer, derived from the

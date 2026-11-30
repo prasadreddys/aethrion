@@ -98,7 +98,7 @@ $677.54; the BNB price at launch will differ).
 
 ## Honest limits
 
-- A 6 BNB pool is thin. A 1 BNB buy moves the price about 14%. It
+- A 6 BNB pool is thin. A 1 BNB buy returns about 14.5% fewer tokens than the quoted price implies (about 14.3% before the 0.25% pool fee), and pushes the pool's price up about 36%. It
   handles everyday 0.1 BNB buys at about 1.6% impact, and nothing
   larger gracefully.
 - At 6 BNB the pair is below PancakeSwap Info's 10 BNB indexing

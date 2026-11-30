@@ -4,6 +4,32 @@ pragma solidity ^0.8.24;
 import {GenesisTestBase} from "./GenesisTestBase.sol";
 import {AethrionGenesisNFT} from "../src/AethrionGenesisNFT.sol";
 
+/// @notice A treasury that tries to re-enter withdrawProceeds when it
+///         receives BNB. Used to prove the nonReentrant guard (NFT-03).
+///         The inner call is wrapped in try/catch so receive() itself
+///         completes: the reentrancy attempt must fail (inner call
+///         reverts) while the outer payment succeeds exactly once.
+contract ReenteringTreasury {
+    address public target;
+    bool public reentered;
+
+    constructor(address _target) {
+        target = _target;
+    }
+
+    receive() external payable {
+        if (!reentered) {
+            reentered = true;
+            // Try to re-enter withdrawProceeds. With nonReentrant (or
+            // the onlyOwner/balance checks), this inner call reverts
+            // and is swallowed here, so the outer payment completes
+            // exactly once. Without the guard, a second drain would
+            // be possible if the balance were still present.
+            try AethrionGenesisNFT(target).withdrawProceeds() {} catch {}
+        }
+    }
+}
+
 /// @notice AethrionGenesisNFT acceptance tests (spec §2 and §10 NFT tests).
 contract GenesisNFTTest is GenesisTestBase {
     function setUp() public {
@@ -47,13 +73,12 @@ contract GenesisNFTTest is GenesisTestBase {
     function test_genesisIdsAreSequentialAcrossMintPaths() public {
         uint256 freeId = mintFreeAs(alice); // 1
         uint256 paidFirst = mintPaidAs(bob, 1); // 334
-        nft.setMinter(address(this));
-        uint256[] memory genesisIds = nft.mint(carol, 1, true); // 2
-        uint256[] memory standardIds = nft.mint(carol, 1, false); // 335
+        uint256 genesisId2 = mintFreeAs(carol); // 2
+        uint256 standardId = mintPaidAs(carol, 1); // 335
         assertEq(freeId, 1);
         assertEq(paidFirst, 334);
-        assertEq(genesisIds[0], 2);
-        assertEq(standardIds[0], 335);
+        assertEq(genesisId2, 2);
+        assertEq(standardId, 335);
         assertTrue(nft.isGenesis(2));
         assertFalse(nft.isGenesis(335));
     }
@@ -154,46 +179,55 @@ contract GenesisNFTTest is GenesisTestBase {
         nft.paidMint{value: 0.002 ether * 6}(6); // 20 + 6 = 26
     }
 
-    // ---- Minter role ----
+    // ---- Free mint / paid mint coverage (no minter role exists) ----
 
-    function test_mintWithoutMinterRoleFails() public {
-        vm.prank(alice);
-        vm.expectRevert(AethrionGenesisNFT.NotMinter.selector);
-        nft.mint(alice, 1, true);
-    }
-
-    function test_minterCanMintGenesisAndStandard() public {
-        nft.setMinter(address(this));
-        uint256[] memory genesisIds = nft.mint(alice, 2, true);
-        uint256[] memory standardIds = nft.mint(bob, 2, false);
-        assertEq(genesisIds[0], 1);
-        assertEq(genesisIds[1], 2);
-        assertEq(standardIds[0], 334);
-        assertEq(standardIds[1], 335);
+    /// @notice Genesis and Standard minting via the only two mint
+    ///         paths (freeMint and paidMint). The minter role was
+    ///         removed (30 Nov 2026), so this replaces the old
+    ///         test_minterCanMintGenesisAndStandard.
+    function test_freeAndPaidMintCoverGenesisAndStandard() public {
+        uint256 genesisId = mintFreeAs(alice); // 1
+        uint256 genesisId2 = mintFreeAs(carol); // 2
+        uint256 standardFirst = mintPaidAs(bob, 2); // 334, 335
+        assertEq(genesisId, 1);
+        assertEq(genesisId2, 2);
+        assertEq(standardFirst, 334);
         assertTrue(nft.isGenesis(1));
+        assertTrue(nft.isGenesis(2));
         assertFalse(nft.isGenesis(334));
-        assertEq(nft.mintedPerWallet(alice), 2);
+        assertFalse(nft.isGenesis(335));
+        assertEq(nft.mintedPerWallet(alice), 1);
+        assertEq(nft.mintedPerWallet(carol), 1);
         assertEq(nft.mintedPerWallet(bob), 2);
     }
 
-    function test_minterRespectsWalletCap() public {
-        nft.setMinter(address(this));
-        nft.mint(alice, 25, false);
-        vm.expectRevert(AethrionGenesisNFT.WalletLimitExceeded.selector);
-        nft.mint(alice, 1, true);
+    /// @notice NFT-02: setDefaultRoyalty rejects a zero receiver with
+    ///         a clear contract-specific error. (OpenZeppelin's
+    ///         _setDefaultRoyalty already reverts on address(0), but
+    ///         with a generic library error; this fix makes the
+    ///         rejection explicit and the message clear.)
+    function test_setDefaultRoyaltyRejectsZeroReceiver() public {
+        vm.expectRevert("AethrionGenesisNFT: zero royalty receiver");
+        nft.setDefaultRoyalty(address(0), 500);
     }
 
     // ---- Supply caps ----
 
-    function test_genesisSupplyExhaustedAt333() public {
-        nft.setMinter(address(this));
-        // 13 wallets x 25 = 325, then one wallet x 8 = 333.
-        for (uint256 w = 0; w < 13; w++) {
-            nft.mint(address(uint160(0x1000 + w)), 25, true);
+    /// @notice The 333 Genesis supply cap, proven via freeMint only:
+    ///         333 distinct wallets free-mint one Genesis Pass each,
+    ///         then a 334th wallet reverts with GenesisSupplyExhausted.
+    ///         Replaces the old test_genesisSupplyExhaustedAt333, which
+    ///         reached the cap via the removed controller mint.
+    function test_genesisSupplyExhaustedAt333ViaFreeMint() public {
+        for (uint256 w = 0; w < 333; w++) {
+            address wallet = address(uint160(0x1000 + w));
+            vm.prank(wallet);
+            nft.freeMint();
         }
-        nft.mint(address(uint160(0x2000)), 8, true);
         assertEq(nft.genesisMinted(), 333);
         assertEq(nft.remainingGenesis(), 0);
+        // Alice has never minted, so she passes the per-wallet checks
+        // and hits the supply cap.
         vm.prank(alice);
         vm.expectRevert(AethrionGenesisNFT.GenesisSupplyExhausted.selector);
         nft.freeMint();
@@ -264,6 +298,22 @@ contract GenesisNFTTest is GenesisTestBase {
         nft.withdrawProceeds();
     }
 
+    /// @notice NFT-03: a malicious treasury that re-enters
+    ///         withdrawProceeds cannot drain the contract twice. The
+    ///         reentrant inner call reverts (nonReentrant / onlyOwner
+    ///         / zero balance), the outer payment succeeds exactly
+    ///         once, and the treasury receives only the single
+    ///         0.004 ether.
+    function test_withdrawProceedsReentrancyBlocked() public {
+        mintPaidAs(alice, 2);
+        ReenteringTreasury evil = new ReenteringTreasury(address(nft));
+        nft.setTreasury(address(evil));
+        nft.withdrawProceeds();
+        assertTrue(evil.reentered());
+        assertEq(address(evil).balance, 0.004 ether);
+        assertEq(address(nft).balance, 0);
+    }
+
     function test_closeMintingIsTerminal() public {
         nft.closeMinting();
         assertTrue(nft.mintClosed());
@@ -274,20 +324,9 @@ contract GenesisNFTTest is GenesisTestBase {
         nft.enableMinting();
     }
 
-    function test_onlyOwnerCanPauseAndSetMinter() public {
+    function test_onlyOwnerCanPause() public {
         vm.prank(alice);
         vm.expectRevert();
         nft.pause();
-        vm.prank(alice);
-        vm.expectRevert();
-        nft.setMinter(alice);
-    }
-
-    function test_audit_setMinterZeroReverts() public {
-        vm.expectRevert("AethrionGenesisNFT: zero minter");
-        nft.setMinter(address(0));
-        // A valid address still sets, so the guard is a check, not a brick.
-        nft.setMinter(alice);
-        assertEq(nft.minter(), alice);
     }
 }

@@ -33,7 +33,11 @@ only the claimable amount and tracks `released` per schedule, so nothing
 is paid twice. `totalUnreleased()` is the sum of `totalAmount − released`
 across all schedules, and `withdrawTreasury()` can never withdraw tokens
 owed to a live schedule, so a schedule can never be starved by a
-treasury withdrawal.
+treasury withdrawal. VEST-03: the linear curve is the engine's maximum
+release envelope. For program-based buckets (Community, section 5) the
+actual distributions follow the program rules and caps, and never
+exceed the vested amount — the schedule does not drip linearly to
+recipients on its own.
 
 Month-to-days convention: the existing engine tests use 12 months =
 365 days and 36 months = 1,095 days, so one month = 365/12 days,
@@ -87,15 +91,7 @@ proves the engine accepts and computes all seven parameter sets below
 - Beneficiary: 0x00dcfC7FD716fb9D2079F41c2dc1eCd42F942Bc0.
 - Status: schedule created on chain, 30 November 2026 (tx 0x3e48387d396a5ddc13a0e87991df7fd5e77a2a5d9f3d94f20cd5ae6b9d24ce9a).
 
-### 5. Strategic reserve — 80,000,000 AETHR
-
-- Cliff: 12 months (365 days) from `start`.
-- Duration: 48 months (1,460 days) of linear release after the cliff.
-- Mechanism: linear vesting schedule on VestingTreasury.
-- Beneficiary: 0xd19e0021D58c8C10bd8c54134629289a1804e740.
-- Status: schedule created on chain, 30 November 2026 (tx 0x63b334d420bfd3d9be0b1b13157a2f759f2122221cd4ee5f6be96484d15bfb66).
-
-### 6. Community and Genesis rewards — 150,000,000 AETHR
+### 5. Community and Genesis rewards — 150,000,000 AETHR
 
 - Cliff: none (0 days).
 - Duration: 48 months (1,460 days) of program-based distribution.
@@ -109,7 +105,7 @@ proves the engine accepts and computes all seven parameter sets below
 - Beneficiary (program operator): 0x0CBcb381806D60772145bdb120Bf1BFD07437e8A.
 - Status: schedule created on chain, 30 November 2026 (tx 0xbc29b753d285fce13d16f161a895989e913b6a9c6d0febc201f4429be208d0ad).
 
-### 7. Protocol utility and adoption — 150,000,000 AETHR
+### 6. Protocol utility and adoption — 150,000,000 AETHR
 
 - Cliff: none (0 days).
 - Duration: 48 months (1,460 days) of controlled release.
@@ -118,6 +114,14 @@ proves the engine accepts and computes all seven parameter sets below
   owner wallet only, no multisig).
 - Beneficiary: 0xC0185B5cA87b3EAD7DA808347983058052Bed5A0.
 - Status: schedule created on chain, 30 November 2026 (tx 0x12a19c8ae8b06daaaf57fe0d0779aa592dd7c9d55c7bcdcae6ec9641b1666e74).
+
+### 7. Strategic reserve — 80,000,000 AETHR
+
+- Cliff: 12 months (365 days) from `start`.
+- Duration: 48 months (1,460 days) of linear release after the cliff.
+- Mechanism: linear vesting schedule on VestingTreasury.
+- Beneficiary: 0xd19e0021D58c8C10bd8c54134629289a1804e740.
+- Status: schedule created on chain, 30 November 2026 (tx 0x63b334d420bfd3d9be0b1b13157a2f759f2122221cd4ee5f6be96484d15bfb66).
 
 ## Totals
 

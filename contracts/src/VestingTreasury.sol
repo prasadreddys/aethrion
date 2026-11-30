@@ -31,6 +31,12 @@ contract VestingTreasury is Ownable {
     uint256 public scheduleCount;
     mapping(uint256 => VestingSchedule) public schedules;
 
+    /// @notice Maximum number of vesting schedules (VEST-01). The
+    ///         spec has 7 (D4); 20 leaves headroom for future grants
+    ///         while bounding an owner mistake or a compromised key
+    ///         from creating unbounded schedules.
+    uint256 public constant MAX_SCHEDULES = 20;
+
     event VestingCreated(
         uint256 indexed scheduleId, address indexed beneficiary, uint256 totalAmount, uint256 start, uint256 cliff, uint256 duration
     );
@@ -41,6 +47,8 @@ contract VestingTreasury is Ownable {
     error NothingClaimable();
     error ZeroAddress();
     error InsufficientReserve();
+    error MaxSchedulesReached();
+    error ScheduleNotFound();
 
     constructor(IERC20 _token) Ownable(msg.sender) {
         require(address(_token) != address(0), "VestingTreasury: zero token");
@@ -49,6 +57,8 @@ contract VestingTreasury is Ownable {
 
     /// @notice Create a vesting schedule. Team default: cliff 365 days,
     ///         duration 36 months (1,095 days) of linear release after cliff.
+    ///         VEST-01: capped at MAX_SCHEDULES (20) so an owner mistake
+    ///         cannot create unbounded schedules.
     function createVesting(
         address beneficiary,
         uint256 totalAmount,
@@ -58,6 +68,7 @@ contract VestingTreasury is Ownable {
     ) external onlyOwner returns (uint256 scheduleId) {
         if (beneficiary == address(0)) revert ZeroAddress();
         if (totalAmount == 0 || duration == 0) revert InvalidSchedule();
+        if (scheduleCount >= MAX_SCHEDULES) revert MaxSchedulesReached();
         scheduleId = ++scheduleCount;
         schedules[scheduleId] = VestingSchedule({
             beneficiary: beneficiary,
@@ -90,6 +101,10 @@ contract VestingTreasury is Ownable {
     }
 
     /// @notice Release the claimable amount to the schedule beneficiary.
+    ///         Anyone may call it (VEST-02): the tokens always go to
+    ///         the schedule's beneficiary, never to the caller, so an
+    ///         open release cannot be abused — it only ever pays the
+    ///         beneficiary what has vested.
     function release(uint256 scheduleId) external {
         VestingSchedule storage s = schedules[scheduleId];
         if (!s.exists) revert InvalidSchedule();

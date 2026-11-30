@@ -78,6 +78,18 @@ export const marketplaceEn = {
     cancelButton: 'Cancel listing',
     listedNote: 'This NFT is listed. The price below is the live on-chain price.',
   },
+  pending: {
+    title: 'Your pending balance',
+    connect: 'Connect your wallet to see your pending balance.',
+    balanceLabel: 'Pending balance',
+    withdrawButton: 'Withdraw {amount} BNB',
+    withdrawButtonPlain: 'Withdraw',
+    note: 'Sale proceeds and cancelled-offer refunds land here instead of being sent to you directly. Withdraw them to your wallet at any time, even while trading is paused.',
+    predeployNote:
+      'The deployed Marketplace contract predates pull payments, so this balance cannot be read yet. It needs a contract redeploy.',
+    loadErrorNote:
+      'Could not load your pending balance. Check your connection and try again.',
+  },
   offers: {
     title: 'Offers',
     makeHeading: 'Make an offer',
@@ -109,6 +121,10 @@ export const marketplaceEn = {
     yourListing: 'This is your listing.',
     notApproved: 'Approve the marketplace first.',
     expired: 'This offer has expired.',
+    noPendingBalance: 'No pending balance to withdraw.',
+    pendingUnavailable:
+      'Pending balances are not available on the deployed contract yet.',
+    pendingLoadError: 'Could not load your pending balance.',
   },
   how: {
     title: 'How trading works',
@@ -189,6 +205,17 @@ export const marketplaceZh: typeof marketplaceEn = {
     cancelButton: '取消上架',
     listedNote: '此 NFT 已上架。下方价格为链上实时价格。',
   },
+  pending: {
+    title: '待提取余额',
+    connect: '连接钱包以查看你的待提取余额。',
+    balanceLabel: '待提取余额',
+    withdrawButton: '提取 {amount} BNB',
+    withdrawButtonPlain: '提取',
+    note: '销售所得与已取消报价的退款会先记在这里，而不是直接发送给你。即使交易暂停，你也可以随时将它们提取到钱包。',
+    predeployNote:
+      '已部署的市场合约早于提款模式，因此暂无法读取此余额，需要重新部署合约。',
+    loadErrorNote: '无法加载您的待提取余额。请检查网络连接并重试。',
+  },
   offers: {
     title: '报价',
     makeHeading: '发起报价',
@@ -220,6 +247,9 @@ export const marketplaceZh: typeof marketplaceEn = {
     yourListing: '这是你自己的上架。',
     notApproved: '请先授权市场。',
     expired: '此报价已过期。',
+    noPendingBalance: '没有可提取的余额。',
+    pendingUnavailable: '已部署的合约暂不支持待提取余额。',
+    pendingLoadError: '无法加载待提取余额。',
   },
   how: {
     title: '交易如何运作',

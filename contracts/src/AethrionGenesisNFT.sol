@@ -51,15 +51,12 @@ contract AethrionGenesisNFT is ERC721, ERC2981, Ownable, Pausable, ReentrancyGua
     bool public mintingEnabled;
     bool public mintClosed;
     address public treasury;
-    address public minter;
     string private _baseTokenURI;
 
     event MintingEnabled();
     event MintingClosed();
     event FreeMint(address indexed minter, uint256 indexed tokenId);
     event PaidMint(address indexed minter, uint256 quantity, uint256 indexed firstTokenId);
-    event ControllerMint(address indexed to, uint256 quantity, bool genesis, uint256 indexed firstTokenId);
-    event MinterSet(address indexed minter);
     event TreasurySet(address indexed treasury);
     event BaseURISet(string baseURI);
     event RoyaltySet(address indexed receiver, uint96 feeBps);
@@ -73,12 +70,6 @@ contract AethrionGenesisNFT is ERC721, ERC2981, Ownable, Pausable, ReentrancyGua
     error WalletLimitExceeded();
     error IncorrectPayment();
     error InvalidQuantity();
-    error NotMinter();
-
-    modifier onlyMinter() {
-        if (msg.sender != minter) revert NotMinter();
-        _;
-    }
 
     constructor(address royaltyReceiver, address _treasury)
         ERC721("AETHRION Genesis", "AETHRION")
@@ -128,12 +119,6 @@ contract AethrionGenesisNFT is ERC721, ERC2981, Ownable, Pausable, ReentrancyGua
         emit MintingClosed();
     }
 
-    function setMinter(address _minter) external onlyOwner {
-        require(_minter != address(0), "AethrionGenesisNFT: zero minter");
-        minter = _minter;
-        emit MinterSet(_minter);
-    }
-
     function setTreasury(address _treasury) external onlyOwner {
         require(_treasury != address(0), "AethrionGenesisNFT: zero treasury");
         treasury = _treasury;
@@ -147,6 +132,11 @@ contract AethrionGenesisNFT is ERC721, ERC2981, Ownable, Pausable, ReentrancyGua
 
     function setDefaultRoyalty(address receiver, uint96 feeBps) external onlyOwner {
         require(feeBps <= MAX_ROYALTY_BPS, "AethrionGenesisNFT: royalty too high");
+        // NFT-02: reject a zero receiver explicitly. OpenZeppelin's
+        // _setDefaultRoyalty already reverts on address(0), but with
+        // a generic library error; this gives a clear contract-
+        // specific revert instead of relying on the library check.
+        require(receiver != address(0), "AethrionGenesisNFT: zero royalty receiver");
         _setDefaultRoyalty(receiver, feeBps);
         emit RoyaltySet(receiver, feeBps);
     }
@@ -161,14 +151,18 @@ contract AethrionGenesisNFT is ERC721, ERC2981, Ownable, Pausable, ReentrancyGua
 
     /// @notice Claim the single free Genesis Pass (0 BNB). One per wallet.
     ///         Also counts toward the combined 25-per-wallet cap: a wallet
-    ///         that already paid-minted 25 cannot free-mint.
+    ///         that already paid-minted 25 cannot free-mint. There is no
+    ///         controller mint and no minter role: freeMint and paidMint
+    ///         are the only mint paths, so a second Genesis Pass for the
+    ///         same wallet is impossible by construction (NFT-01, resolved
+    ///         by removal of mint()/setMinter, 30 Nov 2026).
     function freeMint() external nonReentrant whenNotPaused returns (uint256 tokenId) {
         if (!mintingEnabled) revert MintingNotEnabled();
-        if (freeClaimed[msg.sender] >= FREE_PER_WALLET) revert FreeAlreadyClaimed();
+        if (freeClaimed[msg.sender] != 0) revert FreeAlreadyClaimed();
+        freeClaimed[msg.sender] = 1;
         if (mintedPerWallet[msg.sender] >= MAX_PER_WALLET) revert WalletLimitExceeded();
         if (genesisMinted >= GENESIS_SUPPLY) revert GenesisSupplyExhausted();
 
-        freeClaimed[msg.sender] = 1;
         tokenId = _mintOne(msg.sender, true);
         emit FreeMint(msg.sender, tokenId);
     }
@@ -191,33 +185,11 @@ contract AethrionGenesisNFT is ERC721, ERC2981, Ownable, Pausable, ReentrancyGua
         emit PaidMint(msg.sender, quantity, firstTokenId);
     }
 
-    /// @notice Mint `quantity` tokens to `to` as Genesis (`genesis` true)
-    ///         or Standard. Authorised minter only (a controller contract
-    ///         or an owner-approved minter). Enforces the same supply caps
-    ///         and the combined per-wallet cap as the public mint
-    ///         functions; it does not touch the free-mint allowance, which
-    ///         is a user-facing rule only.
-    function mint(address to, uint256 quantity, bool genesis)
-        external
-        onlyMinter
-        nonReentrant
-        whenNotPaused
-        returns (uint256[] memory tokenIds)
-    {
-        if (!mintingEnabled) revert MintingNotEnabled();
-        if (quantity == 0) revert InvalidQuantity();
-        if (mintedPerWallet[to] + quantity > MAX_PER_WALLET) revert WalletLimitExceeded();
-        if (genesis) {
-            if (genesisMinted + quantity > GENESIS_SUPPLY) revert GenesisSupplyExhausted();
-        } else {
-            if (standardMinted + quantity > STANDARD_SUPPLY) revert StandardSupplyExhausted();
-        }
-        tokenIds = _mintMany(to, quantity, genesis);
-        emit ControllerMint(to, quantity, genesis, tokenIds[0]);
-    }
-
     /// @notice Send accumulated BNB proceeds to the treasury. Owner only.
-    function withdrawProceeds() external onlyOwner {
+    ///         Non-reentrant (NFT-03): the balance is drained by the
+    ///         call, so a reentrant second call reverts, but the guard
+    ///         is defence in depth.
+    function withdrawProceeds() external onlyOwner nonReentrant {
         uint256 amount = address(this).balance;
         require(amount > 0, "AethrionGenesisNFT: nothing to withdraw");
         (bool ok,) = treasury.call{value: amount}("");

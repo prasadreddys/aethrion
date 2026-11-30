@@ -39,8 +39,9 @@ export const CONTRACT_ADDRESSES = {
   PublicSale: '0x278ED98a9A44D7a4740F7d899795d4e3679748f5' as string | null,
   // Marketplace (P9-1 wiring, 30 Nov 2026): redeployed 30 Nov 2026 for
   // the Genesis NFT, fee 2.5%, feeRecipient the deployer. Activation
-  // gate is CLOSED (activated false) — the marketplace UI is not
-  // built yet, so this address + ABI is the wiring first step only.
+  // gate is CLOSED (activated false). The Marketplace UI
+  // (/marketplace, N° 22) was built, deployed and verified live the
+  // same day; trading opens 10 December 2026.
   // Deploy tx 0x4545a5da429213c3b2f592a354da6c2007cd348eff1e3333cbe13f968f8dcd2b.
   Marketplace: '0x50374cdFd6f8F71A521F493259E13DFaf9B8Fa61' as string | null,
 } as const;
@@ -82,7 +83,9 @@ export const GENESIS_CONTRACTS_DEPLOYED =
   CONTRACT_ADDRESSES.GenesisPresale !== null &&
   CONTRACT_ADDRESSES.ReferralManager !== null &&
   CONTRACT_ADDRESSES.AethrionGenesisToken !== null &&
-  CONTRACT_ADDRESSES.GenesisVestingTreasury !== null;
+  CONTRACT_ADDRESSES.GenesisVestingTreasury !== null &&
+  CONTRACT_ADDRESSES.PublicSale !== null &&
+  CONTRACT_ADDRESSES.Marketplace !== null;
 
 /**
  * True only once the 2.0 PublicSale contract is deployed on-chain.

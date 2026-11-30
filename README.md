@@ -26,6 +26,8 @@ The collection has a fixed supply of 50,000 NFTs.
 
 Token IDs 1 to 333 are Genesis Passes. Token IDs 334 to 50,000 are Standard NFTs.
 
+One Genesis Pass per wallet. The only mint paths are freeMint (1 Genesis Pass per wallet) and paidMint (Standard NFTs). There is no controller mint and no minter role: mint() and setMinter() were removed in the audit follow-up (30 November 2026), so a second Genesis Pass for the same wallet is impossible by construction.
+
 Only a Genesis Pass qualifies its holder for a Genesis Presale claim. A Standard NFT qualifies its holder for the Public Sale priority window. It does not qualify for the presale.
 
 Minting pays no token rewards. No $AETHR is distributed when an NFT is minted. The only way to receive $AETHR before launch is a presale or public sale claim.
@@ -152,7 +154,7 @@ Liquidity is planned, not live. No pool exists.
 - LP lock: 12 months, with the lock and unlock date published.
 - The remaining 80,000,000 liquidity tokens stay in reserve. Further releases need owner approval.
 
-A 6 BNB pool is thin. A 1 BNB buy moves the price about 14%. That limit is stated in `docs/AETHRION-2.0-Liquidity-Design-D6.md`. Read it before launch.
+A 6 BNB pool is thin. A 1 BNB buy returns about 14.5% fewer tokens than the quoted price implies (about 14.3% before the 0.25% pool fee), and pushes the pool's price up about 36%. That limit is stated in `docs/AETHRION-2.0-Liquidity-Design-D6.md`. Read it before launch.
 
 ## Revenue limits (calculated, not promised)
 
@@ -164,6 +166,14 @@ These figures follow from the contract constants. They are maximums, not forecas
 
 ## Local development
 
+Clone with submodules (Foundry dependencies live in `contracts/lib/` as git submodules — OpenZeppelin and forge-std). A plain `git clone` leaves them empty and `forge build` fails:
+
+```bash
+git clone --recurse-submodules https://github.com/prasadreddys/aethrion.git
+# or, on an existing checkout:
+git submodule update --init --recursive
+```
+
 ### Contracts (Foundry)
 
 ```bash
@@ -172,7 +182,7 @@ forge build
 forge test
 ```
 
-`forge test` runs the full suite: 222 tests across 14 suites. It passed 222 of 222 on 30 November 2026. Two of those tests read live testnet state through a fork. Their results depend on live state, so a future run can fail if live state moves. That is a test maintenance issue, not a contract defect.
+`forge test` runs the full suite: 222 tests across 14 suites. It passed 222 of 222 on 30 November 2026. Two of those tests read live testnet state through a fork (`test/GenesisFork.t.sol` and `test/AuditScratch-2026-11-26.t.sol`). They take their RPC from the `BSC_TESTNET_RPC_URL` environment variable, defaulting to `https://data-seed-prebsc-1-s1.binance.org:8545`, and fork at the latest block (no block is pinned). Their results depend on live state, so a future run can fail if live state moves. That is a test maintenance issue, not a contract defect.
 
 ### Frontend (React, TypeScript, Vite, Tailwind v4)
 
@@ -207,7 +217,7 @@ forge script script/DeployGenesis.s.sol \
 
 Use a Foundry keystore (`--account`). Never put a raw private key on a command line. Record the deployed addresses in `contracts/deployments/testnet-97.json`. Verify each contract on Sourcify. Run the smoke tests in `docs/TESTNET-DEPLOY-CHECKLIST.md` before rewiring the frontend.
 
-Deploy order in the script: token, vesting treasury, Genesis NFT, referral manager, presale, public sale. Funding follows the 1B plan in `docs/AETHRION-2.0-Allocation-Ledger.md`: 50,000,000 to the presale, 33,350,000 to the public sale, 100,000,000 to vesting at deploy (topped to 850,000,000 when schedules are created), 50,000,000 to marketing, 100,000,000 to liquidity, and the remainder to the deployer placeholder pool.
+Deploy order in the script: token, vesting treasury, Genesis NFT, referral manager, presale, public sale, marketplace. Funding follows the 1B plan in `docs/AETHRION-2.0-Allocation-Ledger.md`: 50,000,000 to the presale, 33,350,000 to the public sale, 850,000,000 to vesting at deploy (the full D4 total, in place before the 7 schedules are created), and the remaining 66,650,000 stays with the deployer. Marketing is vesting schedule 4 (inside the 850M); liquidity is seeded at launch from the deployer's 66.65M remainder plus the 33.35M presale remainder recovery.
 
 The v5 testnet deploy cost 0.0014216952 tBNB (14,178,296 gas). Do not assume a redeploy costs the same. Measure it by simulation first.
 

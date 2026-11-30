@@ -80,7 +80,7 @@ export function TreasuryPage() {
             </div>
           </dl>
           <p className="mt-6 border-t border-line pt-4 text-sm font-semibold text-gold">
-            {t('treasury.balances.multisigPending')}
+            {t('treasury.balances.soleOwnerNote')}
           </p>
           <p className="mt-4 text-xs text-muted">{t('treasury.balances.note')}</p>
         </div>

@@ -7,7 +7,7 @@ export const homeEn = {
     crestAlt: 'AETHRION Shield Crest',
     subtitle: 'One digital civilization. A new economic ecosystem.',
     description:
-      '50,000 Genesis NFTs on BNB Smart Chain. A fixed supply of 1,000,000,000 AETHRION tokens. 333 free Genesis Passes, one per wallet. Each Pass unlocks the exclusive token presale.',
+      '50,000 Genesis NFTs on BNB Smart Chain. A fixed supply of 1,000,000,000 $AETHR tokens. 333 free Genesis Passes, one per wallet. Each Pass unlocks the exclusive token presale.',
     closing: 'One identity. One ecosystem. One Genesis.',
     stats: {
       identities: { label: 'Genesis NFTs', sub: 'Fixed supply' },
@@ -93,7 +93,7 @@ export const homeZh: typeof homeEn = {
     crestAlt: 'AETHRION 盾徽',
     subtitle: '一个数字文明，一个全新经济生态系统。',
     description:
-      '50,000 个创世 NFT，基于 BNB 智能链。1,000,000,000 枚 AETHRION 代币，固定供应。333 个免费创世通行证，每个钱包 1 个，每个通行证解锁专属代币预售。',
+      '50,000 个创世 NFT，基于 BNB 智能链。1,000,000,000 枚 $AETHR 代币，固定供应。333 个免费创世通行证，每个钱包 1 个，每个通行证解锁专属代币预售。',
     closing: '一个身份。一个生态系统。一个创世。',
     stats: {
       identities: { label: '创世 NFT', sub: '总量固定' },

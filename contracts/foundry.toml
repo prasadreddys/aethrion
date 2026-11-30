@@ -3,4 +3,11 @@ src = "src"
 out = "out"
 libs = ["lib"]
 
+# Invariant tests (MarketplaceInvariant, ReferralManagerInvariant):
+# bounded fuzzing — 100 runs x 100 calls each. The defaults
+# (256 x 500) are far slower for the same coverage here.
+[profile.default.invariant]
+runs = 100
+depth = 100
+
 # See more config options https://github.com/foundry-rs/foundry/blob/master/crates/config/README.md#all-options

@@ -175,14 +175,18 @@ contract AuditLocalGenesisTest is GenesisTestBase {
     ///         (ReferralManager) or the referral manager (GenesisPresale)
     ///         reverts. Setting zero used to brick referred claims until
     ///         someone reset the address.
+    ///         REF-01 (audit 30 Nov 2026): the presale pointer is now
+    ///         set-once, so a valid address can no longer re-point it
+    ///         either — re-pointing reverts AlreadySet.
     function test_audit_setPresaleZeroReverts() public {
         deployGenesisStack();
         vm.expectRevert("ReferralManager: zero presale");
         referrals.setPresale(address(0));
         assertEq(referrals.presale(), address(presale));
-        // A valid address still sets fine.
+        // Re-pointing to a valid address also reverts now (set-once).
+        vm.expectRevert(ReferralManager.AlreadySet.selector);
         referrals.setPresale(alice);
-        assertEq(referrals.presale(), alice);
+        assertEq(referrals.presale(), address(presale));
     }
 
     function test_audit_setReferralManagerZeroReverts() public {

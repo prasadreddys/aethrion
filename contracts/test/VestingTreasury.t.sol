@@ -130,4 +130,23 @@ contract VestingTreasuryTest is AethrionTestBase {
                 + 80_000_000 ether + 150_000_000 ether + 150_000_000 ether
         );
     }
+
+    /// @notice VEST-01: createVesting is capped at MAX_SCHEDULES.
+    ///         setUp already created 1 schedule; create 19 more to
+    ///         reach the cap, then the 21st reverts.
+    function test_createVestingCappedAtMaxSchedules() public {
+        for (uint256 i = 0; i < 19; i++) {
+            vesting.createVesting(alice, 1 ether, block.timestamp, CLIFF, DURATION);
+        }
+        assertEq(vesting.scheduleCount(), 20);
+        vm.expectRevert(VestingTreasury.MaxSchedulesReached.selector);
+        vesting.createVesting(alice, 1 ether, block.timestamp, CLIFF, DURATION);
+    }
+
+    /// @notice VEST-01: revokeSchedule was REMOVED (audit follow-up,
+    ///         30 Nov 2026). There is no revoke function: a schedule
+    ///         cannot be cancelled, so a wrongly-created schedule is
+    ///         permanent and the cap (MAX_SCHEDULES = 20) is the only
+    ///         bound. The tests that exercised revokeSchedule were
+    ///         deleted with it.
 }

@@ -42,6 +42,9 @@ contract ReentrancyAttacker {
 
 /// @notice ReferralManager acceptance tests (spec §6 and §10 referral tests).
 contract ReferralManagerTest is GenesisTestBase {
+    // Accept rescued BNB (the test contract is the ReferralManager owner).
+    receive() external payable {}
+
     function setUp() public {
         deployGenesisStack();
     }
@@ -237,10 +240,57 @@ contract ReferralManagerTest is GenesisTestBase {
         referrals.setPresale(alice);
     }
 
+    /// @notice REF-01: the sale pointers are set-once. Re-pointing
+    ///         to a different contract reverts AlreadySet, so a
+    ///         miswiring cannot brick referred claims. Uses a fresh
+    ///         ReferralManager because setUp already points this
+    ///         test's manager at the deployed sales.
+    function test_setPresaleIsSetOnce() public {
+        ReferralManager fresh = new ReferralManager();
+        fresh.setPresale(alice);
+        assertEq(fresh.presale(), alice);
+        vm.expectRevert(ReferralManager.AlreadySet.selector);
+        fresh.setPresale(bob);
+    }
+
+    /// @notice REF-01: the public sale pointer is set-once too.
+    function test_setPublicSaleIsSetOnce() public {
+        ReferralManager fresh = new ReferralManager();
+        fresh.setPublicSale(alice);
+        assertEq(fresh.publicSale(), alice);
+        vm.expectRevert(ReferralManager.AlreadySet.selector);
+        fresh.setPublicSale(bob);
+    }
+
+    /// @notice REF-02: force-sent BNB (balance above totalOwed) is
+    ///         rescuable by the owner, while owed commissions are
+    ///         untouched.
+    function test_rescueExcessRecoversForceSentBNB() public {
+        // Simulate force-sent BNB: vm.deal sets the balance without
+        // going through recordClaim, so totalOwed stays 0.
+        vm.deal(address(referrals), 1 ether);
+        assertEq(referrals.totalOwed(), 0);
+        uint256 ownerBefore = address(this).balance;
+        referrals.rescueExcess();
+        assertEq(address(referrals).balance, 0);
+        assertEq(address(this).balance, ownerBefore + 1 ether);
+    }
+
+    /// @notice REF-02: rescueExcess reverts when there is no excess.
+    function test_rescueExcessRevertsWhenNothingExcess() public {
+        vm.expectRevert(ReferralManager.NothingToRescue.selector);
+        referrals.rescueExcess();
+    }
+
+    /// @notice NFT-01: one Genesis Pass per wallet means a wallet can no
+    ///         longer get its two passes from two separate calls (freeMint
+    ///         then a controller mint, or the reverse). This test keeps
+    ///         its coverage of the claim() return value by giving alice
+    ///         both passes in a single controller call, which consumes
+    ///         the free allowance once (see GenesisNFT.t.sol).
     function test_presaleClaimWithReferrerEmitsEffectiveReferrer() public {
-        mintFreeAs(alice);
         // First claim with bob, second with carol: both credit bob.
-        mintGenesisAsMinter(alice, 1); // token ID 2
+        mintGenesisAsMinter(alice, 2); // token IDs 1 and 2
         vm.deal(alice, 100 ether);
         vm.prank(alice);
         address effective = presale.claim{value: 0.01 ether}(1, bob);

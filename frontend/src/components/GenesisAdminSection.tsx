@@ -87,8 +87,9 @@ function PauseControl({
  * Genesis monitoring on the Admin page: read-only live rows for the
  * three Genesis contracts plus pause controls for the NFT and the
  * presale. Controls render only when the contracts are deployed and
- * the connected wallet is the OWNER wallet (ADM-1: the admin wallet
- * is not the contract owner, so its pause transactions would revert).
+ * the connected wallet is the OWNER wallet (ADM-1, 30 Nov 2026:
+ * ownership transferred to the admin wallet, so the admin wallet
+ * is the owner and its pause transactions succeed).
  * The ReferralManager has no pause function by design, so no control
  * exists for it. No multisig is planned (decision D3).
  */

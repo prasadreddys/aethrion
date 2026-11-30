@@ -37,18 +37,23 @@ below are superseded by these schedules (verified live, `scheduleCount`
 | 7 | Strategic reserve | 80,000,000 | `0xd19e0021D58c8C10bd8c54134629289a1804e740` |
 
 Cliffs/durations per `AETHRION-2.0-Vesting-Schedules.md`. The deployer
-keeps 66,750,000 AETHR (the liquidity remainder; the 33.35M fronted to
-the public sale returns via `GenesisPresale.recoverRemainder` after
-launch). The Marketplace was also redeployed for the Genesis NFT on
-30 Nov (MED-3 fix): `0x50374cdFd6f8F71A521F493259E13DFaf9B8Fa61`,
-Sourcify exact_match, activation gate closed.
+keeps 66,650,000 AETHR under the funding plan. Liquidity is seeded at
+launch from that 66.65M plus the 33.35M presale remainder, which returns
+to the deployer via `GenesisPresale.recoverRemainder` after launch
+(66.65M + 33.35M = 100M, the D6 liquidity allocation). Note: the
+deployer's CURRENT balance is 66,750,000 — the 66.65M funding remainder
+plus 100,000 from the smoke-test releases (the deployer was the claimer
+in the two test claims). The Marketplace was also redeployed for the
+Genesis NFT on 30 Nov (MED-3 fix):
+`0x50374cdFd6f8F71A521F493259E13DFaf9B8Fa61`, Sourcify exact_match,
+activation gate closed.
 
 ## Reconciliation
 
 | # | Allocation | % | Tokens | Destination |
 |---|---|---|---|---|
 | 1 | Public sale | 5% | 50,000,000 | GenesisPresale + PublicSale contracts (v5 deployment, 28 Nov 2026) |
-| 2 | Liquidity | 10% | 100,000,000 | Liquidity wallet (deployer placeholder until the D6 pool is created at launch) |
+| 2 | Liquidity | 10% | 100,000,000 | Seeded at launch from the deployer's 66.65M remainder plus the 33.35M presale remainder recovery (D6) |
 | 3 | Ecosystem and builder grants | 20% | 200,000,000 | VestingTreasury schedule 2 — 0x423C959374639621d2810848bBeE34E113570Fd6 |
 | 4 | Treasury and operations | 12% | 120,000,000 | VestingTreasury schedule 3 — 0x1205924b25eFAaC77e160D9f7ce62eaCcFe42496 |
 | 5 | Team and contributors | 10% | 100,000,000 | VestingTreasury schedule 1 — 0xFB92c7612444d69f9C03d1a2bE937D64B21035E8 |
@@ -155,23 +160,26 @@ every bucket from that balance (`contracts/script/DeployGenesis.s.sol`):
 |---|---|
 | GenesisPresale contract | 50,000,000 |
 | PublicSale contract | 33,350,000 |
-| VestingTreasury contract (team) | 100,000,000 |
-
-VestingTreasury was topped to 850,000,000 on 30 November 2026 when the 7 schedules were created (funding tx 0x964f19fcd0b25410c04882f9423eaef0c22cb08eb3b734ce8bca95d54bed52bd).
-| Marketing wallet | 50,000,000 |
-| Liquidity wallet | 100,000,000 |
-| Deployer placeholder pool (ecosystem 200M + treasury 120M + community 150M + protocol utility 150M + strategic reserve 80M = 700M, minus the 33.35M fronted to the public sale) | 666,650,000 |
+| VestingTreasury contract (the full D4 total, 850M) | 850,000,000 |
+| Deployer remainder (66.65M; liquidity is seeded at launch from this plus the 33.35M presale remainder recovery) | 66,650,000 |
 | **TOTAL** | **1,000,000,000** |
+
+No separate marketing or liquidity transfer happens at deploy:
+marketing is vesting schedule 4 (inside the 850M), and liquidity is
+seeded at launch from the deployer's 66.65M remainder plus the 33.35M
+presale remainder recovery (66.65M + 33.35M = 100M, the D6 allocation).
 
 Funding float, read carefully: the presale contract is funded with
 50,000,000 although its max allocation is only 16,650,000. The extra
-33,350,000 is an unallocated funding float. The public sale's 33,350,000
-is fronted from the placeholder pool at deploy time, so the two sale
-contracts together hold the 50,000,000 public-sale bucket of allocated
-tokens. After the presale launches, the owner recovers the never-allocated
-remainder via `GenesisPresale.recoverRemainder` (33,350,000 when all 333
-claims are used; more if fewer claims were made), which restores the
-fronted amount to the deployer/treasury. The alternative — funding the
+33,350,000 is an unallocated funding float. The public sale is funded
+directly with 33,350,000 at deploy, so the two sale contracts together
+hold the 50,000,000 public-sale bucket of allocated tokens plus the
+33,350,000 float. After the presale launches, the owner recovers the
+never-allocated remainder via `GenesisPresale.recoverRemainder`
+(33,350,000 when all 333 claims are used; more if fewer claims were
+made), which returns the float to the deployer. Together with the
+deployer's 66.65M remainder, the recovered float seeds the 100M D6
+liquidity pool at launch. The alternative — funding the
 presale with only 16,650,000 — was rejected: `GenesisPresale.launch()`
 requires the full 50,000,000 reserve, so a 16,650,000 funding would
 brick the presale. The presale contract itself is unchanged in 2.0.

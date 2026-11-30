@@ -9,6 +9,7 @@ import {GenesisPresale} from "../src/GenesisPresale.sol";
 import {PublicSale} from "../src/PublicSale.sol";
 import {ReferralManager} from "../src/ReferralManager.sol";
 import {VestingTreasury} from "../src/VestingTreasury.sol";
+import {Marketplace} from "../src/Marketplace.sol";
 
 /// @title AETHRION Genesis testnet deployment (AETHRION 2.0)
 /// @notice Deploys the Genesis contracts (plus a fresh token and
@@ -16,42 +17,46 @@ import {VestingTreasury} from "../src/VestingTreasury.sol";
 ///         together, funds the presale reserve, the public sale reserve
 ///         and the allocation buckets from the token supply, and hands
 ///         ownership of every newly deployed contract to the owner
-///         (multisig) address.
+///         (owner wallet) address.
 ///
 ///         Two variants, selected by REUSE_V2_TOKEN:
 ///           A. REUSE_V2_TOKEN=0 (fresh token, default): deploys a fresh
 ///              AethrionToken (1B minted to the deployer) and a fresh
-///              VestingTreasury, then funds ALL buckets per the
-///              AETHRION 2.0 9-way allocation plan (50M presale +
-///              33.35M public sale + 100M vesting + 666.65M treasury
-///              wallet + 50M marketing + 100M liquidity = 1,000M;
-///              deployer ends at 0).
+///              VestingTreasury, then funds the four buckets of the
+///              funding plan (50M presale + 33.35M public sale +
+///              850M vesting + 66.65M deployer remainder = 1,000M).
+///              Marketing is vesting schedule 4 (inside the 850M);
+///              liquidity is seeded at launch from the deployer's
+///              66.65M remainder plus the 33.35M presale remainder
+///              recovery (66.65M + 33.35M = 100M, the D6 allocation).
 ///           B. REUSE_V2_TOKEN=1: reuses the deployed v2 AethrionToken
 ///              (0x986875668336C8e08Ef8991738AEe30eA1CED14f) and deploys
 ///              the Genesis contracts, funding ONLY the 50M presale
 ///              reserve from the deployer's on-chain balance
 ///              (650,080,000 v2 tokens at the Phase 4 check). The
-///              multisig buckets are skipped in this variant: the
-///              multisig addresses do not exist yet. The public sale
+///              owner-wallet buckets are skipped in this variant: the
+///              owner-wallet addresses are not set yet. The public sale
 ///              is deployed but left UNFUNDED in this variant: fund it
 ///              with 33.35M v2 tokens before its claims open.
 ///
-///         2.0 funding note — the public sale's 33.35M is FRONTED from
-///         the deployer's placeholder pool at deploy time (variant A):
-///         the placeholder pool is 666.65M, not 700M, because 33.35M
-///         of it already went to the public sale. The presale holds
-///         the full 50M reserve although its max allocation is only
-///         16.65M; after the presale launches, the owner recovers the
-///         never-allocated remainder (33.35M when all 333 claims are
-///         used) to the deployer/treasury via
-///         GenesisPresale.recoverRemainder, which restores the fronted
-///         amount. The two sale contracts together hold exactly the
-///         50M public-sale bucket of allocated tokens; the extra
-///         33.35M sitting in the presale is an unallocated funding
-///         float that returns to the deployer, never to a buyer.
-///         The alternative — funding the presale with only 16.65M —
-///         was rejected: the presale's launch() requires the full 50M
-///         reserve, so a 16.65M funding would brick the presale.
+///         2.0 funding note — the presale holds the full 50M reserve
+///         although its max allocation is only 16.65M. The extra
+///         33.35M is an unallocated funding float: after the presale
+///         launches, the owner recovers the never-allocated remainder
+///         (33.35M when all 333 claims are used) to the deployer via
+///         GenesisPresale.recoverRemainder. The two sale contracts
+///         together hold the 50M public-sale bucket of allocated
+///         tokens plus that 33.35M float; the float returns to the
+///         deployer, never to a buyer. The alternative — funding the
+///         presale with only 16.65M — was rejected: the presale's
+///         launch() requires the full 50M reserve, so a 16.65M
+///         funding would brick the presale.
+///         Liquidity is NOT transferred at deploy: it is seeded at
+///         launch from the deployer's 66.65M remainder plus the
+///         33.35M presale remainder recovery (66.65M + 33.35M =
+///         100M, the D6 liquidity allocation). Marketing is NOT
+///         transferred at deploy either: it is vesting schedule 4,
+///         inside the 850M funded to the VestingTreasury.
 ///
 ///         Launch sequence (same Option 1 rule as v2): the presale runs
 ///         BEFORE minting opens. Both variants deploy with minting
@@ -92,30 +97,30 @@ import {VestingTreasury} from "../src/VestingTreasury.sol";
 ///
 ///         Every input the user has not decided yet is an environment
 ///         variable — nothing is hardcoded. Required:
-///           OWNER             multisig / owner address (receives
+///           OWNER             owner wallet address (receives
 ///                             ownership of all newly deployed contracts)
 ///           TREASURY          treasury address (mint + presale BNB
 ///                             proceeds; also the NFT contract's treasury)
-///           ROYALTY_RECEIVER  NFT royalty receiver (EIP-2981, 5%)
+///           ROYALTY_RECEIVER  NFT royalty receiver (EIP-2981, 5%).
+///                             Required: the receiver need not be the
+///                             deployer, and the NFT constructor takes
+///                             it as a parameter.
+///           FEE_RECIPIENT     Marketplace fee recipient (2.5% of each
+///                             sale). Required: the recipient need not
+///                             be the deployer, and the Marketplace
+///                             constructor takes it as a parameter.
 ///         Optional:
 ///           REUSE_V2_TOKEN    0 = fresh token, full funding (default);
 ///                             1 = reuse the v2 token, presale only.
 ///           V2_TOKEN_ADDRESS  v2 token address (default: the deployed
 ///                             v2 AethrionToken on BSC Testnet).
-///           TREASURY_WALLET   multisig treasury wallet (default:
-///                             deployer — placeholder until the multisig
-///                             exists; variant A only).
-///           MARKETING_WALLET  multisig marketing wallet (default:
-///                             deployer; variant A only).
-///           LIQUIDITY_WALLET  multisig liquidity wallet (default:
-///                             deployer; variant A only).
 ///           BASE_URI          NFT metadata base URI, e.g. ipfs://<cid>/
 ///                             Empty = base URI is NOT set; metadata stays
 ///                             unrevealed until the owner sets it later.
 ///
 ///         Run (anvil dry run):
 ///           anvil --port 8545
-///           OWNER=0x... TREASURY=0x... ROYALTY_RECEIVER=0x... \
+///           OWNER=0x... TREASURY=0x... ROYALTY_RECEIVER=0x... FEE_RECIPIENT=0x... \
 ///             forge script script/DeployGenesis.s.sol \
 ///             --rpc-url http://127.0.0.1:8545 --sender <deployer>
 ///         Run (BSC Testnet simulation, no broadcast):
@@ -132,24 +137,27 @@ contract DeployGenesis is Script {
 
     uint256 internal constant PRESALE_RESERVE = 50_000_000 ether;
     uint256 internal constant PUBLIC_SALE_RESERVE = 33_350_000 ether;
-    uint256 internal constant TEAM_ALLOCATION = 100_000_000 ether;
-    // Placeholder pool: ecosystem 200M + treasury 120M + community 150M
-    // + protocol utility 150M + strategic reserve 80M = 700M, minus the
-    // 33.35M fronted to the public sale at deploy time (see the 2.0
-    // funding note above). The presale remainder recovery after launch
-    // restores the fronted 33.35M to the deployer/treasury.
-    uint256 internal constant TREASURY_WALLET_ALLOCATION = 666_650_000 ether;
-    uint256 internal constant MARKETING_ALLOCATION = 50_000_000 ether;
-    uint256 internal constant LIQUIDITY_ALLOCATION = 100_000_000 ether;
+    /// @notice D4 vesting total across all 7 schedules (850M). The
+    ///         script funds the full 850M to the vesting treasury at
+    ///         deploy; the owner creates the 7 schedules after deploy
+    ///         (beneficiaries are a separate owner action). The 850M
+    ///         must be in place before the schedules are created, or
+    ///         their releases revert for insufficient balance.
+    uint256 internal constant VESTING_D4_TOTAL = 850_000_000 ether;
+    /// @notice Deployer remainder after funding (66.65M). Liquidity
+    ///         is seeded at launch from this remainder plus the
+    ///         33.35M presale remainder recovery (66.65M + 33.35M =
+    ///         100M, the D6 liquidity allocation). Marketing is vesting
+    ///         schedule 4, inside the 850M: no separate marketing or
+    ///         liquidity transfer happens at deploy.
+    uint256 internal constant DEPLOYER_REMAINDER = 66_650_000 ether;
 
     // State, not locals: run() is split across helpers so the compiler
     // never hits "stack too deep" with five contracts plus inputs.
     address internal _owner;
     address internal _treasury;
     address internal _royaltyReceiver;
-    address internal _treasuryWallet;
-    address internal _marketingWallet;
-    address internal _liquidityWallet;
+    address internal _feeRecipient;
     string internal _baseURI;
     bool internal _reuseV2Token;
     address internal _v2Token;
@@ -162,6 +170,7 @@ contract DeployGenesis is Script {
     GenesisPresale internal _presale;
     PublicSale internal _publicSale;
     VestingTreasury internal _vesting;
+    Marketplace internal _marketplace;
 
     function run() external {
         uint256 chainId = block.chainid;
@@ -173,34 +182,27 @@ contract DeployGenesis is Script {
         _owner = vm.envAddress("OWNER");
         _treasury = vm.envAddress("TREASURY");
         _royaltyReceiver = vm.envAddress("ROYALTY_RECEIVER");
+        _feeRecipient = vm.envAddress("FEE_RECIPIENT");
         _reuseV2Token = vm.envOr("REUSE_V2_TOKEN", uint256(0)) == 1;
         _v2Token = vm.envOr("V2_TOKEN_ADDRESS", V2_TOKEN_ADDRESS_DEFAULT);
         _baseURI = vm.envExists("BASE_URI") ? vm.envString("BASE_URI") : "";
         require(_owner != address(0), "DeployGenesis: OWNER is zero");
         require(_treasury != address(0), "DeployGenesis: TREASURY is zero");
         require(_royaltyReceiver != address(0), "DeployGenesis: ROYALTY_RECEIVER is zero");
+        require(_feeRecipient != address(0), "DeployGenesis: FEE_RECIPIENT is zero");
 
         _deployer = msg.sender;
-        // Multisig wallet placeholders default to the deployer until the
-        // multisig exists (variant A only). They are read here so the
-        // variant-B path never touches them.
-        _treasuryWallet = vm.envOr("TREASURY_WALLET", _deployer);
-        _marketingWallet = vm.envOr("MARKETING_WALLET", _deployer);
-        _liquidityWallet = vm.envOr("LIQUIDITY_WALLET", _deployer);
 
         console.log("=== AETHRION Genesis deployment ===");
         console.log("chain id:", chainId);
         console.log("deployer:", _deployer);
-        console.log("owner (multisig):", _owner);
+        console.log("owner wallet:", _owner);
         console.log("treasury:", _treasury);
         console.log("royalty receiver:", _royaltyReceiver);
+        console.log("fee recipient:", _feeRecipient);
         console.log("variant: reuse v2 token:", _reuseV2Token);
         if (_reuseV2Token) {
             console.log("v2 token:", _v2Token);
-        } else {
-            console.log("treasury wallet:", _treasuryWallet);
-            console.log("marketing wallet:", _marketingWallet);
-            console.log("liquidity wallet:", _liquidityWallet);
         }
         console.log("base URI set:", bytes(_baseURI).length > 0);
 
@@ -247,6 +249,15 @@ contract DeployGenesis is Script {
         // Public sale (token, NFT, treasury, referral manager).
         _publicSale = new PublicSale(_token, _nft, _treasury, address(_referrals));
         console.log("PublicSale:", address(_publicSale));
+
+        // Marketplace (SCR-01: the script previously omitted it, so a
+        // fresh deploy had no Marketplace). Fee recipient is the
+        // FEE_RECIPIENT deploy parameter — it need not be the
+        // deployer. The activation gate starts closed
+        // (mintClosed, presaleClosed and activated all false);
+        // activation is an owner action after launch.
+        _marketplace = new Marketplace(_nft, _feeRecipient);
+        console.log("Marketplace:", address(_marketplace));
     }
 
     function _wireAndFund() internal {
@@ -258,8 +269,8 @@ contract DeployGenesis is Script {
 
         if (_reuseV2Token) {
             // Variant B: fund ONLY the presale reserve from the
-            // deployer's on-chain v2 balance. The multisig buckets are
-            // skipped — the multisig addresses do not exist yet.
+            // deployer's on-chain v2 balance. The owner-wallet buckets are
+            // skipped — the owner-wallet addresses are not set yet.
             require(
                 _token.balanceOf(_deployer) >= PRESALE_RESERVE,
                 "DeployGenesis: deployer lacks 50M v2 tokens for the presale reserve"
@@ -270,75 +281,56 @@ contract DeployGenesis is Script {
             );
             require(_presale.isFunded(), "DeployGenesis: presale not funded");
             console.log("NOTE: variant B funds the presale reserve only.");
-            console.log("NOTE: multisig buckets skipped (no multisig yet).");
+            console.log("NOTE: owner-wallet buckets skipped (not set yet).");
             console.log("NOTE: PublicSale deployed UNFUNDED: fund it with");
             console.log("NOTE: 33.35M v2 tokens before its claims open.");
         } else {
-            // Variant A: fund every bucket per the 2.0 allocation plan.
-            // 50M presale + 33.35M public sale + 100M vesting +
-            // 666.65M treasury wallet + 50M marketing + 100M liquidity
-            // = 1,000M. The public sale's 33.35M is fronted from the
-            // placeholder pool (see the 2.0 funding note above); the
-            // presale remainder recovery after launch restores it.
+            // Variant A: fund the four buckets of the funding plan, in
+            // order, asserting the balance after each step.
+            // 50M presale + 33.35M public sale + 850M vesting +
+            // 66.65M deployer remainder = 1,000M. Marketing is vesting
+            // schedule 4 (inside the 850M); liquidity is seeded at
+            // launch from the deployer's 66.65M remainder plus the
+            // 33.35M presale remainder recovery (see the 2.0 funding
+            // note above). No separate marketing or liquidity transfer.
             require(
                 _token.transfer(address(_presale), PRESALE_RESERVE),
                 "DeployGenesis: presale funding failed"
             );
             require(_presale.isFunded(), "DeployGenesis: presale not funded");
             require(
+                _token.balanceOf(address(_presale)) == PRESALE_RESERVE,
+                "DeployGenesis: presale balance mismatch"
+            );
+            require(
                 _token.transfer(address(_publicSale), PUBLIC_SALE_RESERVE),
                 "DeployGenesis: public sale funding failed"
             );
             require(_publicSale.isFunded(), "DeployGenesis: public sale not funded");
             require(
-                _token.transfer(address(_vesting), TEAM_ALLOCATION),
+                _token.balanceOf(address(_publicSale)) == PUBLIC_SALE_RESERVE,
+                "DeployGenesis: public sale balance mismatch"
+            );
+            require(
+                _token.transfer(address(_vesting), VESTING_D4_TOTAL),
                 "DeployGenesis: vesting funding failed"
             );
             require(
-                _token.transfer(_treasuryWallet, TREASURY_WALLET_ALLOCATION),
-                "DeployGenesis: treasury wallet funding failed"
-            );
-            require(
-                _token.transfer(_marketingWallet, MARKETING_ALLOCATION),
-                "DeployGenesis: marketing wallet funding failed"
-            );
-            require(
-                _token.transfer(_liquidityWallet, LIQUIDITY_ALLOCATION),
-                "DeployGenesis: liquidity wallet funding failed"
-            );
-            require(
-                _token.balanceOf(address(_vesting)) == TEAM_ALLOCATION,
+                _token.balanceOf(address(_vesting)) == VESTING_D4_TOTAL,
                 "DeployGenesis: vesting balance mismatch"
             );
-            // The deployer ends at 0 ONLY when the three multisig
-            // wallets are distinct addresses. While they default to
-            // the deployer (no multisig yet), the buckets assigned to
-            // the deployer stay with the deployer: the self-transfers
-            // above move nothing. So the expected remainder is the sum
-            // of the buckets whose wallet IS the deployer, and the
-            // check is that the deployer holds exactly that — no more,
-            // no less. (The first version of this script required 0
-            // unconditionally and reverted on every placeholder run:
-            // the simulation caught it.)
-            uint256 expectedRemainder;
-            if (_treasuryWallet == _deployer) {
-                expectedRemainder += TREASURY_WALLET_ALLOCATION;
-            }
-            if (_marketingWallet == _deployer) {
-                expectedRemainder += MARKETING_ALLOCATION;
-            }
-            if (_liquidityWallet == _deployer) {
-                expectedRemainder += LIQUIDITY_ALLOCATION;
-            }
+            // The full 850M must be in place before the owner creates
+            // the 7 D4 schedules: a schedule's releases revert on
+            // insufficient balance.
             require(
-                _token.balanceOf(_deployer) == expectedRemainder,
+                _token.balanceOf(_deployer) == DEPLOYER_REMAINDER,
                 "DeployGenesis: deployer remainder mismatch after funding"
             );
-            if (expectedRemainder > 0) {
-                console.log("NOTE: deployer keeps the placeholder buckets:");
-                console.log("NOTE: treasury + marketing + liquidity wallets");
-                console.log("NOTE: are the deployer until the multisig exists.");
-            }
+            console.log("NOTE: vesting funded with the full 850M D4 total.");
+            console.log("NOTE: the owner creates the 7 schedules after deploy.");
+            console.log("NOTE: deployer keeps 66.65M; liquidity is seeded");
+            console.log("NOTE: at launch from it plus the 33.35M presale");
+            console.log("NOTE: remainder recovery (66.65M + 33.35M = 100M).");
         }
 
         // Metadata base URI, only when supplied. IPFS pinning is an
@@ -358,7 +350,7 @@ contract DeployGenesis is Script {
 
     function _transferOwnership() internal {
         // Hand ownership of every NEWLY deployed contract to the owner
-        // (multisig). After this the deployer can no longer pause,
+        // (owner wallet). After this the deployer can no longer pause,
         // close, withdraw or reconfigure anything.
         // Variant B deliberately does NOT transfer the v2 token: it
         // belongs to the live v2 deployment and this script must not
@@ -371,6 +363,7 @@ contract DeployGenesis is Script {
         _referrals.transferOwnership(_owner);
         _presale.transferOwnership(_owner);
         _publicSale.transferOwnership(_owner);
+        _marketplace.transferOwnership(_owner); // SCR-01
     }
 
     function _printSummary(uint256 chainId) internal view {
@@ -382,6 +375,7 @@ contract DeployGenesis is Script {
         console.log("ReferralManager:", address(_referrals));
         console.log("GenesisPresale:", address(_presale));
         console.log("PublicSale:", address(_publicSale));
+        console.log("Marketplace:", address(_marketplace)); // SCR-01
         if (!_reuseV2Token) {
             console.log("VestingTreasury:", address(_vesting));
         }
@@ -391,18 +385,17 @@ contract DeployGenesis is Script {
         console.log("claims open:", _presale.claimsEnabled());
         console.log("deployer token balance:", _token.balanceOf(_deployer));
         if (!_reuseV2Token) {
-            console.log("NOTE: deployer holds only the placeholder buckets");
-            console.log("NOTE: (treasury + marketing + liquidity wallets");
-            console.log("NOTE: that default to the deployer). The full 1B is");
-            console.log("NOTE: distributed across presale, public sale,");
-            console.log("NOTE: vesting and the three wallets; move the");
-            console.log("NOTE: placeholder buckets to the multisig once it");
-            console.log("NOTE: exists. After the presale launches, recover");
-            console.log("NOTE: its remainder to restore the 33.35M fronted");
-            console.log("NOTE: to the public sale (see the 2.0 funding note).");
+            console.log("NOTE: funding is 50M presale + 33.35M public sale");
+            console.log("NOTE: + 850M vesting + 66.65M deployer remainder.");
+            console.log("NOTE: the deployer keeps 66.65M; liquidity is");
+            console.log("NOTE: seeded at launch from it plus the 33.35M");
+            console.log("NOTE: presale remainder recovery (see the 2.0");
+            console.log("NOTE: funding note). Marketing is vesting schedule");
+            console.log("NOTE: 4, inside the 850M. The owner creates the 7");
+            console.log("NOTE: D4 schedules after deploy.");
         } else {
             console.log("NOTE: deployer keeps its remaining v2 tokens.");
-            console.log("NOTE: multisig buckets not funded in variant B.");
+            console.log("NOTE: owner-wallet buckets not funded in variant B.");
         }
         console.log("NOTE: claims are CLOSED and minting is DISABLED.");
         console.log("NOTE: owner opens them only when the launch sequence is approved.");
