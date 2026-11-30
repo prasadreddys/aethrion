@@ -66,13 +66,15 @@ export const CONTRACT_ABIS = {
 export const GENESIS_DEPLOY_BLOCK = 145220682n;
 
 /**
- * The owner wallet (decision D3, 28 Nov 2026): the deployer wallet
- * is the sole owner of every Genesis contract. No multisig is
- * planned. On-chain pause calls revert for any other wallet, so the
- * Admin page gates its pause controls on this address.
+ * The owner wallet (decision D3, 28 Nov 2026): one wallet owns every
+ * Genesis contract. No multisig is planned. Ownership moved from the
+ * deployer to the admin wallet (main wallet) on 30 Nov 2026 (ADM-1),
+ * so the admin wallet is now the sole owner. On-chain pause calls
+ * revert for any other wallet, so the Admin page gates its pause
+ * controls on this address.
  */
 export const OWNER_ADDRESS =
-  '0x91E02A06659BC8512180A741D55e471cC0b66CdD' as const;
+  '0xFB92c7612444d69f9C03d1a2bE937D64B21035E8' as const;
 
 /** True only once all seven Genesis contracts have real addresses. */
 export const GENESIS_CONTRACTS_DEPLOYED =

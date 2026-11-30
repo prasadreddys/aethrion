@@ -13,6 +13,7 @@ export function Layout() {
     { to: '/', label: t('common.nav.home') },
     { to: '/mint', label: t('common.nav.mint') },
     { to: '/presale', label: t('common.nav.presale') },
+    { to: '/marketplace', label: t('common.nav.marketplace') },
     { to: '/dashboard', label: t('common.nav.dashboard') },
     { to: '/tokenomics', label: t('common.nav.tokenomics') },
     { to: '/referrals', label: t('common.nav.referrals') },

@@ -271,7 +271,7 @@ export function DashboardPage() {
                       balanceError
                         ? t('dashboard.wallet.balanceError')
                         : balance
-                          ? `${balance.formatted} ${balance.symbol}`
+                          ? `${formatBnb(balance.value)} ${balance.symbol}`
                           : t('dashboard.wallet.loading')
                     }
                     note={t('dashboard.wallet.liveReadNote')}

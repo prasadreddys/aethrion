@@ -110,7 +110,7 @@
   },
   "mintingEnabledAtDeploy": false,
   "note": "verifiedOnChain reflects the post-smoke-test state. At deploy: claimsEnabled false (both sales), mintingEnabled false, totalMinted 0, totalClaims 0 (both sales), presale 50,000,000, public sale 33,350,000, vesting 100,000,000, deployer 816,650,000 (666.65M placeholder + 50M marketing + 100M liquidity), deployer tBNB 0.0288594795. Deployer tBNB is now 0.0003560905 \u2014 nearly empty; top it up with testnet tBNB before any further owner txs beyond a handful.",
-  "owner": "0x91E02A06659BC8512180A741D55e471cC0b66CdD",
+  "owner": "0xFB92c7612444d69f9C03d1a2bE937D64B21035E8",
   "adminWallet": "0xFB92c7612444d69f9C03d1a2bE937D64B21035E8",
   "adminWalletSet": "2026-11-30T02:51:00+05:30",
   "adminWalletNote": "VITE_ADMIN_ADDRESS set to the main wallet (user confirmed 30 Nov). Frontend rebuilt and redeployed as 945b877b.aethrion.pages.dev; Admin page VERIFIED live 30 Nov ~02:55 IST \u2014 no 'not configured' message, shows 'Connect the configured admin wallet', live status reads vesting schedules 7, NFTs minted 4, presale claims 2.",
@@ -306,5 +306,43 @@
     "gasPriceGwei": 1,
     "totalGasCostTbnb": "0.00005892",
     "verifiedOnChain": "2026-11-30T09:05:00+05:30"
+  },
+  "ownershipTransferred": {
+    "transferredAt": "2026-11-30T09:24:00+05:30",
+    "decision": "ADM-1 DECIDED + EXECUTED (user said \"do it\" 30 Nov 2026): ownership of all 7 contracts transferred from the deployer to the admin wallet (main wallet 0xFB92c7612444d69f9C03d1a2bE937D64B21035E8). The Admin page pause buttons now work from the admin wallet. CONSEQUENCE: the deployer keystore can no longer perform owner actions; all future owner actions need the admin wallet signature in the user's own browser.",
+    "from": "0x91E02A06659BC8512180A741D55e471cC0b66CdD",
+    "to": "0xFB92c7612444d69f9C03d1a2bE937D64B21035E8",
+    "transfers": {
+      "AethrionToken": {
+        "tx": "0xb23db6f09063b1dcbd648ca8ae7b35b855cbb78929c9714d4ec4b32ab822b0cc",
+        "block": 145677471
+      },
+      "VestingTreasury": {
+        "tx": "0xb3617405c7f022915d25a86bf2180f718f43c33f48d75de9b490dee9f916f708",
+        "block": 145677482
+      },
+      "AethrionGenesisNFT": {
+        "tx": "0xbd5468f53677b3d109b253a19d8f0b66371a14fdaa598a53c026f39458264a3c",
+        "block": 145677491
+      },
+      "ReferralManager": {
+        "tx": "0x150f24d318081a7e4f4b44646b3113755e28e4530b5409e79971da57efeb1270",
+        "block": 145677500
+      },
+      "GenesisPresale": {
+        "tx": "0xce39a056c7d94531335472ebf14cb34bf03cffae16c928225eabcbb456483fbb",
+        "block": 145677510
+      },
+      "PublicSale": {
+        "tx": "0x93d65d5827a14dadf296d77cdbeb1575afaffa0cdb992d3eb817bbacb31977c8",
+        "block": 145677518
+      },
+      "Marketplace": {
+        "tx": "0x7fe20247ef77724dddd3001640fd382509a40f99a3abead9161a0937b988c148",
+        "block": 145677576
+      }
+    },
+    "verifiedOnChain": "2026-11-30T09:24:00+05:30",
+    "deployerTbnbAfter": "0.0087549935"
   }
 }

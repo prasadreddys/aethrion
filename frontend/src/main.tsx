@@ -31,6 +31,7 @@ const GovernancePage = lazy(() => import('./pages/Governance').then((m) => ({ de
 const AIAgentsPage = lazy(() => import('./pages/AIAgents').then((m) => ({ default: m.AIAgentsPage })));
 const PrivacyPage = lazy(() => import('./pages/Privacy').then((m) => ({ default: m.PrivacyPage })));
 const TermsPage = lazy(() => import('./pages/Terms').then((m) => ({ default: m.TermsPage })));
+const MarketplacePage = lazy(() => import('./pages/Marketplace').then((m) => ({ default: m.MarketplacePage })));
 import './index.css';
 
 const queryClient = new QueryClient({
@@ -91,6 +92,7 @@ ReactDOM.createRoot(document.getElementById('root')!).render(
                 <Route path="ai-agents" element={<AIAgentsPage />} />
                 <Route path="privacy" element={<PrivacyPage />} />
                 <Route path="terms" element={<TermsPage />} />
+                <Route path="marketplace" element={<MarketplacePage />} />
                 <Route path="*" element={<NotFound />} />
               </Route>
             </Routes>

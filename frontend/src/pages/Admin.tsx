@@ -29,9 +29,9 @@ export function AdminPage() {
   const { address, isConnected } = useAccount();
   const isAdminWallet =
     IS_ADMIN_CONFIGURED && isConnected && address?.toLowerCase() === ADMIN_ADDRESS;
-  // ADM-1: the pause controls need the OWNER wallet, not the admin
-  // wallet. The admin wallet (0xFB92…) is not the contract owner, so
-  // its pause transactions would revert on-chain.
+  // ADM-1: the pause controls need the OWNER wallet. Ownership moved
+  // to the admin wallet (0xFB92…) on 30 Nov 2026, so the admin wallet
+  // is the owner and its pause transactions succeed on-chain.
   const isOwnerWallet =
     isConnected && address?.toLowerCase() === OWNER_ADDRESS.toLowerCase();
   // Live status reads from the Genesis contracts. Every row below has a

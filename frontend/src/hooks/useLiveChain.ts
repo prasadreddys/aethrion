@@ -1162,3 +1162,516 @@ export function useTokenClaimStates(tokenIds: number[] | undefined): {
 
   return { states, isLoading: enabled && isLoading, isError };
 }
+
+// ---------------------------------------------------------------------------
+// Marketplace (Contract F, 0x50374cdFd6f8F71A521F493259E13DFaf9B8Fa61).
+// Redeployed 30 Nov 2026 for the Genesis NFT, fee 2.5% (250 bps),
+// EIP-2981 royalty 5% by default, BNB only. The activation gate is
+// CLOSED (activated false) until the owner closes the NFT mint and
+// the token presale and activates it; every trading function reverts
+// with NotActivated until then. The owner is the admin wallet
+// (ADM-1, 30 Nov 2026). There is no on-chain enumeration of
+// listings or offers, so both are built from events (Listed /
+// Cancelled / Purchased / OfferMade) and confirmed by a batched
+// listings() / offers() read, which is authoritative for the
+// current price, the active flag and the escrowed amount.
+// ---------------------------------------------------------------------------
+
+/** Marketplace reads run only once the Marketplace contract is deployed. */
+function marketplaceReadQuery() {
+  return {
+    enabled: CONTRACT_ADDRESSES.Marketplace !== null,
+    refetchInterval: REFETCH_MS,
+  } as const;
+}
+
+function narrowAddress(value: unknown): string | undefined {
+  return typeof value === 'string' ? value : undefined;
+}
+
+/** Live activation gate + fee state of the Marketplace contract. */
+export function useMarketplaceLive() {
+  const market = contractAddress('Marketplace');
+  const query = marketplaceReadQuery();
+  const abi = CONTRACT_ABIS.Marketplace;
+
+  const owner = norm(
+    useReadContract({
+      address: market,
+      abi,
+      functionName: 'owner',
+      chainId: LIVE_CHAIN_ID,
+      query,
+    }),
+    narrowAddress,
+  );
+  const activated = norm(
+    useReadContract({
+      address: market,
+      abi,
+      functionName: 'activated',
+      chainId: LIVE_CHAIN_ID,
+      query,
+    }),
+    narrowBool,
+  );
+  const mintClosed = norm(
+    useReadContract({
+      address: market,
+      abi,
+      functionName: 'mintClosed',
+      chainId: LIVE_CHAIN_ID,
+      query,
+    }),
+    narrowBool,
+  );
+  const presaleClosed = norm(
+    useReadContract({
+      address: market,
+      abi,
+      functionName: 'presaleClosed',
+      chainId: LIVE_CHAIN_ID,
+      query,
+    }),
+    narrowBool,
+  );
+  const paused = norm(
+    useReadContract({
+      address: market,
+      abi,
+      functionName: 'paused',
+      chainId: LIVE_CHAIN_ID,
+      query,
+    }),
+    narrowBool,
+  );
+  const feeBps = norm(
+    useReadContract({
+      address: market,
+      abi,
+      functionName: 'feeBps',
+      chainId: LIVE_CHAIN_ID,
+      query,
+    }),
+    narrowBigint,
+  );
+  const feeRecipient = norm(
+    useReadContract({
+      address: market,
+      abi,
+      functionName: 'feeRecipient',
+      chainId: LIVE_CHAIN_ID,
+      query,
+    }),
+    narrowAddress,
+  );
+
+  const refetchAll = () => {
+    owner.refetch();
+    activated.refetch();
+    mintClosed.refetch();
+    presaleClosed.refetch();
+    paused.refetch();
+    feeBps.refetch();
+    feeRecipient.refetch();
+  };
+
+  return {
+    owner,
+    activated,
+    mintClosed,
+    presaleClosed,
+    paused,
+    feeBps,
+    feeRecipient,
+    refetchAll,
+  };
+}
+
+export type MarketplaceListing = {
+  tokenId: number;
+  seller: string;
+  price: bigint;
+};
+
+/**
+ * Active listings, built from Listed events netted against
+ * Cancelled / Purchased in block order, then confirmed by a
+ * batched listings(tokenId) read (authoritative for the current
+ * price and the active flag, so a PriceUpdated after the scan is
+ * still reflected). Returns undefined until the scans have loaded;
+ * an empty array once loaded means nothing is listed.
+ */
+export function useMarketplaceListings(): {
+  listings: MarketplaceListing[] | undefined;
+  isLoading: boolean;
+  isError: boolean;
+  refetch: () => void;
+} {
+  const market = contractAddress('Marketplace');
+  const enabled = CONTRACT_ADDRESSES.Marketplace !== null;
+
+  const listed = useContractLogs({
+    address: market,
+    abi: CONTRACT_ABIS.Marketplace,
+    eventName: 'Listed',
+    enabled,
+  });
+  const cancelled = useContractLogs({
+    address: market,
+    abi: CONTRACT_ABIS.Marketplace,
+    eventName: 'Cancelled',
+    enabled,
+  });
+  const purchased = useContractLogs({
+    address: market,
+    abi: CONTRACT_ABIS.Marketplace,
+    eventName: 'Purchased',
+    enabled,
+  });
+
+  const candidates = useMemo(() => {
+    if (listed.isLoading || cancelled.isLoading || purchased.isLoading) {
+      return undefined;
+    }
+    if (listed.isError || cancelled.isError || purchased.isError) {
+      return undefined;
+    }
+    if (!listed.logs || !cancelled.logs || !purchased.logs) {
+      return undefined;
+    }
+    const live = new Map<number, { seller: string; price: bigint }>();
+    const all: { log: ChainLog; kind: 'listed' | 'gone' }[] = [
+      ...listed.logs.map((log) => ({ log, kind: 'listed' as const })),
+      ...cancelled.logs.map((log) => ({ log, kind: 'gone' as const })),
+      ...purchased.logs.map((log) => ({ log, kind: 'gone' as const })),
+    ];
+    all.sort(
+      (a, b) =>
+        Number(a.log.blockNumber - b.log.blockNumber) ||
+        a.log.logIndex - b.log.logIndex,
+    );
+    for (const { log, kind } of all) {
+      const id = Number(log.args.tokenId as bigint);
+      if (kind === 'listed') {
+        const seller = log.args.seller as string | undefined;
+        const price = log.args.price as bigint | undefined;
+        if (seller && typeof price === 'bigint') {
+          live.set(id, { seller, price });
+        }
+      } else {
+        live.delete(id);
+      }
+    }
+    return [...live.keys()].sort((a, b) => a - b);
+  }, [
+    listed.logs,
+    listed.isLoading,
+    listed.isError,
+    cancelled.logs,
+    cancelled.isLoading,
+    cancelled.isError,
+    purchased.logs,
+    purchased.isLoading,
+    purchased.isError,
+  ]);
+
+  const ids = candidates ?? [];
+  const {
+    data: listingsData,
+    isLoading: listingsReadsLoading,
+    isError: listingsReadsError,
+  } = useReadContracts({
+    contracts: ids.map((id) => ({
+      address: market,
+      abi: CONTRACT_ABIS.Marketplace,
+      functionName: 'listings',
+      args: [BigInt(id)],
+      chainId: LIVE_CHAIN_ID,
+    })) as never,
+    query: {
+      enabled: enabled && ids.length > 0,
+      refetchInterval: REFETCH_MS,
+    },
+  });
+
+  const listings = useMemo(() => {
+    if (candidates === undefined) return undefined;
+    if (candidates.length === 0) return [];
+    if (!listingsData) return undefined;
+    const out: MarketplaceListing[] = [];
+    candidates.forEach((id, i) => {
+      const r = listingsData?.[i] as
+        | { status: string; result?: unknown }
+        | undefined;
+      if (r?.status !== 'success' || !Array.isArray(r.result)) return;
+      const [seller, price, active] = r.result as [
+        unknown,
+        unknown,
+        unknown,
+      ];
+      if (active !== true) return;
+      if (typeof seller !== 'string' || typeof price !== 'bigint') return;
+      out.push({ tokenId: id, seller, price });
+    });
+    return out.sort((a, b) => a.tokenId - b.tokenId);
+  }, [candidates, listingsData]);
+
+  const refetch = useCallback(() => {
+    listed.refetch();
+    cancelled.refetch();
+    purchased.refetch();
+  }, [listed, cancelled, purchased]);
+
+  return {
+    listings,
+    isLoading:
+      listed.isLoading ||
+      cancelled.isLoading ||
+      purchased.isLoading ||
+      (candidates !== undefined &&
+        candidates.length > 0 &&
+        listingsReadsLoading),
+    isError:
+      listed.isError ||
+      cancelled.isError ||
+      purchased.isError ||
+      listingsReadsError,
+    refetch,
+  };
+}
+
+export type MarketplaceOffer = {
+  tokenId: number;
+  offerer: string;
+  amount: bigint;
+  expiresAt: bigint;
+};
+
+/**
+ * Active offers across all listed tokens, discovered from OfferMade
+ * events and confirmed by a batched offers(tokenId, offerer) read
+ * (authoritative for the active flag, the escrowed amount and the
+ * expiry, so a cancelled or accepted offer after the scan is still
+ * filtered out). Returns undefined until the scan has loaded.
+ */
+export function useMarketplaceOffers(): {
+  offers: MarketplaceOffer[] | undefined;
+  isLoading: boolean;
+  isError: boolean;
+  refetch: () => void;
+} {
+  const market = contractAddress('Marketplace');
+  const enabled = CONTRACT_ADDRESSES.Marketplace !== null;
+
+  const made = useContractLogs({
+    address: market,
+    abi: CONTRACT_ABIS.Marketplace,
+    eventName: 'OfferMade',
+    enabled,
+  });
+
+  const candidates = useMemo(() => {
+    if (made.isLoading) return undefined;
+    if (made.isError || !made.logs) return undefined;
+    const seen = new Map<string, { tokenId: number; offerer: string }>();
+    for (const log of made.logs) {
+      const tokenId = Number(log.args.tokenId as bigint);
+      const offerer = (log.args.offerer as string | undefined)?.toLowerCase();
+      if (!offerer) continue;
+      seen.set(`${tokenId}:${offerer}`, { tokenId, offerer });
+    }
+    return [...seen.values()].sort(
+      (a, b) =>
+        a.tokenId - b.tokenId || a.offerer.localeCompare(b.offerer),
+    );
+  }, [made.logs, made.isLoading, made.isError]);
+
+  const pairs = candidates ?? [];
+  const {
+    data: offersData,
+    isLoading: offersReadsLoading,
+    isError: offersReadsError,
+  } = useReadContracts({
+    contracts: pairs.map((p) => ({
+      address: market,
+      abi: CONTRACT_ABIS.Marketplace,
+      functionName: 'offers',
+      args: [BigInt(p.tokenId), p.offerer as `0x${string}`],
+      chainId: LIVE_CHAIN_ID,
+    })) as never,
+    query: {
+      enabled: enabled && pairs.length > 0,
+      refetchInterval: REFETCH_MS,
+    },
+  });
+
+  const offers = useMemo(() => {
+    if (candidates === undefined) return undefined;
+    if (candidates.length === 0) return [];
+    if (!offersData) return undefined;
+    const out: MarketplaceOffer[] = [];
+    candidates.forEach((p, i) => {
+      const r = offersData?.[i] as
+        | { status: string; result?: unknown }
+        | undefined;
+      if (r?.status !== 'success' || !Array.isArray(r.result)) return;
+      const [offerer, amount, expiresAt, active] = r.result as [
+        unknown,
+        unknown,
+        unknown,
+        unknown,
+      ];
+      if (active !== true) return;
+      if (
+        typeof offerer !== 'string' ||
+        typeof amount !== 'bigint' ||
+        typeof expiresAt !== 'bigint'
+      ) {
+        return;
+      }
+      out.push({ tokenId: p.tokenId, offerer, amount, expiresAt });
+    });
+    return out.sort(
+      (a, b) => a.tokenId - b.tokenId || a.offerer.localeCompare(b.offerer),
+    );
+  }, [candidates, offersData]);
+
+  return {
+    offers,
+    isLoading:
+      made.isLoading ||
+      (candidates !== undefined &&
+        candidates.length > 0 &&
+        offersReadsLoading),
+    isError: made.isError || offersReadsError,
+    refetch: made.refetch,
+  };
+}
+
+export type MarketplaceRoyalty = {
+  receiver: string;
+  amount: bigint;
+};
+
+/**
+ * EIP-2981 royalty (receiver, amount) per listing, read live from
+ * the Genesis NFT contract at each listing's current price. A
+ * missing entry means the read has not returned yet, never a zero
+ * royalty: the page renders "—" for it.
+ */
+export function useMarketplaceRoyalties(
+  listings: MarketplaceListing[] | undefined,
+): {
+  royalties: Map<number, MarketplaceRoyalty>;
+  isLoading: boolean;
+} {
+  const nft = contractAddress('AethrionGenesisNFT');
+  const list = listings ?? [];
+
+  const { data, isLoading } = useReadContracts({
+    contracts: list.map((l) => ({
+      address: nft,
+      abi: CONTRACT_ABIS.AethrionGenesisNFT,
+      functionName: 'royaltyInfo',
+      args: [BigInt(l.tokenId), l.price],
+      chainId: LIVE_CHAIN_ID,
+    })) as never,
+    query: {
+      enabled: GENESIS_CONTRACTS_DEPLOYED && list.length > 0,
+      refetchInterval: REFETCH_MS,
+    },
+  });
+
+  const royalties = useMemo(() => {
+    const map = new Map<number, MarketplaceRoyalty>();
+    list.forEach((l, i) => {
+      const r = data?.[i] as { status: string; result?: unknown } | undefined;
+      if (r?.status !== 'success' || !Array.isArray(r.result)) return;
+      const [receiver, amount] = r.result as [unknown, unknown];
+      if (typeof receiver !== 'string' || typeof amount !== 'bigint') return;
+      map.set(l.tokenId, { receiver, amount });
+    });
+    return map;
+  }, [list, data]);
+
+  return { royalties, isLoading: list.length > 0 && isLoading };
+}
+
+/**
+ * Whether the Marketplace contract may move each owned token: true
+ * when the wallet approved the marketplace for all tokens, or when
+ * the single-token approval names it. Listing and accepting an
+ * offer both revert with NotApproved otherwise, so the page shows
+ * the Approve button instead of the action until this is true.
+ */
+export function useNftMarketplaceApproval(
+  tokenIds: number[] | undefined,
+): {
+  approved: Map<number, boolean>;
+  isLoading: boolean;
+  isError: boolean;
+  refetch: () => void;
+} {
+  const { address } = useAccount();
+  const nft = contractAddress('AethrionGenesisNFT');
+  const market = contractAddress('Marketplace');
+  const ids = tokenIds ?? [];
+
+  const forAll = useReadContract({
+    address: nft,
+    abi: CONTRACT_ABIS.AethrionGenesisNFT,
+    functionName: 'isApprovedForAll',
+    args: [address ?? ZERO_ADDRESS, market ?? ZERO_ADDRESS],
+    chainId: LIVE_CHAIN_ID,
+    query: {
+      enabled:
+        GENESIS_CONTRACTS_DEPLOYED && !!address && !!market,
+      refetchInterval: REFETCH_MS,
+    },
+  });
+
+  const perToken = useReadContracts({
+    contracts: ids.map((id) => ({
+      address: nft,
+      abi: CONTRACT_ABIS.AethrionGenesisNFT,
+      functionName: 'getApproved',
+      args: [BigInt(id)],
+      chainId: LIVE_CHAIN_ID,
+    })) as never,
+    query: {
+      enabled:
+        GENESIS_CONTRACTS_DEPLOYED && !!address && !!market && ids.length > 0,
+      refetchInterval: REFETCH_MS,
+    },
+  });
+
+  const approved = useMemo(() => {
+    const map = new Map<number, boolean>();
+    const allApproved = forAll.data === true;
+    ids.forEach((id, i) => {
+      const r = perToken.data?.[i] as
+        | { status: string; result?: unknown }
+        | undefined;
+      const single =
+        r?.status === 'success' &&
+        typeof r.result === 'string' &&
+        market !== undefined &&
+        (r.result as string).toLowerCase() === market.toLowerCase();
+      map.set(id, allApproved || single);
+    });
+    return map;
+  }, [ids, forAll.data, perToken.data, market]);
+
+  const refetch = useCallback(() => {
+    void forAll.refetch();
+    void perToken.refetch();
+  }, [forAll, perToken]);
+
+  return {
+    approved,
+    isLoading: forAll.isLoading || perToken.isLoading,
+    isError: forAll.isError || perToken.isError,
+    refetch,
+  };
+}

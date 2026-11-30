@@ -21,6 +21,7 @@ import { adminEn, adminZh } from './pages/admin';
 import { aiAgentsEn, aiAgentsZh } from './pages/ai-agents';
 import { privacyEn, privacyZh } from './pages/privacy';
 import { termsEn, termsZh } from './pages/terms';
+import { marketplaceEn, marketplaceZh } from './pages/marketplace';
 
 export const en = {
   common: commonEn,
@@ -43,6 +44,7 @@ export const en = {
   aiAgents: aiAgentsEn,
   privacy: privacyEn,
   terms: termsEn,
+  marketplace: marketplaceEn,
 };
 
 export const zh: typeof en = {
@@ -66,6 +68,7 @@ export const zh: typeof en = {
   aiAgents: aiAgentsZh,
   privacy: privacyZh,
   terms: termsZh,
+  marketplace: marketplaceZh,
 };
 
 export type Dict = typeof en;

@@ -282,6 +282,9 @@ contract AuditLocalV2Test is AethrionTestBase {
 
 contract AuditForkTest is Test {
     address public constant DEPLOYER = 0x91E02A06659BC8512180A741D55e471cC0b66CdD;
+    // Admin wallet (main wallet): owns all v5 contracts since the ADM-1
+    // ownership transfer on 30 Nov 2026. The v2 contracts stay deployer-owned.
+    address public constant ADMIN = 0xFB92c7612444d69f9C03d1a2bE937D64B21035E8;
 
     address public constant V2_TOKEN = 0x986875668336C8e08Ef8991738AEe30eA1CED14f;
     address public constant V2_NFT = 0xE548fA687DC83D390d96dEA2DE479f861E5388Cc;
@@ -305,13 +308,20 @@ contract AuditForkTest is Test {
         vm.createSelectFork(rpc);
     }
 
+    // v2 contracts stay deployer-owned; v5 contracts are admin-owned
+    // since the ADM-1 transfer on 30 Nov 2026.
     function testFork_audit_ownersAreSingleDeployer() public view {
-        address[12] memory contracts = [
-            V2_TOKEN, V2_NFT, V2_MC, V2_DIST, V2_PRESALE, V2_MARKET, V2_VEST,
+        address[7] memory v2Contracts = [
+            V2_TOKEN, V2_NFT, V2_MC, V2_DIST, V2_PRESALE, V2_MARKET, V2_VEST
+        ];
+        for (uint256 i = 0; i < v2Contracts.length; i++) {
+            assertEq(IOwnable(v2Contracts[i]).owner(), DEPLOYER);
+        }
+        address[5] memory v5Contracts = [
             G_TOKEN, G_NFT, G_PRESALE, G_REF, G_VEST
         ];
-        for (uint256 i = 0; i < contracts.length; i++) {
-            assertEq(IOwnable(contracts[i]).owner(), DEPLOYER);
+        for (uint256 i = 0; i < v5Contracts.length; i++) {
+            assertEq(IOwnable(v5Contracts[i]).owner(), ADMIN);
         }
     }
 
@@ -459,7 +469,7 @@ contract AuditForkTest is Test {
         address bob = makeAddr("forkbob");
         vm.deal(carol, 10 ether);
 
-        vm.prank(DEPLOYER);
+        vm.prank(ADMIN);
         presale.openClaims();
 
         vm.prank(carol);
