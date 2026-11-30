@@ -8,10 +8,10 @@ Launch is planned for 30 December 2026. That date is a plan, not a completed eve
 
 ## Status
 
-- Version 5 contracts are deployed on BSC Testnet (chain 97) and verified exact_match on Sourcify.
-- The Foundry suite passes 222 of 222 tests across 14 suites. This result was measured on 30 November 2026.
-- Seven vesting schedules exist on chain. They hold 850,000,000 $AETHR and start 30 December 2026 at 00:00 UTC.
-- The Marketplace was redeployed for the Genesis NFT on 30 November 2026. Its activation gate is closed. It opens only after mint and presale close.
+- Version 6 contracts are deployed on BSC Testnet (chain 97) and verified exact_match on Sourcify (30 November 2026). They replace v5, which stays live as history.
+- The Foundry suite passes 252 of 252 tests across 17 suites. This result was measured on 30 November 2026.
+- The VestingTreasury holds 850,000,000 $AETHR. The 7 D4 schedules must be re-created by the admin wallet on the new VestingTreasury; they start 30 December 2026 at 00:00 UTC.
+- The Marketplace activation gate is closed. It opens only after mint and presale close.
 - No independent security audit exists. The project has had internal reviews (26 and 28 November 2026) and Slither static analysis. Nothing here is marketed as audited.
 
 ## The NFT collection: 50,000 Genesis NFTs
@@ -32,7 +32,7 @@ Only a Genesis Pass qualifies its holder for a Genesis Presale claim. A Standard
 
 Minting pays no token rewards. No $AETHR is distributed when an NFT is minted. The only way to receive $AETHR before launch is a presale or public sale claim.
 
-Live testnet state recorded in the 28 November 2026 audit: 4 NFTs minted (2 Genesis Passes, 2 Standard), 2 presale claims, 2 public sale claims. These were smoke tests. Read current counts from the chain, not from this file.
+Live testnet state on v6 (30 November 2026): 0 NFTs minted, 0 presale claims, 0 public sale claims. The v5 smoke-test state (4 NFTs minted, 2 presale claims, 2 public sale claims) is history. Read current counts from the chain, not from this file.
 
 ## The token: $AETHR
 
@@ -126,23 +126,23 @@ The Marketplace trades Genesis NFTs. It is deployed, but its activation gate is 
 - Offers: a buyer can make an offer. The offer escrows its full BNB amount in the contract. The listing owner accepts, or the offerer cancels for a full refund. Expired or cancelled offers cannot be accepted. One active offer per offerer per token.
 - Listings, offers, and cancellations are gated by activation and pause, except that cancelling an offer stays available so escrowed funds are always reclaimable.
 
-## Live contracts (BSC Testnet, chain 97, v5)
+## Live contracts (BSC Testnet, chain 97, v6)
 
-All seven contracts are verified exact_match on Sourcify. The deployment record is `contracts/deployments/testnet-97.json`.
+All seven contracts are verified exact_match on Sourcify. The deployment record is `contracts/deployments/testnet-97-v6.json` (the v5 record is `testnet-97.json`).
 
 | Contract | Address |
 | --- | --- |
-| AethrionToken ($AETHR) | 0xC26437FA1f94a05c776CB92f54E186d083B42cC6 |
-| VestingTreasury | 0x6C0ce0f848855642d97B3D2a62895Be274a2315b |
-| AethrionGenesisNFT | 0x24622fa2f68D704cF293530d821F94F6524abca6 |
-| ReferralManager | 0xfE0C2cce40C0D68FF3d1F3aA377CEab65b8Ac059 |
-| GenesisPresale | 0x3a56a3218e386d73a0B5Fb8F416c941E942D7B3a |
-| PublicSale | 0x278ED98a9A44D7a4740F7d899795d4e3679748f5 |
-| Marketplace | 0x50374cdFd6f8F71A521F493259E13DFaf9B8Fa61 |
+| AethrionToken ($AETHR) | 0x847Af717710F469EdC488db8ef8C9bf1E881d5F8 |
+| VestingTreasury | 0xd9931cC3fb6dA2E6c48C4E7770Cb6DF3d0c38041 |
+| AethrionGenesisNFT | 0xfe33606322423d7ef69363dE9003B6e8Ed030594 |
+| ReferralManager | 0x3EA06B964Bf6C87C815d01d919cb7522645c11e5 |
+| GenesisPresale | 0x9bB9382AFd64897F5C7F30b615F15c0FE0808F3D |
+| PublicSale | 0xcb5FCb7c39Ac947C2800CD4E57626C49229447eE |
+| Marketplace | 0xEBfC66533529FBE82eF70289a166a0cC0405cF84 |
 
-Owner of all seven contracts: 0x91E02A06659BC8512180A741D55e471cC0b66CdD (the deployer). Admin wallet: 0xFB92c7612444d69f9C03d1a2bE937D64B21035E8.
+Owner of all seven contracts: 0xFB92c7612444d69f9C03d1a2bE937D64B21035E8 (the admin wallet). The deployer is 0x91E02A06659BC8512180A741D55e471cC0b66CdD. Royalty receiver, Marketplace fee recipient, and treasury are all the admin wallet.
 
-Earlier deployments (v1 to v4) stay live on chain 97 as history. Their records are `contracts/deployments/testnet-97-v1.json` through `testnet-97-v4.json`. The v5 token is the only live $AETHR token in this project. The site does not read the old contracts.
+Earlier deployments (v1 to v5) stay live on chain 97 as history. Their records are `contracts/deployments/testnet-97-v1.json` through `testnet-97-v4.json` and `testnet-97.json` (v5). The v6 token is the only live $AETHR token in this project. The site does not read the old contracts.
 
 ## Liquidity plan (D6, decided, not yet executed)
 
@@ -215,18 +215,18 @@ forge script script/DeployGenesis.s.sol \
   --with-gas-price "1 gwei" --priority-gas-price 100000000
 ```
 
-Use a Foundry keystore (`--account`). Never put a raw private key on a command line. Record the deployed addresses in `contracts/deployments/testnet-97.json`. Verify each contract on Sourcify. Run the smoke tests in `docs/TESTNET-DEPLOY-CHECKLIST.md` before rewiring the frontend.
+Use a Foundry keystore (`--account`). Never put a raw private key on a command line. Record the deployed addresses in `contracts/deployments/testnet-97-v6.json` (v6; the v5 record is `testnet-97.json`). Verify each contract on Sourcify. Run the smoke tests in `docs/TESTNET-DEPLOY-CHECKLIST.md` before rewiring the frontend.
 
 Deploy order in the script: token, vesting treasury, Genesis NFT, referral manager, presale, public sale, marketplace. Funding follows the 1B plan in `docs/AETHRION-2.0-Allocation-Ledger.md`: 50,000,000 to the presale, 33,350,000 to the public sale, 850,000,000 to vesting at deploy (the full D4 total, in place before the 7 schedules are created), and the remaining 66,650,000 stays with the deployer. Marketing is vesting schedule 4 (inside the 850M); liquidity is seeded at launch from the deployer's 66.65M remainder plus the 33.35M presale remainder recovery.
 
-The v5 testnet deploy cost 0.0014216952 tBNB (14,178,296 gas). Do not assume a redeploy costs the same. Measure it by simulation first.
+The v6 testnet deploy cost 0.0017669616 tBNB (17,669,616 gas). The v5 deploy cost 0.0014216952 tBNB (14,178,296 gas). Do not assume a redeploy costs the same. Measure it by simulation first.
 
 ## Security notes
 
-- Ownership (D3, decided 28 November 2026): one deployer wallet owns all seven contracts. There is no multisig. That key can launch, close claims, pause, change treasury and fee addresses, and withdraw proceeds. That is a recorded user decision, not an oversight. It is also a single point of failure. Guard the key accordingly.
+- Ownership (D3, decided 28 November 2026): one owner wallet (the admin wallet 0xFB92c7612444d69f9C03d1a2bE937D64B21035E8) owns all seven contracts. There is no multisig. That key can launch, close claims, pause, change treasury and fee addresses, and withdraw proceeds. That is a recorded user decision, not an oversight. It is also a single point of failure. Guard the key accordingly.
 - No contract in this repo is deployed on BNB Mainnet (chain 56). Nothing in this repo spends real BNB.
 - The 28 November 2026 internal review found no new vulnerability. It recorded these open items: the v2 MintController still allows 26 NFTs per wallet (1 free plus 25 paid) on the retired v2 contracts, which are immutable; marketplace buys and `withdrawProceeds` use push payments, so a rejecting receiver can brick a buy or lock BNB until the owner changes the address; and the frontend bundle carries a chunk-size warning (performance only). None of these is urgent for testnet. Each needs its own user decision before mainnet.
-- Earlier testnet tokens exist under the same name and symbol (v2, v3, v4). They are history. The v5 token at 0xC26437FA1f94a05c776CB92f54E186d083B42cC6 is the live one.
+- Earlier testnet tokens exist under the same name and symbol (v2, v3, v4, v5). They are history. The v6 token at 0x847Af717710F469EdC488db8ef8C9bf1E881d5F8 is the live one.
 - Token metadata resolves from the base URI the owner sets with `setBaseURI`. The repo records checked for this audit do not confirm a base URI value. Confirm it on chain before launch.
 - Staking is architecture only. It is not activated. No fixed APR is promised. No buybacks or dividends exist without a separately approved design.
 
@@ -234,11 +234,11 @@ The v5 testnet deploy cost 0.0014216952 tBNB (14,178,296 gas). Do not assume a r
 
 Implemented on testnet:
 
-- Seven v5 contracts, deployed and Sourcify verified.
+- Seven v6 contracts, deployed and Sourcify verified.
 - NFT minting (free Genesis Pass and paid Standard), with the combined 25 per wallet cap.
 - Genesis Presale and Public Sale claims, with referral commissions on both.
 - Referral tracking and commission withdrawal.
-- Seven vesting schedules, created and funded on chain.
+- VestingTreasury funded with 850,000,000 $AETHR on chain; the 7 D4 schedules await re-creation by the admin wallet.
 - Marketplace for the Genesis NFT, with listings, offers, fees, and royalty split. Activation gate closed.
 - Live site at https://aethrion.pages.dev, reading chain state.
 - Admin page gated by the configured admin wallet address.
@@ -261,7 +261,7 @@ Planned, not done:
 - `docs/AETHRION-2.0-Community-Rewards-Design.md`: community rewards design and D5 rules.
 - `docs/AETHRION-2.0-Liquidity-Design-D6.md`: liquidity design and D6 decisions.
 - `docs/TESTNET-DEPLOY-CHECKLIST.md`: deploy and smoke test checklist.
-- `contracts/deployments/testnet-97.json`: the v5 deployment record (addresses, funding transactions, D4 schedules).
+- `contracts/deployments/testnet-97-v6.json`: the v6 deployment record (addresses, funding transactions). The v5 record is `testnet-97.json`.
 - `files/AETHRION-Full-Audit-Report-2026-11-28.md` (goal files, outside this repo): the latest full audit report.
 
 ## What this README replaces

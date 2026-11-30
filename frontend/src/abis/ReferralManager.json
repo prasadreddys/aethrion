@@ -273,6 +273,13 @@
   },
   {
     "type": "function",
+    "name": "rescueExcess",
+    "inputs": [],
+    "outputs": [],
+    "stateMutability": "nonpayable"
+  },
+  {
+    "type": "function",
     "name": "resolveReferrer",
     "inputs": [
       {
@@ -344,6 +351,19 @@
         "internalType": "address"
       }
     ],
+    "outputs": [
+      {
+        "name": "",
+        "type": "uint256",
+        "internalType": "uint256"
+      }
+    ],
+    "stateMutability": "view"
+  },
+  {
+    "type": "function",
+    "name": "totalOwed",
+    "inputs": [],
     "outputs": [
       {
         "name": "",
@@ -478,6 +498,19 @@
   },
   {
     "type": "event",
+    "name": "ExcessRescued",
+    "inputs": [
+      {
+        "name": "amount",
+        "type": "uint256",
+        "indexed": false,
+        "internalType": "uint256"
+      }
+    ],
+    "anonymous": false
+  },
+  {
+    "type": "event",
     "name": "OwnershipTransferred",
     "inputs": [
       {
@@ -573,6 +606,11 @@
   },
   {
     "type": "error",
+    "name": "AlreadySet",
+    "inputs": []
+  },
+  {
+    "type": "error",
     "name": "IncorrectCommission",
     "inputs": []
   },
@@ -584,6 +622,11 @@
   {
     "type": "error",
     "name": "NotSale",
+    "inputs": []
+  },
+  {
+    "type": "error",
+    "name": "NothingToRescue",
     "inputs": []
   },
   {
@@ -616,6 +659,11 @@
   {
     "type": "error",
     "name": "ReentrancyGuardReentrantCall",
+    "inputs": []
+  },
+  {
+    "type": "error",
+    "name": "RescueFailed",
     "inputs": []
   },
   {

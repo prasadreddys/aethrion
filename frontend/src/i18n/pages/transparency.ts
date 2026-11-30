@@ -94,7 +94,7 @@ export const transparencyEn = {
       {
         name: 'AethrionToken',
         file: 'contracts/src/AethrionToken.sol',
-        address: '0xC26437FA1f94a05c776CB92f54E186d083B42cC6',
+        address: '0x847Af717710F469EdC488db8ef8C9bf1E881d5F8',
         role: 'ERC-20 token, fixed 1B supply',
         detail: [
           'Fixed supply of 1,000,000,000 $AETHR, 18 decimals. No owner mint beyond the allocation.',
@@ -104,7 +104,7 @@ export const transparencyEn = {
       {
         name: 'AethrionGenesisNFT',
         file: 'contracts/src/AethrionGenesisNFT.sol',
-        address: '0x24622fa2f68D704cF293530d821F94F6524abca6',
+        address: '0xfe33606322423d7ef69363dE9003B6e8Ed030594',
         role: 'ERC-721 Genesis NFT, 50,000 supply, EIP-2981 royalty',
         detail: [
           '50,000 Genesis NFTs. 333 free Genesis Passes, 1 per wallet; 49,667 Standard NFTs at 0.002 BNB. Free and paid count toward one combined cap of 25 per wallet.',
@@ -114,7 +114,7 @@ export const transparencyEn = {
       {
         name: 'GenesisPresale',
         file: 'contracts/src/GenesisPresale.sol',
-        address: '0x3a56a3218e386d73a0B5Fb8F416c941E942D7B3a',
+        address: '0x9bB9382AFd64897F5C7F30b615F15c0FE0808F3D',
         role: 'Claim-based token presale, 50M reserve',
         detail: [
           'One unused Genesis Pass equals one claim: exactly 0.01 BNB for 50,000 $AETHR. Maximum 333 claims, 16,650,000 tokens allocated.',
@@ -124,7 +124,7 @@ export const transparencyEn = {
       {
         name: 'PublicSale',
         file: 'contracts/src/PublicSale.sol',
-        address: '0x278ED98a9A44D7a4740F7d899795d4e3679748f5',
+        address: '0xcb5FCb7c39Ac947C2800CD4E57626C49229447eE',
         role: 'Claim-based public token sale, 33.35M reserve',
         detail: [
           'Maximum 667 claims, one per wallet: exactly 0.015 BNB for 50,000 $AETHR. Standard NFT holders get a priority window proven by an owned Standard token ID.',
@@ -134,7 +134,7 @@ export const transparencyEn = {
       {
         name: 'ReferralManager',
         file: 'contracts/src/ReferralManager.sol',
-        address: '0xfE0C2cce40C0D68FF3d1F3aA377CEab65b8Ac059',
+        address: '0x3EA06B964Bf6C87C815d01d919cb7522645c11e5',
         role: 'Referral tracking, 10% BNB commission',
         detail: [
           '10% of each sale payment goes to the referrer: 0.001 BNB per presale claim, 0.0015 BNB per public sale claim. Commissions are withdrawable by the referrer at any time.',
@@ -144,7 +144,7 @@ export const transparencyEn = {
       {
         name: 'VestingTreasury',
         file: 'contracts/src/VestingTreasury.sol',
-        address: '0x6C0ce0f848855642d97B3D2a62895Be274a2315b',
+        address: '0xd9931cC3fb6dA2E6c48C4E7770Cb6DF3d0c38041',
         role: 'Vesting treasury (7 schedules, 850M $AETHR), treasury controls, owner wallet',
         detail: [
           'Vesting treasury: 7 schedules totalling 850,000,000 $AETHR (team 100M, ecosystem 200M, treasury 120M, marketing 50M, community 150M, protocol 150M, strategic 80M), all starting 30 Dec 2026. Treasury controls live here.',
@@ -154,7 +154,7 @@ export const transparencyEn = {
       {
         name: 'Marketplace',
         file: 'contracts/src/Marketplace.sol',
-        address: '0x50374cdFd6f8F71A521F493259E13DFaf9B8Fa61',
+        address: '0xEBfC66533529FBE82eF70289a166a0cC0405cF84',
         role: 'NFT marketplace, 2.5% fee, EIP-2981 royalty',
         detail: [
           'Buy and sell Genesis NFTs for BNB. 2.5% marketplace fee plus the EIP-2981 royalty (5% by default).',
@@ -401,7 +401,7 @@ export const transparencyZh: typeof transparencyEn = {
       {
         name: 'AethrionToken',
         file: 'contracts/src/AethrionToken.sol',
-        address: '0xC26437FA1f94a05c776CB92f54E186d083B42cC6',
+        address: '0x847Af717710F469EdC488db8ef8C9bf1E881d5F8',
         role: 'ERC-20 代币，总量固定为 10 亿',
         detail: [
           '$AETHR 总量固定为 1,000,000,000，18 位小数。除分配额度外，合约所有者不得增发。',
@@ -411,7 +411,7 @@ export const transparencyZh: typeof transparencyEn = {
       {
         name: 'AethrionGenesisNFT',
         file: 'contracts/src/AethrionGenesisNFT.sol',
-        address: '0x24622fa2f68D704cF293530d821F94F6524abca6',
+        address: '0xfe33606322423d7ef69363dE9003B6e8Ed030594',
         role: 'ERC-721 创世 NFT，总量 50,000，EIP-2981 版税',
         detail: [
           '50,000 个创世 NFT。333 张免费创世通行证，每钱包 1 张；49,667 个标准 NFT，每个 0.002 BNB。免费与付费计入同一上限，每钱包最多 25 个。',
@@ -421,7 +421,7 @@ export const transparencyZh: typeof transparencyEn = {
       {
         name: 'GenesisPresale',
         file: 'contracts/src/GenesisPresale.sol',
-        address: '0x3a56a3218e386d73a0B5Fb8F416c941E942D7B3a',
+        address: '0x9bB9382AFd64897F5C7F30b615F15c0FE0808F3D',
         role: '按申领进行的代币预售，储备 5,000 万',
         detail: [
           '一张未使用的创世通行证对应一次申领：正好 0.01 BNB 兑换 50,000 枚 $AETHR。最多 333 次申领，共分配 16,650,000 枚代币。',
@@ -431,7 +431,7 @@ export const transparencyZh: typeof transparencyEn = {
       {
         name: 'PublicSale',
         file: 'contracts/src/PublicSale.sol',
-        address: '0x278ED98a9A44D7a4740F7d899795d4e3679748f5',
+        address: '0xcb5FCb7c39Ac947C2800CD4E57626C49229447eE',
         role: '按申领进行的代币公开销售，储备 3,335 万',
         detail: [
           '最多 667 次申领，每钱包一次：正好 0.015 BNB 兑换 50,000 枚 $AETHR。标准 NFT 持有者在优先窗口期内凭持有的标准 NFT 序号申领。',
@@ -441,7 +441,7 @@ export const transparencyZh: typeof transparencyEn = {
       {
         name: 'ReferralManager',
         file: 'contracts/src/ReferralManager.sol',
-        address: '0xfE0C2cce40C0D68FF3d1F3aA377CEab65b8Ac059',
+        address: '0x3EA06B964Bf6C87C815d01d919cb7522645c11e5',
         role: '推荐追踪，10% BNB 佣金',
         detail: [
           '每笔销售付款的 10% 归推荐人：每次预售申领 0.001 BNB，每次公开销售申领 0.0015 BNB。推荐人可随时提取佣金。',
@@ -451,7 +451,7 @@ export const transparencyZh: typeof transparencyEn = {
       {
         name: 'VestingTreasury',
         file: 'contracts/src/VestingTreasury.sol',
-        address: '0x6C0ce0f848855642d97B3D2a62895Be274a2315b',
+        address: '0xd9931cC3fb6dA2E6c48C4E7770Cb6DF3d0c38041',
         role: '归属金库（7 项计划，8.5 亿枚 $AETHR）、国库控制、所有者钱包',
         detail: [
           '归属金库：7 项计划共 850,000,000 枚 $AETHR（团队 1 亿、生态 2 亿、金库 1.2 亿、营销 5000 万、社区 1.5 亿、协议 1.5 亿、战略 8000 万），均自 2026 年 12 月 30 日起。国库控制均在此合约中。',
@@ -461,7 +461,7 @@ export const transparencyZh: typeof transparencyEn = {
       {
         name: 'Marketplace',
         file: 'contracts/src/Marketplace.sol',
-        address: '0x50374cdFd6f8F71A521F493259E13DFaf9B8Fa61',
+        address: '0xEBfC66533529FBE82eF70289a166a0cC0405cF84',
         role: 'NFT 交易市场，手续费 2.5%，EIP-2981 版税',
         detail: [
           '用 BNB 买卖创世 NFT。市场手续费 2.5%，另加 EIP-2981 版税（默认 5%）。',

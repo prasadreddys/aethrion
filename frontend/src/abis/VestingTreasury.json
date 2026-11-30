@@ -12,6 +12,19 @@
   },
   {
     "type": "function",
+    "name": "MAX_SCHEDULES",
+    "inputs": [],
+    "outputs": [
+      {
+        "name": "",
+        "type": "uint256",
+        "internalType": "uint256"
+      }
+    ],
+    "stateMutability": "view"
+  },
+  {
+    "type": "function",
     "name": "claimable",
     "inputs": [
       {
@@ -362,6 +375,11 @@
   },
   {
     "type": "error",
+    "name": "MaxSchedulesReached",
+    "inputs": []
+  },
+  {
+    "type": "error",
     "name": "NothingClaimable",
     "inputs": []
   },
@@ -397,6 +415,11 @@
         "internalType": "address"
       }
     ]
+  },
+  {
+    "type": "error",
+    "name": "ScheduleNotFound",
+    "inputs": []
   },
   {
     "type": "error",

@@ -299,6 +299,25 @@
   },
   {
     "type": "function",
+    "name": "priorityUsed",
+    "inputs": [
+      {
+        "name": "",
+        "type": "uint256",
+        "internalType": "uint256"
+      }
+    ],
+    "outputs": [
+      {
+        "name": "",
+        "type": "bool",
+        "internalType": "bool"
+      }
+    ],
+    "stateMutability": "view"
+  },
+  {
+    "type": "function",
     "name": "priorityWindowOpen",
     "inputs": [],
     "outputs": [
@@ -838,6 +857,11 @@
   },
   {
     "type": "error",
+    "name": "InvalidPriorityEnd",
+    "inputs": []
+  },
+  {
+    "type": "error",
     "name": "NotClaimer",
     "inputs": []
   },
@@ -854,11 +878,6 @@
   {
     "type": "error",
     "name": "NotStandardHolder",
-    "inputs": []
-  },
-  {
-    "type": "error",
-    "name": "NothingToRelease",
     "inputs": []
   },
   {
@@ -882,6 +901,11 @@
         "internalType": "address"
       }
     ]
+  },
+  {
+    "type": "error",
+    "name": "PriorityAlreadyUsed",
+    "inputs": []
   },
   {
     "type": "error",

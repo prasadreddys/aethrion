@@ -1173,7 +1173,7 @@ export function useTokenClaimStates(tokenIds: number[] | undefined): {
 }
 
 // ---------------------------------------------------------------------------
-// Marketplace (Contract F, 0x50374cdFd6f8F71A521F493259E13DFaf9B8Fa61).
+// Marketplace (Contract F, 0xEBfC66533529FBE82eF70289a166a0cC0405cF84).
 // Redeployed 30 Nov 2026 for the Genesis NFT, fee 2.5% (250 bps),
 // EIP-2981 royalty 5% by default, BNB only. The activation gate is
 // CLOSED (activated false) until the owner closes the NFT mint and

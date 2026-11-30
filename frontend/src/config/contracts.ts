@@ -15,35 +15,37 @@ import MarketplaceAbi from '../abis/Marketplace.json';
 // repo/contracts/out/. They are never hand-written here.
 //
 // Contract addresses: the seven Genesis contracts, redeployed to BNB
-// Smart Chain Testnet (chain 97) on 2026-11-28 (v5, Variant A, fresh
-// token — the AETHRION 2.0 deployment: 9-way allocation, PublicSale
-// contract, ReferralManager extended to both sales).
-// Deployment record: repo/contracts/deployments/testnet-97.json
+// Smart Chain Testnet (chain 97) on 2026-11-30 (v6, Variant A, fresh
+// token — the AETHRION 2.0 deployment with the audit fixes: 9-way
+// allocation, PublicSale contract, ReferralManager extended to both
+// sales, pull-payment Marketplace, no controller mint).
+// Deployment record: repo/contracts/deployments/testnet-97-v6.json
 //
-// The v4 (333) deployment stays live on BSC Testnet as history; its
-// record is preserved at repo/contracts/deployments/testnet-97-v4.json,
-// but nothing in the active site reads it.
+// The v5 deployment stays live on BSC Testnet as history; its
+// record is preserved at repo/contracts/deployments/testnet-97.json,
+// and the v4 (333) record at testnet-97-v4.json, but nothing in the
+// active site reads them.
 //
 // The 2.0 PublicSale contract is DEPLOYED at the address below
-// (Phase 3, 28 Nov 2026); every public-sale live value now reads
+// (Phase 3, v6, 30 Nov 2026); every public-sale live value now reads
 // on-chain.
 export const PUBLIC_SALE_NOT_DEPLOYED =
   '0x0000000000000000000000000000000000000000' as const;
 
 export const CONTRACT_ADDRESSES = {
-  AethrionGenesisNFT: '0x24622fa2f68D704cF293530d821F94F6524abca6' as string | null,
-  GenesisPresale: '0x3a56a3218e386d73a0B5Fb8F416c941E942D7B3a' as string | null,
-  ReferralManager: '0xfE0C2cce40C0D68FF3d1F3aA377CEab65b8Ac059' as string | null,
-  AethrionGenesisToken: '0xC26437FA1f94a05c776CB92f54E186d083B42cC6' as string | null,
-  GenesisVestingTreasury: '0x6C0ce0f848855642d97B3D2a62895Be274a2315b' as string | null,
-  PublicSale: '0x278ED98a9A44D7a4740F7d899795d4e3679748f5' as string | null,
-  // Marketplace (P9-1 wiring, 30 Nov 2026): redeployed 30 Nov 2026 for
-  // the Genesis NFT, fee 2.5%, feeRecipient the deployer. Activation
-  // gate is CLOSED (activated false). The Marketplace UI
+  AethrionGenesisNFT: '0xfe33606322423d7ef69363dE9003B6e8Ed030594' as string | null,
+  GenesisPresale: '0x9bB9382AFd64897F5C7F30b615F15c0FE0808F3D' as string | null,
+  ReferralManager: '0x3EA06B964Bf6C87C815d01d919cb7522645c11e5' as string | null,
+  AethrionGenesisToken: '0x847Af717710F469EdC488db8ef8C9bf1E881d5F8' as string | null,
+  GenesisVestingTreasury: '0xd9931cC3fb6dA2E6c48C4E7770Cb6DF3d0c38041' as string | null,
+  PublicSale: '0xcb5FCb7c39Ac947C2800CD4E57626C49229447eE' as string | null,
+  // Marketplace (P9-1 wiring, v6, 30 Nov 2026): redeployed 30 Nov 2026
+  // for the Genesis NFT, fee 2.5%, feeRecipient the admin wallet.
+  // Activation gate is CLOSED (activated false). The Marketplace UI
   // (/marketplace, N° 22) was built, deployed and verified live the
   // same day; trading opens 10 December 2026.
-  // Deploy tx 0x4545a5da429213c3b2f592a354da6c2007cd348eff1e3333cbe13f968f8dcd2b.
-  Marketplace: '0x50374cdFd6f8F71A521F493259E13DFaf9B8Fa61' as string | null,
+  // Deploy tx 0xe961f4cbcbeb86d9a6759745501843c26e35d9d5f530294a2a766b8a1ba8a829.
+  Marketplace: '0xEBfC66533529FBE82eF70289a166a0cC0405cF84' as string | null,
 } as const;
 
 export type ContractName = keyof typeof CONTRACT_ADDRESSES;
@@ -59,12 +61,12 @@ export const CONTRACT_ABIS = {
 } as const;
 
 /**
- * Block the Genesis v5 contracts were deployed at (AethrionToken
+ * Block the Genesis v6 contracts were deployed at (AethrionToken
  * deploy tx, BSC Testnet). Event-log scans start here instead of
  * genesis: every configured RPC endpoint rejects an eth_getLogs query
  * from block 0, so 0n is not a usable floor for any log read.
  */
-export const GENESIS_DEPLOY_BLOCK = 145220682n;
+export const GENESIS_DEPLOY_BLOCK = 145711483n;
 
 /**
  * The owner wallet (decision D3, 28 Nov 2026): one wallet owns every
