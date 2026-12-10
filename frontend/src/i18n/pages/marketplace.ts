@@ -25,11 +25,11 @@ export const marketplaceEn = {
     ownerLabel: 'Owner',
     yes: 'Yes',
     no: 'No',
-    note: 'All values read live from the Marketplace contract on BSC Testnet.',
+    note: 'All values read live from the Marketplace contract on BNB Smart Chain Mainnet.',
   },
   gate: {
     title: 'Trading is not open yet',
-    launchDate: 'Trading opens 10 December 2026.',
+    launchDate: 'Marketplace trading opens after mint and presale close.',
     body: 'The marketplace activates only after the owner closes the NFT mint and the token presale and activates it. Until then every trading action reverts, and no NFT can be listed. Listing, buying and offers open the moment activation lands on-chain.',
     stepsTitle: 'Activation checklist',
     stepMint: 'NFT mint closed',
@@ -112,7 +112,7 @@ export const marketplaceEn = {
   },
   reasons: {
     connect: 'Connect a wallet to trade.',
-    wrongNetwork: 'Switch your wallet to BSC Testnet to trade.',
+    wrongNetwork: 'Switch your wallet to BNB Smart Chain Mainnet to trade.',
     notActivated: 'Trading opens once the owner activates the marketplace.',
     paused: 'The marketplace is paused.',
     pending: 'Transaction in progress…',
@@ -156,7 +156,7 @@ export const marketplaceZh: typeof marketplaceEn = {
   },
   gate: {
     title: '交易尚未开放',
-    launchDate: '交易将于 2026 年 12 月 10 日开放。',
+    launchDate: '市场交易将在铸造与预售关闭后开放。',
     body: '只有在所有者关闭 NFT 铸造与代币预售并激活市场后，交易才会开放。在此之前，所有交易操作都会回滚，任何 NFT 都无法上架。激活一旦上链，上架、购买与报价即刻开放。',
     stepsTitle: '激活清单',
     stepMint: 'NFT 铸造已关闭',
@@ -238,7 +238,7 @@ export const marketplaceZh: typeof marketplaceEn = {
   },
   reasons: {
     connect: '连接钱包以进行交易。',
-    wrongNetwork: '请将钱包切换至 BSC 测试网以进行交易。',
+    wrongNetwork: '请将钱包切换至 BNB 智能链主网以进行交易。',
     notActivated: '所有者激活市场后交易即开放。',
     paused: '市场已暂停。',
     pending: '交易进行中…',

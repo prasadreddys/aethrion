@@ -14,38 +14,42 @@ import MarketplaceAbi from '../abis/Marketplace.json';
 // ABIs are taken from the compiled contract output in
 // repo/contracts/out/. They are never hand-written here.
 //
-// Contract addresses: the seven Genesis contracts, redeployed to BNB
-// Smart Chain Testnet (chain 97) on 2026-11-30 (v6, Variant A, fresh
-// token — the AETHRION 2.0 deployment with the audit fixes: 9-way
-// allocation, PublicSale contract, ReferralManager extended to both
-// sales, pull-payment Marketplace, no controller mint).
-// Deployment record: repo/contracts/deployments/testnet-97-v6.json
+// Contract addresses: the seven Genesis contracts, deployed to BNB
+// Smart Chain Mainnet (chain 56) on 2026-12-02 (mainnet launch,
+// Variant A, fresh token — the AETHRION 2.0 deployment with the
+// audit fixes: 9-way allocation, PublicSale contract,
+// ReferralManager extended to both sales, pull-payment Marketplace,
+// no controller mint, Genesis Pass whitelist: freeMint requires
+// whitelisting, paidMint requires holding a Genesis Pass).
+// Deployment record: repo/contracts/deployments/mainnet-56.json
+// (the v7 testnet deployment stays live on BNB Smart Chain Mainnet as history;
+// its record is at repo/contracts/deployments/testnet-97-v7.json)
 //
-// The v5 deployment stays live on BSC Testnet as history; its
+// The v5 and v6 deployments stay live on BNB Smart Chain Mainnet as history; their
 // record is preserved at repo/contracts/deployments/testnet-97.json,
 // and the v4 (333) record at testnet-97-v4.json, but nothing in the
 // active site reads them.
 //
 // The 2.0 PublicSale contract is DEPLOYED at the address below
-// (Phase 3, v6, 30 Nov 2026); every public-sale live value now reads
+// (Phase 3, v7, 30 Nov 2026); every public-sale live value now reads
 // on-chain.
 export const PUBLIC_SALE_NOT_DEPLOYED =
   '0x0000000000000000000000000000000000000000' as const;
 
 export const CONTRACT_ADDRESSES = {
-  AethrionGenesisNFT: '0xfe33606322423d7ef69363dE9003B6e8Ed030594' as string | null,
-  GenesisPresale: '0x9bB9382AFd64897F5C7F30b615F15c0FE0808F3D' as string | null,
-  ReferralManager: '0x3EA06B964Bf6C87C815d01d919cb7522645c11e5' as string | null,
-  AethrionGenesisToken: '0x847Af717710F469EdC488db8ef8C9bf1E881d5F8' as string | null,
-  GenesisVestingTreasury: '0xd9931cC3fb6dA2E6c48C4E7770Cb6DF3d0c38041' as string | null,
-  PublicSale: '0xcb5FCb7c39Ac947C2800CD4E57626C49229447eE' as string | null,
-  // Marketplace (P9-1 wiring, v6, 30 Nov 2026): redeployed 30 Nov 2026
+  AethrionGenesisNFT: '0x50120bCa517EcD39134A64156E2F7BdC0eD7d72e' as string | null,
+  GenesisPresale: '0x73DE99AF92fA37e7f8f639d05F53bF9D9EDAcE85' as string | null,
+  ReferralManager: '0xB3933a90e0500613d68e8513d3a1247E8dACCBD2' as string | null,
+  AethrionGenesisToken: '0x9648239F768B2A02495d5180E7733aAa0Fe33ffE' as string | null,
+  GenesisVestingTreasury: '0xBC8ac1c5b4d311A124B0889829FC554fFb183321' as string | null,
+  PublicSale: '0x19b684E6Ff31DA3ade474C63489EffcBdB0a46D0' as string | null,
+  // Marketplace (P9-1 wiring, v7, 30 Nov 2026): redeployed 30 Nov 2026
   // for the Genesis NFT, fee 2.5%, feeRecipient the admin wallet.
   // Activation gate is CLOSED (activated false). The Marketplace UI
   // (/marketplace, N° 22) was built, deployed and verified live the
-  // same day; trading opens 10 December 2026.
-  // Deploy tx 0xe961f4cbcbeb86d9a6759745501843c26e35d9d5f530294a2a766b8a1ba8a829.
-  Marketplace: '0xEBfC66533529FBE82eF70289a166a0cC0405cF84' as string | null,
+  // Marketplace trading opens after mint and presale close (deferred 10 Dec 2026).
+  // Deploy tx 0x18d0735da218f823da307d67b6456ef5784deb231a6da754e8faf5fc16ead290.
+  Marketplace: '0x78DC5f64763b349493D799e80fD7C40f864b5464' as string | null,
 } as const;
 
 export type ContractName = keyof typeof CONTRACT_ADDRESSES;
@@ -61,12 +65,13 @@ export const CONTRACT_ABIS = {
 } as const;
 
 /**
- * Block the Genesis v6 contracts were deployed at (AethrionToken
- * deploy tx, BSC Testnet). Event-log scans start here instead of
- * genesis: every configured RPC endpoint rejects an eth_getLogs query
- * from block 0, so 0n is not a usable floor for any log read.
+ * Block the Genesis mainnet contracts were deployed at (AethrionToken
+ * deploy tx, BSC Mainnet, 2 Dec 2026). Event-log scans start here
+ * instead of genesis: every configured RPC endpoint rejects an
+ * eth_getLogs query from block 0, so 0n is not a usable floor for any
+ * log read.
  */
-export const GENESIS_DEPLOY_BLOCK = 145711483n;
+export const GENESIS_DEPLOY_BLOCK = 136898988n;
 
 /**
  * The owner wallet (decision D3, 28 Nov 2026): one wallet owns every

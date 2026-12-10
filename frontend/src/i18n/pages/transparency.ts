@@ -31,20 +31,20 @@ export const transparencyEn = {
   ],
   chain: {
     label: 'Chain',
-    testnet: 'BSC Testnet · Chain 97 — live',
-    mainnet: 'BSC Mainnet · Chain 56 — locked until approval',
+    testnet: 'BNB Smart Chain · Chain 56 — live',
+    mainnet: 'BSC Mainnet · Chain 56 — live',
   },
   locked: {
     heading: 'Nothing deployed yet',
     body1:
-      'All seven Genesis contracts are written and tested locally. None is deployed to BSC Testnet or mainnet. Addresses, verified source links and BscScan entries appear here only after a real deployment.',
+      'All seven Genesis contracts are written and tested locally. None is deployed yet. Addresses, verified source links and BscScan entries appear here only after a real deployment.',
     body2:
       'Every panel below is wired and ready — it fills with real chain data the moment the first transaction exists. No entry, hash or timestamp is shown until a real transaction exists.',
   },
   deployed: {
-    heading: 'Deployed on BSC Testnet',
+    heading: 'Deployed on BNB Smart Chain Mainnet',
     body1:
-      'All seven Genesis contracts are live on BSC Testnet (chain 97), deployed 28 Nov 2026. Every address below links to its verified source on BscScan and Sourcify.',
+      'All seven Genesis contracts are live on BNB Smart Chain Mainnet (chain 56), deployed 2 Dec 2026. Every address below links to its verified source on BscScan and Sourcify.',
     body2:
       'Every panel below reads live chain data, except the Transaction details panels, which are not indexed yet. A value shown as — is still loading, never a placeholder.',
   },
@@ -94,7 +94,7 @@ export const transparencyEn = {
       {
         name: 'AethrionToken',
         file: 'contracts/src/AethrionToken.sol',
-        address: '0x847Af717710F469EdC488db8ef8C9bf1E881d5F8',
+        address: '0x9648239F768B2A02495d5180E7733aAa0Fe33ffE',
         role: 'ERC-20 token, fixed 1B supply',
         detail: [
           'Fixed supply of 1,000,000,000 $AETHR, 18 decimals. No owner mint beyond the allocation.',
@@ -104,7 +104,7 @@ export const transparencyEn = {
       {
         name: 'AethrionGenesisNFT',
         file: 'contracts/src/AethrionGenesisNFT.sol',
-        address: '0xfe33606322423d7ef69363dE9003B6e8Ed030594',
+        address: '0x50120bCa517EcD39134A64156E2F7BdC0eD7d72e',
         role: 'ERC-721 Genesis NFT, 50,000 supply, EIP-2981 royalty',
         detail: [
           '50,000 Genesis NFTs. 333 free Genesis Passes, 1 per wallet; 49,667 Standard NFTs at 0.002 BNB. Free and paid count toward one combined cap of 25 per wallet.',
@@ -114,7 +114,7 @@ export const transparencyEn = {
       {
         name: 'GenesisPresale',
         file: 'contracts/src/GenesisPresale.sol',
-        address: '0x9bB9382AFd64897F5C7F30b615F15c0FE0808F3D',
+        address: '0x73DE99AF92fA37e7f8f639d05F53bF9D9EDAcE85',
         role: 'Claim-based token presale, 50M reserve',
         detail: [
           'One unused Genesis Pass equals one claim: exactly 0.01 BNB for 50,000 $AETHR. Maximum 333 claims, 16,650,000 tokens allocated.',
@@ -124,7 +124,7 @@ export const transparencyEn = {
       {
         name: 'PublicSale',
         file: 'contracts/src/PublicSale.sol',
-        address: '0xcb5FCb7c39Ac947C2800CD4E57626C49229447eE',
+        address: '0x19b684E6Ff31DA3ade474C63489EffcBdB0a46D0',
         role: 'Claim-based public token sale, 33.35M reserve',
         detail: [
           'Maximum 667 claims, one per wallet: exactly 0.015 BNB for 50,000 $AETHR. Standard NFT holders get a priority window proven by an owned Standard token ID.',
@@ -134,7 +134,7 @@ export const transparencyEn = {
       {
         name: 'ReferralManager',
         file: 'contracts/src/ReferralManager.sol',
-        address: '0x3EA06B964Bf6C87C815d01d919cb7522645c11e5',
+        address: '0xB3933a90e0500613d68e8513d3a1247E8dACCBD2',
         role: 'Referral tracking, 10% BNB commission',
         detail: [
           '10% of each sale payment goes to the referrer: 0.001 BNB per presale claim, 0.0015 BNB per public sale claim. Commissions are withdrawable by the referrer at any time.',
@@ -144,21 +144,21 @@ export const transparencyEn = {
       {
         name: 'VestingTreasury',
         file: 'contracts/src/VestingTreasury.sol',
-        address: '0xd9931cC3fb6dA2E6c48C4E7770Cb6DF3d0c38041',
+        address: '0xBC8ac1c5b4d311A124B0889829FC554fFb183321',
         role: 'Vesting treasury (7 schedules, 850M $AETHR), treasury controls, owner wallet',
         detail: [
-          'Vesting treasury: 7 schedules totalling 850,000,000 $AETHR (team 100M, ecosystem 200M, treasury 120M, marketing 50M, community 150M, protocol 150M, strategic 80M), all starting 30 Dec 2026. Treasury controls live here.',
-          'All 7 vesting schedules were created on-chain on 30 November 2026; marketing vesting parameters are set. No multisig is planned (decision D3).',
+          'Vesting treasury: 7 schedules totalling 850,000,000 $AETHR (team 100M, ecosystem 200M, treasury 120M, marketing 50M, community 150M, protocol 150M, strategic 80M), all starting 2 Dec 2026. Treasury controls live here.',
+          'All 7 vesting schedules are defined (decision D4) and will be created on-chain by the admin wallet; marketing vesting parameters are set. No multisig is planned (decision D3).',
         ],
       },
       {
         name: 'Marketplace',
         file: 'contracts/src/Marketplace.sol',
-        address: '0xEBfC66533529FBE82eF70289a166a0cC0405cF84',
+        address: '0x78DC5f64763b349493D799e80fD7C40f864b5464',
         role: 'NFT marketplace, 2.5% fee, EIP-2981 royalty',
         detail: [
           'Buy and sell Genesis NFTs for BNB. 2.5% marketplace fee plus the EIP-2981 royalty (5% by default).',
-          'Activation gate: trading opens only after the owner closes the NFT mint and the token presale and activates the marketplace. Trading opens 10 December 2026.',
+          'Activation gate: trading opens only after the owner closes the NFT mint and the token presale and activates the marketplace.',
         ],
       },
     ],
@@ -202,14 +202,14 @@ export const transparencyEn = {
         note: 'Source is verified on Sourcify (exact match) for all seven Genesis contracts. BscScan verification is still open.',
       },
       {
-        item: 'Testnet deployment',
+        item: 'Mainnet deployment',
         status: 'done',
-        note: 'All seven Genesis contracts deployed to BSC Testnet (chain 97) on 28 Nov 2026.',
+        note: 'All seven Genesis contracts deployed to BNB Smart Chain Mainnet (chain 56) on 2 Dec 2026.',
       },
       {
         item: 'Presale reserve funding',
         status: 'done',
-        note: 'The presale was funded with the full 50,000,000 $AETHR reserve; the first claim has allocated 50,000 of it.',
+        note: 'The presale was funded with the full 50,000,000 $AETHR reserve; no claims have been made yet.',
       },
       {
         item: 'Deployer wallet',
@@ -223,8 +223,8 @@ export const transparencyEn = {
       },
       {
         item: 'Marketing vesting parameters',
-        status: 'done',
-        note: 'The marketing allocation vesting schedule (schedule 4) was created on-chain on 30 November 2026 (decision D4).',
+        status: 'tbc',
+        note: 'The marketing allocation vesting schedule (schedule 4) is defined (decision D4) and will be created on-chain by the admin wallet.',
       },
       {
         item: 'Whitepaper',
@@ -261,15 +261,15 @@ export const transparencyEn = {
     index: '06 — Locked value',
     vestingTitle: 'Vesting and liquidity',
     vestingBody:
-      'Team vesting (12-month cliff, 36-month linear) and treasury controls live in the Genesis VestingTreasury contract, deployed on BSC Testnet. No liquidity is locked, no exchange listing exists, and none is claimed.',
+      'Team vesting (12-month cliff, 36-month linear) and treasury controls live in the Genesis VestingTreasury contract, deployed on BNB Smart Chain Mainnet. No liquidity is locked, no exchange listing exists, and none is claimed.',
   },
   security: {
     title: 'Security',
     index: '07 — What has been checked',
     intro:
-      'The contract test suite carries 252 Foundry tests, all passing (30 November 2026), covering Genesis mint limits, presale caps, referral rules, release accounting and vesting schedules.',
+      'The contract test suite carries 273 Foundry tests, all passing (2 December 2026), covering Genesis mint limits, presale caps, referral rules, release accounting and vesting schedules.',
     rows: [
-      { label: 'Foundry tests', value: '252 passed / 0 failed' },
+      { label: 'Foundry tests', value: '273 passed / 0 failed' },
       { label: 'Presale recovery', value: 'Capped at the unallocated remainder' },
       { label: 'Internal project review', value: 'Done — not an independent audit' },
       { label: 'Static analysis', value: 'Done — Slither, findings triaged (26 Nov 2026)' },
@@ -311,7 +311,7 @@ export const transparencyEn = {
     body: 'No alerts are live yet. The watch list is planned to track large mints, presale claims, and referral payouts. Alerts are configured only against real on-chain events — none are invented here.',
   },
   footer:
-    'Open items: the whitepaper is coming soon. Treasury ownership is decided (D3, owner wallet only) and all 7 vesting schedules are created (D4). No independent audit exists yet, and none is claimed.',
+    'Open items: the whitepaper is coming soon. Treasury ownership is decided (D3, owner wallet only) and all 7 vesting schedules are defined (D4), to be created on-chain by the admin wallet. No independent audit exists yet, and none is claimed.',
 };
 
 export const transparencyZh: typeof transparencyEn = {
@@ -339,8 +339,8 @@ export const transparencyZh: typeof transparencyEn = {
   ],
   chain: {
     label: '链',
-    testnet: 'BSC 测试网 · 链 97 — 已上线',
-    mainnet: 'BSC 主网 · 链 56 — 需批准后解锁',
+    testnet: 'BNB 智能链 · 链 56 — 已上线',
+    mainnet: 'BSC 主网 · 链 56 — 已上线',
   },
   locked: {
     heading: '尚未部署',
@@ -350,9 +350,9 @@ export const transparencyZh: typeof transparencyEn = {
       '下方每个面板均已接线就绪，首笔交易出现后即填入真实链上数据。在真实交易出现之前，不会显示任何条目、哈希或时间戳。',
   },
   deployed: {
-    heading: '已部署至 BSC 测试网',
+    heading: '已部署至 BNB 智能链主网',
     body1:
-      '七个创世合约均已上线 BSC 测试网（链 97），部署于 2026 年 11 月 28 日。下方每个地址均可链接至 BscScan 与 Sourcify 的已验证源码。',
+      '七个创世合约均已上线 BNB 智能链主网（链 56），部署于 2026 年 12 月 2 日。下方每个地址均可链接至 BscScan 与 Sourcify 的已验证源码。',
     body2: '下方每个面板均读取实时链上数据，交易详情面板除外，该部分尚未索引。显示为 — 的数值正在加载中，绝非占位符。',
   },
   index: {
@@ -401,7 +401,7 @@ export const transparencyZh: typeof transparencyEn = {
       {
         name: 'AethrionToken',
         file: 'contracts/src/AethrionToken.sol',
-        address: '0x847Af717710F469EdC488db8ef8C9bf1E881d5F8',
+        address: '0x9648239F768B2A02495d5180E7733aAa0Fe33ffE',
         role: 'ERC-20 代币，总量固定为 10 亿',
         detail: [
           '$AETHR 总量固定为 1,000,000,000，18 位小数。除分配额度外，合约所有者不得增发。',
@@ -411,7 +411,7 @@ export const transparencyZh: typeof transparencyEn = {
       {
         name: 'AethrionGenesisNFT',
         file: 'contracts/src/AethrionGenesisNFT.sol',
-        address: '0xfe33606322423d7ef69363dE9003B6e8Ed030594',
+        address: '0x50120bCa517EcD39134A64156E2F7BdC0eD7d72e',
         role: 'ERC-721 创世 NFT，总量 50,000，EIP-2981 版税',
         detail: [
           '50,000 个创世 NFT。333 张免费创世通行证，每钱包 1 张；49,667 个标准 NFT，每个 0.002 BNB。免费与付费计入同一上限，每钱包最多 25 个。',
@@ -421,7 +421,7 @@ export const transparencyZh: typeof transparencyEn = {
       {
         name: 'GenesisPresale',
         file: 'contracts/src/GenesisPresale.sol',
-        address: '0x9bB9382AFd64897F5C7F30b615F15c0FE0808F3D',
+        address: '0x73DE99AF92fA37e7f8f639d05F53bF9D9EDAcE85',
         role: '按申领进行的代币预售，储备 5,000 万',
         detail: [
           '一张未使用的创世通行证对应一次申领：正好 0.01 BNB 兑换 50,000 枚 $AETHR。最多 333 次申领，共分配 16,650,000 枚代币。',
@@ -431,7 +431,7 @@ export const transparencyZh: typeof transparencyEn = {
       {
         name: 'PublicSale',
         file: 'contracts/src/PublicSale.sol',
-        address: '0xcb5FCb7c39Ac947C2800CD4E57626C49229447eE',
+        address: '0x19b684E6Ff31DA3ade474C63489EffcBdB0a46D0',
         role: '按申领进行的代币公开销售，储备 3,335 万',
         detail: [
           '最多 667 次申领，每钱包一次：正好 0.015 BNB 兑换 50,000 枚 $AETHR。标准 NFT 持有者在优先窗口期内凭持有的标准 NFT 序号申领。',
@@ -441,7 +441,7 @@ export const transparencyZh: typeof transparencyEn = {
       {
         name: 'ReferralManager',
         file: 'contracts/src/ReferralManager.sol',
-        address: '0x3EA06B964Bf6C87C815d01d919cb7522645c11e5',
+        address: '0xB3933a90e0500613d68e8513d3a1247E8dACCBD2',
         role: '推荐追踪，10% BNB 佣金',
         detail: [
           '每笔销售付款的 10% 归推荐人：每次预售申领 0.001 BNB，每次公开销售申领 0.0015 BNB。推荐人可随时提取佣金。',
@@ -451,21 +451,21 @@ export const transparencyZh: typeof transparencyEn = {
       {
         name: 'VestingTreasury',
         file: 'contracts/src/VestingTreasury.sol',
-        address: '0xd9931cC3fb6dA2E6c48C4E7770Cb6DF3d0c38041',
+        address: '0xBC8ac1c5b4d311A124B0889829FC554fFb183321',
         role: '归属金库（7 项计划，8.5 亿枚 $AETHR）、国库控制、所有者钱包',
         detail: [
-          '归属金库：7 项计划共 850,000,000 枚 $AETHR（团队 1 亿、生态 2 亿、金库 1.2 亿、营销 5000 万、社区 1.5 亿、协议 1.5 亿、战略 8000 万），均自 2026 年 12 月 30 日起。国库控制均在此合约中。',
-          '7 项归属计划已于 2026 年 11 月 30 日在链上创建；营销归属参数已确定。无多签计划（D3 决定）。',
+          '归属金库：7 项计划共 850,000,000 枚 $AETHR（团队 1 亿、生态 2 亿、金库 1.2 亿、营销 5000 万、社区 1.5 亿、协议 1.5 亿、战略 8000 万），均自 2026 年 12 月 2 日起。国库控制均在此合约中。',
+          '7 项归属计划已定义（D4 决定），将由管理钱包在链上创建；营销归属参数已确定。无多签计划（D3 决定）。',
         ],
       },
       {
         name: 'Marketplace',
         file: 'contracts/src/Marketplace.sol',
-        address: '0xEBfC66533529FBE82eF70289a166a0cC0405cF84',
+        address: '0x78DC5f64763b349493D799e80fD7C40f864b5464',
         role: 'NFT 交易市场，手续费 2.5%，EIP-2981 版税',
         detail: [
           '用 BNB 买卖创世 NFT。市场手续费 2.5%，另加 EIP-2981 版税（默认 5%）。',
-          '激活门槛：只有在所有者关闭 NFT 铸造与代币预售并激活市场后，交易才会开放。交易将于 2026 年 12 月 10 日开放。',
+          '激活门槛：只有在所有者关闭 NFT 铸造与代币预售并激活市场后，交易才会开放。',
         ],
       },
     ],
@@ -506,12 +506,12 @@ export const transparencyZh: typeof transparencyEn = {
       {
         item: '测试网部署',
         status: 'done',
-        note: '七个创世合约已于 2026 年 11 月 28 日部署至 BSC 测试网（链 97）。',
+        note: '七个创世合约已于 2026 年 12 月 2 日部署至 BNB 智能链主网（链 56）。',
       },
       {
         item: '预售储备注资',
         status: 'done',
-        note: '预售已注资完整的 50,000,000 枚 $AETHR 储备；首次申领已分配其中 50,000 枚。',
+        note: '预售已注资完整的 50,000,000 枚 $AETHR 储备；尚无申领。',
       },
       {
         item: '部署钱包',
@@ -526,7 +526,7 @@ export const transparencyZh: typeof transparencyEn = {
       {
         item: '市场归属参数',
         status: 'tbc',
-        note: '市场分配的归属计划尚未设定。',
+        note: '市场分配的归属计划（第 4 项）已定义（D4 决定），将由管理钱包在链上创建。',
       },
       {
         item: '白皮书',
@@ -563,15 +563,15 @@ export const transparencyZh: typeof transparencyEn = {
     index: '06 — 锁定价值',
     vestingTitle: '归属与流动性',
     vestingBody:
-      '团队归属（12 个月锁定期，36 个月线性释放）与国库控制均位于已部署至 BSC 测试网的创世 VestingTreasury 合约中。目前没有锁定的流动性，也不存在任何交易所挂牌，且未作任何此类宣称。',
+      '团队归属（12 个月锁定期，36 个月线性释放）与国库控制均位于已部署至 BNB 智能链主网的创世 VestingTreasury 合约中。目前没有锁定的流动性，也不存在任何交易所挂牌，且未作任何此类宣称。',
   },
   security: {
     title: '安全',
     index: '07 — 已检查内容',
     intro:
-      '合约测试套件共有 252 项 Foundry 测试，全部通过（2026 年 11 月 30 日），覆盖创世铸造上限、预售上限、推荐规则、释放核算与归属计划。',
+      '合约测试套件共有 273 项 Foundry 测试，全部通过（2026 年 12 月 2 日），覆盖创世铸造上限、预售上限、推荐规则、释放核算与归属计划。',
     rows: [
-      { label: 'Foundry 测试', value: '252 通过 / 0 失败' },
+      { label: 'Foundry 测试', value: '273 通过 / 0 失败' },
       { label: '预售回收', value: '仅限未分配剩余部分' },
       { label: '内部项目审查', value: '已完成——非独立审计' },
       { label: '静态分析', value: '已完成——Slither，检查结果已分类（2026 年 11 月 26 日）' },
@@ -604,5 +604,5 @@ export const transparencyZh: typeof transparencyEn = {
     body: '目前尚无生效的提醒。关注列表计划追踪大额铸造、预售申领与推荐佣金。提醒仅针对真实链上事件配置，此处不虚构任何提醒。',
   },
   footer:
-    '待办事项：白皮书即将发布。国库所有权已决定（D3，仅所有者钱包），7 项归属计划均已创建（D4）。目前尚无独立审计，也未宣称有审计。',
+    '待办事项：白皮书即将发布。国库所有权已决定（D3，仅所有者钱包），7 项归属计划均已定义（D4），将由管理钱包在链上创建。目前尚无独立审计，也未宣称有审计。',
 };
