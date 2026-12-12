@@ -168,9 +168,9 @@ export function ChristmasGamePage() {
         <h1 className="mt-3 text-4xl sm:text-5xl">Christmas Gift Rush</h1>
         <p className="mx-auto mt-4 max-w-2xl leading-relaxed text-muted">
           Catch the falling gifts with Santa's sleigh. Dodge the coal. You have 60 seconds.
-          Your score is recorded as points. Only Presale Pass holders can be eligible for a
-          future points-to-BNB exchange, paid only from real presale BNB proceeds if sales
-          happen. Rate and cap are set by the owner later. No amount is guaranteed.
+          Your score becomes points. Presale Pass holders can exchange their points for BNB
+          from the presale proceeds pool. The exchange rate and cap will be announced by the
+          owner, so play, record your points, and get ready to claim your BNB.
         </p>
       </div>
 
@@ -245,11 +245,11 @@ export function ChristmasGamePage() {
       <section className="mt-14">
         <h2 className="text-3xl">Points exchange: Presale Pass holders only</h2>
         <div className="mt-6 border border-gold/50 bg-gold/5 p-6">
-          <p className="leading-relaxed text-muted"><strong className="text-platinum-bright">How it works:</strong> Play and record your points with the wallet that holds your Genesis Pass and makes the presale claim. Only Presale Pass holders are eligible. Points are not BNB and are not paid by the game itself.</p>
+          <p className="leading-relaxed text-muted"><strong className="text-platinum-bright">How it works:</strong> Play, earn points, and record them with the wallet that holds your Genesis Pass and makes the presale claim. Presale Pass holders can then exchange those points for BNB.</p>
           <ul className="mt-4 list-disc space-y-2 pl-5 leading-relaxed text-muted">
-            <li><strong className="text-platinum-bright">Payout pool:</strong> funded only from real BNB proceeds after actual presale sales. If there are no presale sales, there is no pool and no payout.</li>
-            <li><strong className="text-platinum-bright">Rate and cap:</strong> points-to-BNB rate, per-wallet cap, total pool share, snapshot date and payout date are TBD by the owner and will be announced before any exchange.</li>
-            <li><strong className="text-platinum-bright">No guarantee:</strong> no guaranteed amount, no guaranteed exchange, and points have no cash value until the owner announces funded terms.</li>
+            <li><strong className="text-platinum-bright">BNB payout pool:</strong> BNB for the exchange comes from real presale proceeds, so every presale claim helps fund the rewards pool for Pass holders.</li>
+            <li><strong className="text-platinum-bright">Rate and cap:</strong> the points-to-BNB rate, per-wallet cap, snapshot date and payout date will be announced by the owner before the exchange opens.</li>
+            <li><strong className="text-platinum-bright">Your BNB amount:</strong> depends on your recorded points, the announced rate and cap, and the size of the funded pool, so higher scores earn more.</li>
             <li><strong className="text-platinum-bright">Anti-cheat:</strong> scores are checked before any payout. Bots, scripts, edited scores, duplicate wallets, fake Pass claims and abnormal play can be disqualified.</li>
             <li><strong className="text-platinum-bright">Record only:</strong> saving below stores a claim record in this browser only. It does not submit on-chain, does not sign anything, and does not reserve BNB. Export the record and keep it safe.</li>
           </ul>
@@ -266,8 +266,8 @@ export function ChristmasGamePage() {
         </div>
       </section>
 
-      <section className="mt-10 border border-red-500/40 bg-red-500/10 p-6 leading-relaxed text-muted">
-        <strong className="text-platinum-bright">Honest note:</strong> This game itself pays nothing. Points may be exchanged for BNB only for eligible Presale Pass holders, only from real presale proceeds after sales, and only under owner-announced rate and cap terms. No amount is guaranteed. Crypto and NFTs are high risk and prices can fall to zero. Nothing here is financial advice or a promise of profit. Verify contracts on BscScan before signing, and never share your seed phrase.
+      <section className="mt-10 border border-gold/50 bg-gold/5 p-6 leading-relaxed text-muted">
+        <strong className="text-platinum-bright">Earn BNB with your points:</strong> Presale Pass holders can exchange recorded points for BNB from the presale proceeds pool, under the rate and cap announced by the owner. The final BNB amount depends on your points and the funded pool. Verify contracts on BscScan before signing, and never share your seed phrase.
       </section>
     </div>
   );
