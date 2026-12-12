@@ -1,5 +1,23 @@
 import { useEffect, useRef, useState } from 'react';
 import { Link } from 'react-router-dom';
+import { useAccount, useReadContract } from 'wagmi';
+import { bsc } from 'wagmi/chains';
+import { WalletButton } from '../components/WalletButton';
+
+// Genesis Pass (Presale Pass) gate: only holders can start the game.
+// Read-only genesisBalance(address) check on BNB Smart Chain mainnet.
+// Connecting a wallet and reading the balance needs no signature.
+const GENESIS_NFT = '0x50120bCa517EcD39134A64156E2F7BdC0eD7d72e' as const;
+const GENESIS_BALANCE_ABI = [
+  {
+    type: 'function',
+    name: 'genesisBalance',
+    inputs: [{ name: '', type: 'address', internalType: 'address' }],
+    outputs: [{ name: '', type: 'uint256', internalType: 'uint256' }],
+    stateMutability: 'view',
+  },
+] as const;
+const ZERO_ADDRESS = '0x0000000000000000000000000000000000000000' as const;
 
 // Christmas Gift Rush, embedded in the main site at /christmas-game.
 // Points terms: Presale Pass holders only, pool funded only from real
@@ -17,6 +35,18 @@ type Item = { k: (typeof KINDS)[number]; x: number; y: number; vy: number; rot: 
 type Float = { x: number; y: number; t: string; c: string; life: number };
 
 export function ChristmasGamePage() {
+  const { address, isConnected } = useAccount();
+  const passQuery = useReadContract({
+    address: GENESIS_NFT,
+    abi: GENESIS_BALANCE_ABI,
+    functionName: 'genesisBalance',
+    args: [address ?? ZERO_ADDRESS],
+    chainId: bsc.id,
+    query: { enabled: !!address },
+  });
+  const passBalance = typeof passQuery.data === 'bigint' ? passQuery.data : undefined;
+  const isHolder = passBalance !== undefined && passBalance > 0n;
+  const canStart = isConnected && isHolder;
   const canvasRef = useRef<HTMLCanvasElement>(null);
   const [hud, setHud] = useState({ score: 0, time: 60, combo: 1, best: 0 });
   const [phase, setPhase] = useState<'ready' | 'playing' | 'over'>('ready');
@@ -117,7 +147,12 @@ export function ChristmasGamePage() {
     return () => { cancelAnimationFrame(raf); removeEventListener('keydown', key); };
   }, []);
 
+  useEffect(() => {
+    if (address) setWallet(address);
+  }, [address]);
+
   const start = () => {
+    if (!canStart) return;
     const g = game.current;
     g.score = 0; g.combo = 1; g.streak = 0; g.timeLeft = 60; g.items = []; g.floats = []; g.spawnT = 0;
     g.state = 'playing';
@@ -158,13 +193,13 @@ export function ChristmasGamePage() {
     try { await navigator.clipboard.writeText(JSON.stringify(r, null, 2)); setStatus('Copied claim record.'); }
     catch { setStatus('Copy failed in this browser. Use Export instead.'); }
   };
-  const shareText = encodeURIComponent(`I scored ${finalScore} in AETHRION Christmas Gift Rush 🎄 Catch gifts, dodge coal. Free to play, no wallet needed. Beat my score:`);
+  const shareText = encodeURIComponent(`I scored ${finalScore} in AETHRION Christmas Gift Rush 🎄 Catch gifts, dodge coal. Presale Pass holders only. Beat my score:`);
   const shareUrl = `https://x.com/intent/post?text=${shareText}&url=${encodeURIComponent('https://aethrion.pages.dev/christmas-game')}`;
 
   return (
     <div className="mx-auto max-w-5xl px-5 py-16">
       <div className="text-center">
-        <p className="eyebrow">🎄 Christmas Special · Free game · No wallet needed</p>
+        <p className="eyebrow">🎄 Christmas Special · Presale Pass holders only</p>
         <h1 className="mt-3 text-4xl sm:text-5xl">Christmas Gift Rush</h1>
         <p className="mx-auto mt-4 max-w-2xl leading-relaxed text-muted">
           Catch the falling gifts with Santa's sleigh. Dodge the coal. You have 60 seconds.
@@ -199,17 +234,58 @@ export function ChristmasGamePage() {
                 ? 'Share your score, then check the free Genesis Pass and presale on this site.'
                 : 'Move with your mouse, finger, or arrow keys. Gold star = 50 points. Gift = 20. Candy = 10. Coal breaks your combo and costs 30 points.'}
             </p>
-            <div className="flex flex-wrap justify-center gap-3">
-              <button onClick={start} className="rounded-full border border-gold bg-gold/10 px-6 py-3 font-display text-sm font-extrabold uppercase tracking-wider text-gold-bright transition hover:bg-gold/20">
-                {phase === 'over' ? '↻ Play again' : '▶ Start game'}
-              </button>
-              {phase === 'over' && (
-                <>
-                  <a href={shareUrl} target="_blank" rel="noreferrer" className="rounded-full border border-line bg-surface px-6 py-3 font-display text-sm font-extrabold uppercase tracking-wider text-platinum-bright transition hover:border-gold">Share score on X</a>
-                  <Link to="/mint" className="rounded-full border border-line bg-surface px-6 py-3 font-display text-sm font-extrabold uppercase tracking-wider text-platinum-bright transition hover:border-gold">See mint</Link>
-                </>
-              )}
-            </div>
+            {!isConnected && (
+              <>
+                <p className="max-w-lg leading-relaxed text-muted">
+                  Only Presale Pass holders can start this game. Connect the wallet that holds
+                  your Genesis Pass. The check is read-only and needs no signature.
+                </p>
+                <WalletButton />
+                <div className="flex flex-wrap justify-center gap-3">
+                  <Link to="/free-mint-tasks" className="rounded-full border border-gold bg-gold/10 px-6 py-3 font-display text-sm font-extrabold uppercase tracking-wider text-gold-bright">Get whitelist</Link>
+                  <Link to="/mint" className="rounded-full border border-line bg-surface px-6 py-3 font-display text-sm font-extrabold uppercase tracking-wider text-platinum-bright">See mint</Link>
+                </div>
+              </>
+            )}
+            {isConnected && passBalance === undefined && !passQuery.isError && (
+              <p className="max-w-lg leading-relaxed text-muted">Checking your Genesis Pass on BNB Smart Chain… No signature needed.</p>
+            )}
+            {isConnected && passQuery.isError && (
+              <>
+                <p className="max-w-lg leading-relaxed text-muted">Could not check your Genesis Pass right now. Try again in a moment.</p>
+                <button onClick={() => void passQuery.refetch()} className="rounded-full border border-gold bg-gold/10 px-6 py-3 font-display text-sm font-extrabold uppercase tracking-wider text-gold-bright">Check again</button>
+              </>
+            )}
+            {isConnected && passBalance === 0n && (
+              <>
+                <p className="max-w-lg leading-relaxed text-muted">
+                  No Genesis Pass in this wallet, so the game cannot start. Get whitelisted for a
+                  free Genesis Pass, or open mint after you hold a Pass.
+                </p>
+                <div className="flex flex-wrap justify-center gap-3">
+                  <Link to="/free-mint-tasks" className="rounded-full border border-gold bg-gold/10 px-6 py-3 font-display text-sm font-extrabold uppercase tracking-wider text-gold-bright">Get whitelist</Link>
+                  <Link to="/mint" className="rounded-full border border-line bg-surface px-6 py-3 font-display text-sm font-extrabold uppercase tracking-wider text-platinum-bright">See mint</Link>
+                </div>
+              </>
+            )}
+            {canStart && (
+              <>
+                <p className="max-w-lg leading-relaxed text-muted">
+                  Genesis Pass verified for this wallet ({passBalance?.toString()} Pass). You can start.
+                </p>
+                <div className="flex flex-wrap justify-center gap-3">
+                  <button onClick={start} className="rounded-full border border-gold bg-gold/10 px-6 py-3 font-display text-sm font-extrabold uppercase tracking-wider text-gold-bright transition hover:bg-gold/20">
+                    {phase === 'over' ? '↻ Play again' : '▶ Start game'}
+                  </button>
+                  {phase === 'over' && (
+                    <>
+                      <a href={shareUrl} target="_blank" rel="noreferrer" className="rounded-full border border-line bg-surface px-6 py-3 font-display text-sm font-extrabold uppercase tracking-wider text-platinum-bright transition hover:border-gold">Share score on X</a>
+                      <Link to="/mint" className="rounded-full border border-line bg-surface px-6 py-3 font-display text-sm font-extrabold uppercase tracking-wider text-platinum-bright transition hover:border-gold">See mint</Link>
+                    </>
+                  )}
+                </div>
+              </>
+            )}
           </div>
         )}
       </div>
