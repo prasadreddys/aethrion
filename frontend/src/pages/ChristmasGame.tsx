@@ -134,13 +134,13 @@ export function ChristmasGamePage() {
     points: Math.max(0, Math.floor(points || 0)), bestScore: game.current.best,
     eligibility: 'Presale Pass holders only',
     payoutPool: 'Real presale BNB proceeds after sales only',
-    rate: 'TBD by owner', cap: 'TBD by owner', guaranteedAmount: 'None',
+    minimumExchangePoints: 10000, rate: 'TBD by owner', cap: 'TBD by owner', guaranteedAmount: 'None',
     recordedAt: new Date().toISOString(),
     note: 'Local claim record only. Not submitted on-chain. Anti-cheat review applies before any payout.',
   });
   const valid = (r: ReturnType<typeof record>) => {
     if (!/^0x[a-fA-F0-9]{40}$/.test(r.wallet)) { setStatus('Enter a valid 0x wallet address first.'); return false; }
-    if (!r.points) { setStatus('Play a game first so points are recorded.'); return false; }
+    if (r.points < 10000) { setStatus('Minimum exchange is 10,000 points. Keep playing to reach 10,000 points.'); return false; }
     return true;
   };
   const save = () => { const r = record(); if (!valid(r)) return; localStorage.setItem('giftRushClaim', JSON.stringify(r)); setStatus(`Saved locally: ${r.points} points for ${r.wallet}. Export it and keep it safe.`); };
@@ -169,7 +169,7 @@ export function ChristmasGamePage() {
         <p className="mx-auto mt-4 max-w-2xl leading-relaxed text-muted">
           Catch the falling gifts with Santa's sleigh. Dodge the coal. You have 60 seconds.
           Your score becomes points. Presale Pass holders can exchange their points for BNB
-          from the presale proceeds pool. The exchange rate and cap will be announced by the
+          from the presale proceeds pool. Minimum exchange is 10,000 points. The exchange rate and cap will be announced by the
           owner, so play, record your points, and get ready to claim your BNB.
         </p>
       </div>
@@ -248,6 +248,7 @@ export function ChristmasGamePage() {
           <p className="leading-relaxed text-muted"><strong className="text-platinum-bright">How it works:</strong> Play, earn points, and record them with the wallet that holds your Genesis Pass and makes the presale claim. Presale Pass holders can then exchange those points for BNB.</p>
           <ul className="mt-4 list-disc space-y-2 pl-5 leading-relaxed text-muted">
             <li><strong className="text-platinum-bright">BNB payout pool:</strong> BNB for the exchange comes from real presale proceeds, so every presale claim helps fund the rewards pool for Pass holders.</li>
+            <li><strong className="text-platinum-bright">Minimum exchange:</strong> 10,000 points. Points below 10,000 cannot be exchanged for BNB.</li>
             <li><strong className="text-platinum-bright">Rate and cap:</strong> the points-to-BNB rate, per-wallet cap, snapshot date and payout date will be announced by the owner before the exchange opens.</li>
             <li><strong className="text-platinum-bright">Your BNB amount:</strong> depends on your recorded points, the announced rate and cap, and the size of the funded pool, so higher scores earn more.</li>
             <li><strong className="text-platinum-bright">Anti-cheat:</strong> scores are checked before any payout. Bots, scripts, edited scores, duplicate wallets, fake Pass claims and abnormal play can be disqualified.</li>
@@ -267,7 +268,7 @@ export function ChristmasGamePage() {
       </section>
 
       <section className="mt-10 border border-gold/50 bg-gold/5 p-6 leading-relaxed text-muted">
-        <strong className="text-platinum-bright">Earn BNB with your points:</strong> Presale Pass holders can exchange recorded points for BNB from the presale proceeds pool, under the rate and cap announced by the owner. The final BNB amount depends on your points and the funded pool. Verify contracts on BscScan before signing, and never share your seed phrase.
+        <strong className="text-platinum-bright">Earn BNB with your points:</strong> Presale Pass holders can exchange recorded points for BNB from the presale proceeds pool, with a minimum exchange of 10,000 points, under the rate and cap announced by the owner. The final BNB amount depends on your points and the funded pool. Verify contracts on BscScan before signing, and never share your seed phrase.
       </section>
     </div>
   );
