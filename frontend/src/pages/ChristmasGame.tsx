@@ -21,7 +21,7 @@ const ZERO_ADDRESS = '0x0000000000000000000000000000000000000000' as const;
 
 // Christmas Gift Rush, embedded in the main site at /christmas-game.
 // Points terms: Presale Pass holders only, pool funded only from real
-// presale BNB proceeds after actual sales, rate/cap TBD by owner,
+// presale BNB proceeds after actual sales, rate 2,500 points = 0.00025 BNB, 1 conversion per wallet per day,
 // no guaranteed amount. Claim record is local to the browser only.
 const W = 760;
 const H = 520;
@@ -169,19 +169,22 @@ export function ChristmasGamePage() {
     points: Math.max(0, Math.floor(points || 0)), bestScore: game.current.best,
     eligibility: 'Presale Pass holders only',
     payoutPool: 'Real presale BNB proceeds after sales only',
-    minimumExchangePoints: 2500, rate: 'TBD by owner', cap: 'TBD by owner', guaranteedAmount: 'None',
+    minimumExchangePoints: 2500, rate: '2500 points = 0.00025 BNB', bnbAmount: +(Math.floor((points||0)/2500)*0.00025).toFixed(8), conversionsPerWalletPerDay: 1, conversionDate: new Date().toISOString().slice(0,10), cap: '1 conversion per wallet per day', guaranteedAmount: 'Pool-funded only',
     recordedAt: new Date().toISOString(),
     note: 'Local claim record only. Not submitted on-chain. Anti-cheat review applies before any payout.',
   });
   const valid = (r: ReturnType<typeof record>) => {
     if (!/^0x[a-fA-F0-9]{40}$/.test(r.wallet)) { setStatus('Enter a valid 0x wallet address first.'); return false; }
     if (r.points < 2500) { setStatus('Minimum exchange is 2,500 points. Keep playing to reach 2,500 points.'); return false; }
+    try { const prev = JSON.parse(localStorage.getItem('giftRushConversion') || 'null');
+      if (prev && prev.wallet?.toLowerCase() === r.wallet.toLowerCase() && prev.conversionDate === r.conversionDate) { setStatus('Already converted today for this wallet. Limit is 1 conversion per wallet per day. Come back tomorrow.'); return false; }
+    } catch { /* allow */ }
     return true;
   };
-  const save = () => { const r = record(); if (!valid(r)) return; localStorage.setItem('giftRushClaim', JSON.stringify(r)); setStatus(`Saved locally: ${r.points} points for ${r.wallet}. Export it and keep it safe.`); };
+  const save = () => { const r = record(); if (!valid(r)) return; localStorage.setItem('giftRushClaim', JSON.stringify(r)); localStorage.setItem('giftRushConversion', JSON.stringify({wallet:r.wallet,conversionDate:r.conversionDate,points:r.points,bnbAmount:r.bnbAmount})); setStatus(`Saved locally: ${r.bnbAmount} BNB conversion,  ${r.points} points for ${r.wallet}. Export it and keep it safe.`); };
   const exportRec = () => {
     const r = record(); if (!valid(r)) return;
-    localStorage.setItem('giftRushClaim', JSON.stringify(r));
+    localStorage.setItem('giftRushClaim', JSON.stringify(r)); localStorage.setItem('giftRushConversion', JSON.stringify({wallet:r.wallet,conversionDate:r.conversionDate,points:r.points,bnbAmount:r.bnbAmount}));
     const a = document.createElement('a');
     a.href = URL.createObjectURL(new Blob([JSON.stringify(r, null, 2)], { type: 'application/json' }));
     a.download = 'aethrion-gift-rush-claim-record.json'; a.click(); URL.revokeObjectURL(a.href);
@@ -189,7 +192,7 @@ export function ChristmasGamePage() {
   };
   const copyRec = async () => {
     const r = record(); if (!valid(r)) return;
-    localStorage.setItem('giftRushClaim', JSON.stringify(r));
+    localStorage.setItem('giftRushClaim', JSON.stringify(r)); localStorage.setItem('giftRushConversion', JSON.stringify({wallet:r.wallet,conversionDate:r.conversionDate,points:r.points,bnbAmount:r.bnbAmount}));
     try { await navigator.clipboard.writeText(JSON.stringify(r, null, 2)); setStatus('Copied claim record.'); }
     catch { setStatus('Copy failed in this browser. Use Export instead.'); }
   };
@@ -204,8 +207,7 @@ export function ChristmasGamePage() {
         <p className="mx-auto mt-4 max-w-2xl leading-relaxed text-muted">
           Catch the falling gifts with Santa's sleigh. Dodge the coal. You have 60 seconds.
           Your score becomes points. Presale Pass holders can exchange their points for BNB
-          from the presale proceeds pool. Minimum exchange is 2,500 points. The exchange rate and cap will be announced by the
-          owner, so play, record your points, and get ready to claim your BNB.
+          from the presale proceeds pool. Minimum exchange is 2,500 points = 0.00025 BNB. Limit is 1 conversion per wallet per day, so play, record your points, and claim your BNB.
         </p>
       </div>
 
@@ -325,7 +327,8 @@ export function ChristmasGamePage() {
           <ul className="mt-4 list-disc space-y-2 pl-5 leading-relaxed text-muted">
             <li><strong className="text-platinum-bright">BNB payout pool:</strong> BNB for the exchange comes from real presale proceeds, so every presale claim helps fund the rewards pool for Pass holders.</li>
             <li><strong className="text-platinum-bright">Minimum exchange:</strong> 2,500 points. Points below 2,500 cannot be exchanged for BNB.</li>
-            <li><strong className="text-platinum-bright">Rate and cap:</strong> the points-to-BNB rate, per-wallet cap, snapshot date and payout date will be announced by the owner before the exchange opens.</li>
+            <li><strong className="text-platinum-bright">Conversion rate:</strong> 2,500 points = 0.00025 BNB.</li>
+            <li><strong className="text-platinum-bright">Daily limit:</strong> 1 conversion per wallet per day for Presale Pass holders.</li>
             <li><strong className="text-platinum-bright">Your BNB amount:</strong> depends on your recorded points, the announced rate and cap, and the size of the funded pool, so higher scores earn more.</li>
             <li><strong className="text-platinum-bright">Anti-cheat:</strong> scores are checked before any payout. Bots, scripts, edited scores, duplicate wallets, fake Pass claims and abnormal play can be disqualified.</li>
             <li><strong className="text-platinum-bright">Record only:</strong> saving below stores a claim record in this browser only. It does not submit on-chain, does not sign anything, and does not reserve BNB. Export the record and keep it safe.</li>
@@ -344,7 +347,7 @@ export function ChristmasGamePage() {
       </section>
 
       <section className="mt-10 border border-gold/50 bg-gold/5 p-6 leading-relaxed text-muted">
-        <strong className="text-platinum-bright">Earn BNB with your points:</strong> Presale Pass holders can exchange recorded points for BNB from the presale proceeds pool, with a minimum exchange of 2,500 points, under the rate and cap announced by the owner. The final BNB amount depends on your points and the funded pool. Verify contracts on BscScan before signing, and never share your seed phrase.
+        <strong className="text-platinum-bright">Earn BNB with your points:</strong> Presale Pass holders can exchange recorded points for BNB from the presale proceeds pool, with a minimum exchange of 2,500 points, at 2,500 points = 0.00025 BNB, limit 1 conversion per wallet per day. Payout comes from the funded presale pool. Verify contracts on BscScan before signing, and never share your seed phrase.
       </section>
     </div>
   );
