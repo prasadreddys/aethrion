@@ -1,0 +1,274 @@
+import { useEffect, useRef, useState } from 'react';
+import { Link } from 'react-router-dom';
+
+// Christmas Gift Rush, embedded in the main site at /christmas-game.
+// Points terms: Presale Pass holders only, pool funded only from real
+// presale BNB proceeds after actual sales, rate/cap TBD by owner,
+// no guaranteed amount. Claim record is local to the browser only.
+const W = 760;
+const H = 520;
+const KINDS = [
+  { e: '🎁', pts: 20, w: 0.42, s: 2.6, coal: false },
+  { e: '🍬', pts: 10, w: 0.28, s: 3.1, coal: false },
+  { e: '⭐', pts: 50, w: 0.12, s: 3.6, coal: false },
+  { e: '🪨', pts: -30, w: 0.18, s: 3.0, coal: true },
+];
+type Item = { k: (typeof KINDS)[number]; x: number; y: number; vy: number; rot: number; vr: number };
+type Float = { x: number; y: number; t: string; c: string; life: number };
+
+export function ChristmasGamePage() {
+  const canvasRef = useRef<HTMLCanvasElement>(null);
+  const [hud, setHud] = useState({ score: 0, time: 60, combo: 1, best: 0 });
+  const [phase, setPhase] = useState<'ready' | 'playing' | 'over'>('ready');
+  const [finalScore, setFinalScore] = useState(0);
+  const [wallet, setWallet] = useState('');
+  const [points, setPoints] = useState(0);
+  const [status, setStatus] = useState('');
+  const game = useRef({
+    state: 'ready' as 'ready' | 'playing' | 'over',
+    score: 0, best: 0, combo: 1, streak: 0, timeLeft: 60,
+    last: 0, spawnT: 0, items: [] as Item[], floats: [] as Float[],
+    sleighX: W / 2, targetX: W / 2,
+  });
+
+  useEffect(() => {
+    const g = game.current;
+    g.best = +(localStorage.getItem('giftRushBest') || 0);
+    setHud((h) => ({ ...h, best: g.best }));
+    setPoints(g.best);
+    try {
+      const saved = JSON.parse(localStorage.getItem('giftRushClaim') || 'null');
+      if (saved) {
+        setWallet(saved.wallet || '');
+        setPoints(saved.points || g.best);
+        setStatus(`Saved record found: ${saved.points} points for ${saved.wallet}.`);
+      }
+    } catch { /* keep best */ }
+    const cv = canvasRef.current;
+    if (!cv) return;
+    const ctx = cv.getContext('2d');
+    if (!ctx) return;
+    let raf = 0;
+    const sync = () => setHud({ score: g.score, time: Math.ceil(g.timeLeft), combo: g.combo, best: g.best });
+    const pick = () => { let r = Math.random(); for (const k of KINDS) { r -= k.w; if (r < 0) return k; } return KINDS[0]; };
+    const end = () => {
+      g.state = 'over';
+      g.best = Math.max(g.best, g.score);
+      localStorage.setItem('giftRushBest', String(g.best));
+      setFinalScore(g.score);
+      setPoints(Math.max(g.score, g.best));
+      setPhase('over');
+      sync();
+    };
+    const draw = () => {
+      ctx.clearRect(0, 0, W, H);
+      ctx.fillStyle = '#ffe9a8'; ctx.beginPath(); ctx.arc(W - 92, 72, 34, 0, 7); ctx.fill();
+      ctx.fillStyle = '#0f3d27'; ctx.beginPath(); ctx.ellipse(120, H + 30, 340, 110, 0, 0, 7); ctx.fill();
+      ctx.fillStyle = '#14532d'; ctx.beginPath(); ctx.ellipse(W - 90, H + 44, 360, 120, 0, 0, 7); ctx.fill();
+      ctx.textAlign = 'center'; ctx.font = '44px serif';
+      for (const x of [52, 120, W - 56, W - 128]) ctx.fillText('🎄', x, H - 18);
+      ctx.font = '38px serif';
+      for (const it of g.items) { ctx.save(); ctx.translate(it.x, it.y); ctx.rotate(it.rot); ctx.fillText(it.k.e, 0, 14); ctx.restore(); }
+      const sy = H - 64;
+      ctx.font = '58px serif'; ctx.fillText('🛷', g.sleighX, sy + 22);
+      ctx.font = '40px serif'; ctx.fillText('🎅', g.sleighX - 6, sy - 16);
+      ctx.font = 'bold 22px system-ui';
+      for (const f of g.floats) { ctx.globalAlpha = Math.max(0, f.life); ctx.fillStyle = f.c; ctx.fillText(f.t, f.x, f.y); }
+      ctx.globalAlpha = 1;
+    };
+    const loop = (ts: number) => {
+      const dt = Math.min(0.05, (ts - g.last) / 1000 || 0);
+      g.last = ts;
+      if (g.state === 'playing') {
+        g.timeLeft -= dt;
+        if (g.timeLeft <= 0) { g.timeLeft = 0; end(); }
+        g.spawnT -= dt;
+        if (g.spawnT <= 0) {
+          const k = pick();
+          g.items.push({ k, x: 34 + Math.random() * (W - 68), y: -34, vy: k.s + Math.random() * 1.4 + (60 - g.timeLeft) / 45, rot: (Math.random() - 0.5) * 0.6, vr: (Math.random() - 0.5) * 0.04 });
+          g.spawnT = Math.max(0.34, 0.78 - (60 - g.timeLeft) / 110);
+        }
+        g.sleighX += (g.targetX - g.sleighX) * Math.min(1, dt * 14);
+        const sy = H - 64;
+        for (const it of g.items) { it.y += it.vy * 60 * dt; it.rot += it.vr; }
+        g.items = g.items.filter((it) => {
+          const caught = Math.abs(it.x - g.sleighX) < 58 && it.y > sy - 30 && it.y < sy + 30;
+          if (caught) {
+            if (it.k.coal) { g.score = Math.max(0, g.score - 30); g.streak = 0; g.combo = 1; g.floats.push({ x: it.x, y: it.y, t: '-30 coal!', c: '#ff8a94', life: 1 }); }
+            else { g.streak++; g.combo = Math.min(5, 1 + Math.floor(g.streak / 6)); const p = it.k.pts * g.combo; g.score += p; g.floats.push({ x: it.x, y: it.y, t: `+${p}`, c: '#f5c542', life: 1 }); }
+            return false;
+          }
+          if (it.y > H + 40) { if (!it.k.coal) { g.streak = 0; g.combo = 1; } return false; }
+          return true;
+        });
+        for (const f of g.floats) { f.y -= 42 * dt; f.life -= dt * 1.1; }
+        g.floats = g.floats.filter((f) => f.life > 0);
+        sync();
+      }
+      draw();
+      raf = requestAnimationFrame(loop);
+    };
+    raf = requestAnimationFrame(loop);
+    const key = (e: KeyboardEvent) => {
+      if (e.key === 'ArrowLeft') g.targetX = Math.max(48, g.targetX - 52);
+      if (e.key === 'ArrowRight') g.targetX = Math.min(W - 48, g.targetX + 52);
+    };
+    addEventListener('keydown', key);
+    return () => { cancelAnimationFrame(raf); removeEventListener('keydown', key); };
+  }, []);
+
+  const start = () => {
+    const g = game.current;
+    g.score = 0; g.combo = 1; g.streak = 0; g.timeLeft = 60; g.items = []; g.floats = []; g.spawnT = 0;
+    g.state = 'playing';
+    setPhase('playing');
+    setHud({ score: 0, time: 60, combo: 1, best: g.best });
+  };
+  const move = (clientX: number) => {
+    const cv = canvasRef.current; if (!cv) return;
+    const r = cv.getBoundingClientRect();
+    game.current.targetX = Math.max(48, Math.min(W - 48, ((clientX - r.left) / r.width) * W));
+  };
+  const record = () => ({
+    game: 'AETHRION Christmas Gift Rush', wallet: wallet.trim(),
+    points: Math.max(0, Math.floor(points || 0)), bestScore: game.current.best,
+    eligibility: 'Presale Pass holders only',
+    payoutPool: 'Real presale BNB proceeds after sales only',
+    rate: 'TBD by owner', cap: 'TBD by owner', guaranteedAmount: 'None',
+    recordedAt: new Date().toISOString(),
+    note: 'Local claim record only. Not submitted on-chain. Anti-cheat review applies before any payout.',
+  });
+  const valid = (r: ReturnType<typeof record>) => {
+    if (!/^0x[a-fA-F0-9]{40}$/.test(r.wallet)) { setStatus('Enter a valid 0x wallet address first.'); return false; }
+    if (!r.points) { setStatus('Play a game first so points are recorded.'); return false; }
+    return true;
+  };
+  const save = () => { const r = record(); if (!valid(r)) return; localStorage.setItem('giftRushClaim', JSON.stringify(r)); setStatus(`Saved locally: ${r.points} points for ${r.wallet}. Export it and keep it safe.`); };
+  const exportRec = () => {
+    const r = record(); if (!valid(r)) return;
+    localStorage.setItem('giftRushClaim', JSON.stringify(r));
+    const a = document.createElement('a');
+    a.href = URL.createObjectURL(new Blob([JSON.stringify(r, null, 2)], { type: 'application/json' }));
+    a.download = 'aethrion-gift-rush-claim-record.json'; a.click(); URL.revokeObjectURL(a.href);
+    setStatus('Exported claim record JSON.');
+  };
+  const copyRec = async () => {
+    const r = record(); if (!valid(r)) return;
+    localStorage.setItem('giftRushClaim', JSON.stringify(r));
+    try { await navigator.clipboard.writeText(JSON.stringify(r, null, 2)); setStatus('Copied claim record.'); }
+    catch { setStatus('Copy failed in this browser. Use Export instead.'); }
+  };
+  const shareText = encodeURIComponent(`I scored ${finalScore} in AETHRION Christmas Gift Rush 🎄 Catch gifts, dodge coal. Free to play, no wallet needed. Beat my score:`);
+  const shareUrl = `https://x.com/intent/post?text=${shareText}&url=${encodeURIComponent('https://aethrion.pages.dev/christmas-game')}`;
+
+  return (
+    <div className="mx-auto max-w-5xl px-5 py-16">
+      <div className="text-center">
+        <p className="eyebrow">🎄 Christmas Special · Free game · No wallet needed</p>
+        <h1 className="mt-3 text-4xl sm:text-5xl">Christmas Gift Rush</h1>
+        <p className="mx-auto mt-4 max-w-2xl leading-relaxed text-muted">
+          Catch the falling gifts with Santa's sleigh. Dodge the coal. You have 60 seconds.
+          Your score is recorded as points. Only Presale Pass holders can be eligible for a
+          future points-to-BNB exchange, paid only from real presale BNB proceeds if sales
+          happen. Rate and cap are set by the owner later. No amount is guaranteed.
+        </p>
+      </div>
+
+      <div className="mt-8 flex flex-wrap justify-center gap-3 text-center">
+        {([['Score', hud.score], ['Seconds', hud.time], ['Combo', `x${hud.combo}`], ['Best', hud.best]] as const).map(([label, v]) => (
+          <div key={label} className="min-w-24 border border-line bg-surface px-5 py-3">
+            <b className="block text-3xl">{v}</b>
+            <small className="uppercase tracking-widest text-muted">{label}</small>
+          </div>
+        ))}
+      </div>
+
+      <div className="relative mx-auto mt-4 max-w-[760px] overflow-hidden rounded-3xl border border-line" style={{ background: 'linear-gradient(180deg,#0a2a1c,#07140f 70%)' }}>
+        <canvas
+          ref={canvasRef} width={W} height={H} aria-label="Christmas Gift Rush game canvas"
+          className="block h-auto w-full" style={{ touchAction: 'none' }}
+          onMouseMove={(e) => move(e.clientX)}
+          onTouchStart={(e) => move(e.touches[0].clientX)}
+          onTouchMove={(e) => move(e.touches[0].clientX)}
+        />
+        {phase !== 'playing' && (
+          <div className="absolute inset-0 flex flex-col items-center justify-center gap-4 p-6 text-center" style={{ background: 'rgba(4,16,11,0.8)' }}>
+            <h2 className="text-3xl sm:text-4xl">{phase === 'over' ? `Time up! Score: ${finalScore}` : 'Ready, Santa?'}</h2>
+            <p className="max-w-lg leading-relaxed text-muted">
+              {phase === 'over'
+                ? 'Share your score, then check the free Genesis Pass and presale on this site.'
+                : 'Move with your mouse, finger, or arrow keys. Gold star = 50 points. Gift = 20. Candy = 10. Coal breaks your combo and costs 30 points.'}
+            </p>
+            <div className="flex flex-wrap justify-center gap-3">
+              <button onClick={start} className="rounded-full border border-gold bg-gold/10 px-6 py-3 font-display text-sm font-extrabold uppercase tracking-wider text-gold-bright transition hover:bg-gold/20">
+                {phase === 'over' ? '↻ Play again' : '▶ Start game'}
+              </button>
+              {phase === 'over' && (
+                <>
+                  <a href={shareUrl} target="_blank" rel="noreferrer" className="rounded-full border border-line bg-surface px-6 py-3 font-display text-sm font-extrabold uppercase tracking-wider text-platinum-bright transition hover:border-gold">Share score on X</a>
+                  <Link to="/mint" className="rounded-full border border-line bg-surface px-6 py-3 font-display text-sm font-extrabold uppercase tracking-wider text-platinum-bright transition hover:border-gold">See mint</Link>
+                </>
+              )}
+            </div>
+          </div>
+        )}
+      </div>
+      <p className="mt-3 text-center text-sm text-muted">Controls: mouse move · touch drag · ← → arrow keys</p>
+
+      <section className="mt-14">
+        <h2 className="text-3xl">After the game: the real Christmas offer</h2>
+        <div className="mt-6 grid gap-4 sm:grid-cols-3">
+          <article className="border border-line bg-surface p-6">
+            <p className="text-xs font-extrabold uppercase tracking-widest text-gold">Free · Whitelist</p>
+            <h3 className="mt-2 text-xl">Genesis Pass</h3>
+            <p className="mt-1 text-3xl font-black text-gold-bright">FREE</p>
+            <p className="mt-2 leading-relaxed text-muted">333 free Genesis Passes on BNB Smart Chain. One per whitelisted wallet. A Pass unlocks paid mint and presale access. Gas is paid by your wallet.</p>
+            <Link to="/free-mint-tasks" className="mt-4 inline-block rounded-full border border-gold bg-gold/10 px-5 py-2 font-display text-sm font-extrabold uppercase tracking-wider text-gold-bright">Get whitelist</Link>
+          </article>
+          <article className="border border-line bg-surface p-6">
+            <p className="text-xs font-extrabold uppercase tracking-widest text-gold">Mint · Pass holders</p>
+            <h3 className="mt-2 text-xl">Standard NFT</h3>
+            <p className="mt-1 text-3xl font-black text-gold-bright">0.002 BNB</p>
+            <p className="mt-2 leading-relaxed text-muted">49,667 Standard NFTs in the 50,000 collection. Combined maximum 25 per wallet. No automatic token rewards.</p>
+            <Link to="/mint" className="mt-4 inline-block rounded-full border border-line px-5 py-2 font-display text-sm font-extrabold uppercase tracking-wider text-platinum-bright">Open mint</Link>
+          </article>
+          <article className="border border-line bg-surface p-6">
+            <p className="text-xs font-extrabold uppercase tracking-widest text-gold">Presale · Pass holders</p>
+            <h3 className="mt-2 text-xl">50,000 AETHR</h3>
+            <p className="mt-1 text-3xl font-black text-gold-bright">0.01 BNB</p>
+            <p className="mt-2 leading-relaxed text-muted">One unused Genesis Pass equals one presale claim for 50,000 AETHR. Referral reward is 10% in BNB on eligible claims. Example: 0.01 BNB claim gives 0.001 BNB referral reward, subject to contract rules.</p>
+            <Link to="/presale" className="mt-4 inline-block rounded-full border border-line px-5 py-2 font-display text-sm font-extrabold uppercase tracking-wider text-platinum-bright">Open presale</Link>
+          </article>
+        </div>
+      </section>
+
+      <section className="mt-14">
+        <h2 className="text-3xl">Points exchange: Presale Pass holders only</h2>
+        <div className="mt-6 border border-gold/50 bg-gold/5 p-6">
+          <p className="leading-relaxed text-muted"><strong className="text-platinum-bright">How it works:</strong> Play and record your points with the wallet that holds your Genesis Pass and makes the presale claim. Only Presale Pass holders are eligible. Points are not BNB and are not paid by the game itself.</p>
+          <ul className="mt-4 list-disc space-y-2 pl-5 leading-relaxed text-muted">
+            <li><strong className="text-platinum-bright">Payout pool:</strong> funded only from real BNB proceeds after actual presale sales. If there are no presale sales, there is no pool and no payout.</li>
+            <li><strong className="text-platinum-bright">Rate and cap:</strong> points-to-BNB rate, per-wallet cap, total pool share, snapshot date and payout date are TBD by the owner and will be announced before any exchange.</li>
+            <li><strong className="text-platinum-bright">No guarantee:</strong> no guaranteed amount, no guaranteed exchange, and points have no cash value until the owner announces funded terms.</li>
+            <li><strong className="text-platinum-bright">Anti-cheat:</strong> scores are checked before any payout. Bots, scripts, edited scores, duplicate wallets, fake Pass claims and abnormal play can be disqualified.</li>
+            <li><strong className="text-platinum-bright">Record only:</strong> saving below stores a claim record in this browser only. It does not submit on-chain, does not sign anything, and does not reserve BNB. Export the record and keep it safe.</li>
+          </ul>
+          <label className="mt-6 block font-bold" htmlFor="cg-wallet">Presale Pass wallet address (BNB Smart Chain)</label>
+          <input id="cg-wallet" value={wallet} onChange={(e) => setWallet(e.target.value)} placeholder="0x..." autoComplete="off" spellCheck={false} className="mt-2 w-full border border-line bg-surface px-4 py-3" />
+          <label className="mt-4 block font-bold" htmlFor="cg-points">Points to record</label>
+          <input id="cg-points" type="number" min={0} step={1} value={points} onChange={(e) => setPoints(+e.target.value)} className="mt-2 w-full border border-line bg-surface px-4 py-3" />
+          <div className="mt-5 flex flex-wrap gap-3">
+            <button onClick={save} className="rounded-full border border-gold bg-gold/10 px-6 py-3 font-display text-sm font-extrabold uppercase tracking-wider text-gold-bright">Save claim record</button>
+            <button onClick={exportRec} className="rounded-full border border-line px-6 py-3 font-display text-sm font-extrabold uppercase tracking-wider text-platinum-bright">Export record (JSON)</button>
+            <button onClick={copyRec} className="rounded-full border border-line px-6 py-3 font-display text-sm font-extrabold uppercase tracking-wider text-platinum-bright">Copy record</button>
+          </div>
+          {status && <p className="mt-4 font-bold text-gold-bright" aria-live="polite">{status}</p>}
+        </div>
+      </section>
+
+      <section className="mt-10 border border-red-500/40 bg-red-500/10 p-6 leading-relaxed text-muted">
+        <strong className="text-platinum-bright">Honest note:</strong> This game itself pays nothing. Points may be exchanged for BNB only for eligible Presale Pass holders, only from real presale proceeds after sales, and only under owner-announced rate and cap terms. No amount is guaranteed. Crypto and NFTs are high risk and prices can fall to zero. Nothing here is financial advice or a promise of profit. Verify contracts on BscScan before signing, and never share your seed phrase.
+      </section>
+    </div>
+  );
+}

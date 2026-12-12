@@ -33,6 +33,7 @@ const PrivacyPage = lazy(() => import('./pages/Privacy').then((m) => ({ default:
 const TermsPage = lazy(() => import('./pages/Terms').then((m) => ({ default: m.TermsPage })));
 const MarketplacePage = lazy(() => import('./pages/Marketplace').then((m) => ({ default: m.MarketplacePage })));
 const FreeMintTasksPage = lazy(() => import('./pages/FreeMintTasks').then((m) => ({ default: m.FreeMintTasksPage })));
+const ChristmasGamePage = lazy(() => import('./pages/ChristmasGame').then((m) => ({ default: m.ChristmasGamePage })));
 import './index.css';
 
 const queryClient = new QueryClient({
@@ -95,6 +96,7 @@ ReactDOM.createRoot(document.getElementById('root')!).render(
                 <Route path="terms" element={<TermsPage />} />
                 <Route path="marketplace" element={<MarketplacePage />} />
                 <Route path="free-mint-tasks" element={<FreeMintTasksPage />} />
+                <Route path="christmas-game" element={<ChristmasGamePage />} />
                 <Route path="*" element={<NotFound />} />
               </Route>
             </Routes>

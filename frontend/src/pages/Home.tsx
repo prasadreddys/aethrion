@@ -126,14 +126,12 @@ export function HomePage() {
               >
                 {t('common.nav.mint')}
               </Link>
-              <a
-                href="https://aethrion-christmas-game.pages.dev/"
-                target="_blank"
-                rel="noreferrer"
+              <Link
+                to="/christmas-game"
                 className="rounded-full border border-gold bg-gold/10 px-6 py-3 font-display text-sm font-extrabold uppercase tracking-wider text-gold-bright transition hover:bg-gold/20"
               >
                 🎄 Christmas Gift Rush — Play Free
-              </a>
+              </Link>
             </div>
           </div>
 
@@ -174,22 +172,18 @@ export function HomePage() {
             No amount is guaranteed.
           </p>
           <div className="mt-7 flex flex-wrap justify-center gap-3">
-            <a
-              href="https://aethrion-christmas-game.pages.dev/"
-              target="_blank"
-              rel="noreferrer"
+            <Link
+              to="/christmas-game"
               className="rounded-full border border-gold bg-gold/10 px-6 py-3 font-display text-sm font-extrabold uppercase tracking-wider text-gold-bright transition hover:bg-gold/20"
             >
               Play Christmas Game
-            </a>
-            <a
-              href="https://aethrion-christmas.pages.dev/"
-              target="_blank"
-              rel="noreferrer"
+            </Link>
+            <Link
+              to="/free-mint-tasks"
               className="rounded-full border border-line bg-surface px-6 py-3 font-display text-sm font-extrabold uppercase tracking-wider text-platinum-bright transition hover:border-gold"
             >
               Christmas Genesis Pass
-            </a>
+            </Link>
           </div>
         </section>
 
