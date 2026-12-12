@@ -126,6 +126,14 @@ export function HomePage() {
               >
                 {t('common.nav.mint')}
               </Link>
+              <a
+                href="https://aethrion-christmas-game.pages.dev/"
+                target="_blank"
+                rel="noreferrer"
+                className="rounded-full border border-gold bg-gold/10 px-6 py-3 font-display text-sm font-extrabold uppercase tracking-wider text-gold-bright transition hover:bg-gold/20"
+              >
+                🎄 Christmas Gift Rush — Play Free
+              </a>
             </div>
           </div>
 
@@ -155,6 +163,36 @@ export function HomePage() {
       </section>
 
       <div className="mx-auto max-w-7xl px-5 pb-24">
+        {/* Christmas special game */}
+        <section className="mt-16 border border-gold/50 bg-gold/5 px-6 py-10 text-center sm:mt-20 sm:px-10">
+          <p className="eyebrow">🎄 Christmas Special · BNB Smart Chain</p>
+          <h2 className="mt-3 text-3xl sm:text-4xl">AETHRION Christmas Gift Rush</h2>
+          <p className="mx-auto mt-4 max-w-2xl text-base leading-relaxed text-muted">
+            Play free for 60 seconds. Catch gifts, dodge coal, build your combo and share your score.
+            Points exchange is for Presale Pass holders only, funded only from real presale BNB proceeds
+            after actual sales. No sales means no pool and no payout. Rate and cap are set by the owner.
+            No amount is guaranteed.
+          </p>
+          <div className="mt-7 flex flex-wrap justify-center gap-3">
+            <a
+              href="https://aethrion-christmas-game.pages.dev/"
+              target="_blank"
+              rel="noreferrer"
+              className="rounded-full border border-gold bg-gold/10 px-6 py-3 font-display text-sm font-extrabold uppercase tracking-wider text-gold-bright transition hover:bg-gold/20"
+            >
+              Play Christmas Game
+            </a>
+            <a
+              href="https://aethrion-christmas.pages.dev/"
+              target="_blank"
+              rel="noreferrer"
+              className="rounded-full border border-line bg-surface px-6 py-3 font-display text-sm font-extrabold uppercase tracking-wider text-platinum-bright transition hover:border-gold"
+            >
+              Christmas Genesis Pass
+            </a>
+          </div>
+        </section>
+
         {/* Six principles — hairline-ruled numbered rows */}
         <section className="mt-16 sm:mt-20">
           <SectionHead
