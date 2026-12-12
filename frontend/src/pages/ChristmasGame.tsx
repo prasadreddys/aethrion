@@ -320,6 +320,80 @@ export function ChristmasGamePage() {
         </div>
       </section>
 
+      <section className="mt-14" aria-labelledby="cg-guide">
+        <h2 id="cg-guide" className="text-3xl">Game guide: how to play</h2>
+        <ol className="mt-6 grid gap-4 sm:grid-cols-2">
+          {[
+            ['1. Connect your Pass wallet', 'Connect the BNB Smart Chain wallet that holds your Genesis Pass. The game checks your Pass on-chain. This check is read-only and needs no signature.'],
+            ['2. Start the 60-second game', 'Press Start game. Gifts, candy, stars and coal fall from the top. Items fall faster and appear more often as time runs down.'],
+            ['3. Move Santa\u2019s sleigh', 'Use mouse move on desktop, touch drag on mobile, or the left and right arrow keys. Catch items with the sleigh at the bottom of the screen.'],
+            ['4. Build your combo', 'Catch items without missing or hitting coal to raise your combo up to x5. Every 6 catches in a row raises the combo by 1.'],
+            ['5. Record your points', 'When time ends, your score becomes points. Reach at least 2,500 points, then save, export or copy your claim record with your Pass wallet.'],
+            ['6. Exchange for BNB', 'Presale Pass holders exchange at 2,500 points = 0.00025 BNB, limit 1 conversion per wallet per day, paid from the funded presale proceeds pool after anti-cheat review.'],
+          ].map(([title, body]) => (
+            <li key={title} className="border border-line bg-surface p-6">
+              <h3 className="text-xl">{title}</h3>
+              <p className="mt-2 leading-relaxed text-muted">{body}</p>
+            </li>
+          ))}
+        </ol>
+        <p className="mt-4 leading-relaxed text-muted">
+          Tip: gold stars are worth the most, but chasing every item can pull you into coal.
+          A clean combo at x5 turns a 20-point gift into 100 points, so protect your streak.
+        </p>
+      </section>
+
+      <section className="mt-14" aria-labelledby="cg-rules">
+        <h2 id="cg-rules" className="text-3xl">Gameplay rules</h2>
+        <div className="mt-6 grid gap-4 sm:grid-cols-2">
+          <div className="border border-line bg-surface p-6">
+            <h3 className="text-xl">Scoring</h3>
+            <ul className="mt-3 list-disc space-y-2 pl-5 leading-relaxed text-muted">
+              <li>⭐ Gold star: 50 points, multiplied by your combo.</li>
+              <li>🎁 Gift: 20 points, multiplied by your combo.</li>
+              <li>🍬 Candy: 10 points, multiplied by your combo.</li>
+              <li>🪨 Coal: lose 30 points. Your score cannot go below 0.</li>
+              <li>Combo: starts at x1, rises every 6 catches in a row, maximum x5.</li>
+            </ul>
+          </div>
+          <div className="border border-line bg-surface p-6">
+            <h3 className="text-xl">Rules</h3>
+            <ul className="mt-3 list-disc space-y-2 pl-5 leading-relaxed text-muted">
+              <li>Only Presale Pass holders can start. Your wallet must hold a Genesis Pass.</li>
+              <li>One game lasts 60 seconds. There is no pause.</li>
+              <li>Missing a gift, candy or star resets your combo to x1.</li>
+              <li>Catching coal costs 30 points and resets your combo to x1.</li>
+              <li>Letting coal fall past you is safe. It does not reset your combo.</li>
+              <li>Your best score is saved in this browser.</li>
+              <li>Bots, scripts, edited scores, duplicate wallets and abnormal play can be disqualified.</li>
+            </ul>
+          </div>
+        </div>
+      </section>
+
+      <section className="mt-14" aria-labelledby="cg-faq">
+        <h2 id="cg-faq" className="text-3xl">FAQ</h2>
+        <div className="mt-6 space-y-3">
+          {[
+            ['Who can play Christmas Gift Rush?', 'Only Presale Pass holders. Connect a wallet that holds a Genesis Pass on BNB Smart Chain and the game unlocks. The Pass check is read-only and needs no signature.'],
+            ['I do not have a Genesis Pass. How do I get one?', 'Use Get whitelist on this site. There are 333 free Genesis Passes, one per whitelisted wallet. After whitelisting, mint your free Pass, then come back and connect that wallet. Gas is paid by your wallet.'],
+            ['How do points become BNB?', 'Your final score becomes points. Presale Pass holders can exchange points for BNB at 2,500 points = 0.00025 BNB. For example, 5,000 points = 0.0005 BNB and 10,000 points = 0.001 BNB, subject to the funded pool and anti-cheat review.'],
+            ['What is the minimum exchange?', '2,500 points. Points below 2,500 cannot be exchanged, so keep playing to reach 2,500.'],
+            ['How often can I convert?', 'Limit is 1 conversion per wallet per day for Presale Pass holders. Come back tomorrow for your next conversion.'],
+            ['Where does the BNB come from?', 'From the presale proceeds pool. Real presale sales fund the pool, so payouts depend on the funded pool size. No amount is guaranteed.'],
+            ['Does saving my claim record send BNB?', 'No. Saving stores a claim record in this browser only. It does not submit on-chain, sign anything, or reserve BNB. Export the record and keep it safe for payout review.'],
+            ['Why can I not start the game?', 'Either no wallet is connected, the connected wallet holds no Genesis Pass, or the on-chain check failed. Connect your Pass wallet, or press Check again if the check failed.'],
+            ['What is the best way to score high?', 'Protect your combo. At x5, a star gives 250 points and a gift gives 100 points. Dodge coal, and do not chase an item if it means missing the next two.'],
+            ['Is my seed phrase ever needed?', 'Never. Never share your seed phrase with anyone. Verify contracts on BscScan before signing any transaction.'],
+          ].map(([q, a]) => (
+            <details key={q} className="border border-line bg-surface p-5">
+              <summary className="cursor-pointer font-bold text-platinum-bright">{q}</summary>
+              <p className="mt-3 leading-relaxed text-muted">{a}</p>
+            </details>
+          ))}
+        </div>
+      </section>
+
       <section className="mt-14">
         <h2 className="text-3xl">Points exchange: Presale Pass holders only</h2>
         <div className="mt-6 border border-gold/50 bg-gold/5 p-6">
