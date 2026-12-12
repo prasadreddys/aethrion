@@ -38,6 +38,19 @@ const KINDS = [
 ];
 type Item = { k: (typeof KINDS)[number]; x: number; y: number; vy: number; rot: number; vr: number };
 type Float = { x: number; y: number; t: string; c: string; life: number };
+type LeaderEntry = { score: number; wallet: string; date: string };
+// Local leaderboard: only real finished games on this device are recorded.
+// No seeded or fake scores. It is not a global ranking.
+const loadLeaderboard = (): LeaderEntry[] => {
+  try {
+    const raw = JSON.parse(store.get('giftRushLeaderboard') || '[]');
+    if (!Array.isArray(raw)) return [];
+    return raw.filter((e) => e && Number.isFinite(e.score) && typeof e.wallet === 'string' && typeof e.date === 'string')
+      .map((e) => ({ score: Math.max(0, Math.floor(e.score)), wallet: e.wallet, date: e.date }))
+      .sort((a, b) => b.score - a.score).slice(0, 10);
+  } catch { return []; }
+};
+const shortWallet = (w: string) => (w.length > 12 ? `${w.slice(0, 6)}…${w.slice(-4)}` : w);
 
 export function ChristmasGamePage() {
   const { address, isConnected } = useAccount();
@@ -59,6 +72,7 @@ export function ChristmasGamePage() {
   const [wallet, setWallet] = useState('');
   const [points, setPoints] = useState(0);
   const [status, setStatus] = useState('');
+  const [leaderboard, setLeaderboard] = useState<LeaderEntry[]>(() => loadLeaderboard());
   const game = useRef({
     state: 'ready' as 'ready' | 'playing' | 'over',
     score: 0, best: 0, combo: 1, streak: 0, timeLeft: 60,
@@ -86,6 +100,12 @@ export function ChristmasGamePage() {
       g.state = 'over';
       g.best = Math.max(g.best, g.score);
       store.set('giftRushBest', String(g.best));
+      if (g.score > 0 && g.player) {
+        const next = [...loadLeaderboard(), { score: g.score, wallet: g.player, date: localDate() }]
+          .sort((a, b) => b.score - a.score).slice(0, 10);
+        store.set('giftRushLeaderboard', JSON.stringify(next));
+        setLeaderboard(next);
+      }
       setFinalScore(g.score);
       setPoints(g.score);
       setPhase('over');
@@ -212,7 +232,8 @@ export function ChristmasGamePage() {
     try { await navigator.clipboard.writeText(JSON.stringify(r, null, 2)); markConverted(r); setStatus('Copied claim record.'); }
     catch { setStatus('Copy failed in this browser. Use Export instead.'); }
   };
-  const shareText = encodeURIComponent(`I scored ${finalScore} in AETHRION Christmas Gift Rush 🎄 Catch gifts, dodge coal. Presale Pass holders only. Beat my score:`);
+  const myRank = finalScore > 0 ? leaderboard.findIndex((e) => e.score === finalScore) + 1 : 0;
+  const shareText = encodeURIComponent(`I scored ${finalScore} in AETHRION Christmas Gift Rush 🎄${myRank ? ` Rank #${myRank} on my leaderboard.` : ''} Catch gifts, dodge coal. Presale Pass holders only. Beat my score:`);
   const shareUrl = `https://x.com/intent/post?text=${shareText}&url=${encodeURIComponent('https://aethrion.pages.dev/christmas-game')}`;
 
   return (
@@ -309,6 +330,35 @@ export function ChristmasGamePage() {
       </div>
       <p className="mt-3 text-center text-sm text-muted">Controls: mouse move · touch drag · ← → arrow keys</p>
 
+      <section className="mt-14" aria-labelledby="cg-leaderboard">
+        <h2 id="cg-leaderboard" className="text-3xl">🏆 Leaderboard</h2>
+        <p className="mt-3 leading-relaxed text-muted">
+          Top scores from finished games on this device. Share your score on X and challenge
+          other Presale Pass holders to beat it. This is a local leaderboard, not a global ranking,
+          and no scores are seeded.
+        </p>
+        <div className="mt-6 border border-line bg-surface p-6">
+          {leaderboard.length === 0 ? (
+            <p className="leading-relaxed text-muted">No scores yet on this device. Finish a game and your real score will appear here.</p>
+          ) : (
+            <ol className="space-y-3">
+              {leaderboard.map((e, i) => (
+                <li key={`${e.wallet}-${e.date}-${e.score}-${i}`} className="flex flex-wrap items-center justify-between gap-3 border-b border-line pb-3 last:border-0 last:pb-0">
+                  <span className="font-bold text-platinum-bright">{i === 0 ? '🥇' : i === 1 ? '🥈' : i === 2 ? '🥉' : `#${i + 1}`} {shortWallet(e.wallet)}</span>
+                  <span className="text-muted">{e.date}</span>
+                  <b className="text-2xl text-gold-bright">{e.score.toLocaleString()}</b>
+                </li>
+              ))}
+            </ol>
+          )}
+          {phase === 'over' && finalScore > 0 && (
+            <div className="mt-5 flex flex-wrap gap-3">
+              <a href={shareUrl} target="_blank" rel="noreferrer" className="rounded-full border border-gold bg-gold/10 px-6 py-3 font-display text-sm font-extrabold uppercase tracking-wider text-gold-bright">Share my score on X</a>
+            </div>
+          )}
+        </div>
+      </section>
+
       <section className="mt-14">
         <h2 className="text-3xl">After the game: the real Christmas offer</h2>
         <div className="mt-6 grid gap-4 sm:grid-cols-3">
@@ -400,6 +450,7 @@ export function ChristmasGamePage() {
             ['Does saving my claim record send BNB?', 'No. Saving stores a claim record in this browser only. It does not submit on-chain, sign anything, or reserve BNB. Export the record and keep it safe for payout review.'],
             ['Why can I not start the game?', 'Either no wallet is connected, the connected wallet holds no Genesis Pass, or the on-chain check failed. Connect your Pass wallet, or press Check again if the check failed.'],
             ['What is the best way to score high?', 'Protect your combo. At x5, a star gives 250 points and a gift gives 100 points. Dodge coal, and do not chase an item if it means missing the next two.'],
+            ['How does the leaderboard work?', 'When you finish a game, your real score is saved to the leaderboard on this device with your Pass wallet and the date. It shows your top 10 finished games here. It is not a global ranking, and no scores are seeded or added by the team. Share your score on X to challenge other Pass holders.'],
             ['Is my seed phrase ever needed?', 'Never. Never share your seed phrase with anyone. Verify contracts on BscScan before signing any transaction.'],
           ].map(([q, a]) => (
             <details key={q} className="border border-line bg-surface p-5">
