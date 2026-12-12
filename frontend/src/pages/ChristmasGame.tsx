@@ -18,6 +18,11 @@ const GENESIS_BALANCE_ABI = [
   },
 ] as const;
 const ZERO_ADDRESS = '0x0000000000000000000000000000000000000000' as const;
+const store = {
+  get(k: string) { try { return localStorage.getItem(k); } catch { return null; } },
+  set(k: string, v: string) { try { localStorage.setItem(k, v); } catch { /* private mode */ } },
+};
+const localDate = () => { const d = new Date(); return `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`; };
 
 // Christmas Gift Rush, embedded in the main site at /christmas-game.
 // Points terms: Presale Pass holders only, pool funded only from real
@@ -58,35 +63,31 @@ export function ChristmasGamePage() {
     state: 'ready' as 'ready' | 'playing' | 'over',
     score: 0, best: 0, combo: 1, streak: 0, timeLeft: 60,
     last: 0, spawnT: 0, items: [] as Item[], floats: [] as Float[],
-    sleighX: W / 2, targetX: W / 2,
+    sleighX: W / 2, targetX: W / 2, player: '',
   });
 
   useEffect(() => {
     const g = game.current;
-    g.best = +(localStorage.getItem('giftRushBest') || 0);
+    g.best = Math.max(0, Math.floor(+(store.get('giftRushBest') || 0)) || 0);
     setHud((h) => ({ ...h, best: g.best }));
-    setPoints(g.best);
-    try {
-      const saved = JSON.parse(localStorage.getItem('giftRushClaim') || 'null');
-      if (saved) {
-        setWallet(saved.wallet || '');
-        setPoints(saved.points || g.best);
-        setStatus(`Saved record found: ${saved.points} points for ${saved.wallet}.`);
-      }
-    } catch { /* keep best */ }
+    // Points start at 0: only a game finished in this session can be
+    // converted, so an old best score cannot be re-converted every day.
     const cv = canvasRef.current;
     if (!cv) return;
     const ctx = cv.getContext('2d');
     if (!ctx) return;
     let raf = 0;
-    const sync = () => setHud({ score: g.score, time: Math.ceil(g.timeLeft), combo: g.combo, best: g.best });
+    let hudKey = '';
+    const sync = () => { const h = { score: g.score, time: Math.ceil(g.timeLeft), combo: g.combo, best: g.best };
+      const k = `${h.score}|${h.time}|${h.combo}|${h.best}`;
+      if (k !== hudKey) { hudKey = k; setHud(h); } };
     const pick = () => { let r = Math.random(); for (const k of KINDS) { r -= k.w; if (r < 0) return k; } return KINDS[0]; };
     const end = () => {
       g.state = 'over';
       g.best = Math.max(g.best, g.score);
-      localStorage.setItem('giftRushBest', String(g.best));
+      store.set('giftRushBest', String(g.best));
       setFinalScore(g.score);
-      setPoints(Math.max(g.score, g.best));
+      setPoints(g.score);
       setPhase('over');
       sync();
     };
@@ -111,7 +112,7 @@ export function ChristmasGamePage() {
       g.last = ts;
       if (g.state === 'playing') {
         g.timeLeft -= dt;
-        if (g.timeLeft <= 0) { g.timeLeft = 0; end(); }
+        if (g.timeLeft <= 0) { g.timeLeft = 0; end(); draw(); raf = requestAnimationFrame(loop); return; }
         g.spawnT -= dt;
         if (g.spawnT <= 0) {
           const k = pick();
@@ -140,8 +141,9 @@ export function ChristmasGamePage() {
     };
     raf = requestAnimationFrame(loop);
     const key = (e: KeyboardEvent) => {
-      if (e.key === 'ArrowLeft') g.targetX = Math.max(48, g.targetX - 52);
-      if (e.key === 'ArrowRight') g.targetX = Math.min(W - 48, g.targetX + 52);
+      if (g.state !== 'playing') return;
+      if (e.key === 'ArrowLeft') { e.preventDefault(); g.targetX = Math.max(48, g.targetX - 52); }
+      if (e.key === 'ArrowRight') { e.preventDefault(); g.targetX = Math.min(W - 48, g.targetX + 52); }
     };
     addEventListener('keydown', key);
     return () => { cancelAnimationFrame(raf); removeEventListener('keydown', key); };
@@ -149,12 +151,19 @@ export function ChristmasGamePage() {
 
   useEffect(() => {
     if (address) setWallet(address);
+    const g = game.current;
+    if (g.state === 'playing' && g.player && address?.toLowerCase() !== g.player) {
+      g.state = 'ready'; g.items = []; g.floats = [];
+      setPhase('ready'); setPoints(0);
+      setStatus('Wallet changed during the game, so the run was stopped. Start again with your Pass wallet.');
+    }
   }, [address]);
 
   const start = () => {
     if (!canStart) return;
     const g = game.current;
     g.score = 0; g.combo = 1; g.streak = 0; g.timeLeft = 60; g.items = []; g.floats = []; g.spawnT = 0;
+    g.player = (address || '').toLowerCase();
     g.state = 'playing';
     setPhase('playing');
     setHud({ score: 0, time: 60, combo: 1, best: g.best });
@@ -166,25 +175,33 @@ export function ChristmasGamePage() {
   };
   const record = () => ({
     game: 'AETHRION Christmas Gift Rush', wallet: wallet.trim(),
-    points: Math.max(0, Math.floor(points || 0)), bestScore: game.current.best,
+    points: Number.isFinite(points) ? Math.max(0, Math.floor(points)) : 0, bestScore: game.current.best,
     eligibility: 'Presale Pass holders only',
     payoutPool: 'Real presale BNB proceeds after sales only',
-    minimumExchangePoints: 2500, rate: '2500 points = 0.00025 BNB', bnbAmount: +(Math.floor((points||0)/2500)*0.00025).toFixed(8), conversionsPerWalletPerDay: 1, conversionDate: new Date().toISOString().slice(0,10), cap: '1 conversion per wallet per day', guaranteedAmount: 'Pool-funded only',
+    minimumExchangePoints: 2500, rate: '2500 points = 0.00025 BNB', bnbAmount: +(Math.floor((Number.isFinite(points)?Math.max(0,points):0)/2500)*0.00025).toFixed(8), conversionsPerWalletPerDay: 1, conversionDate: localDate(), cap: '1 conversion per wallet per day', guaranteedAmount: 'Pool-funded only',
     recordedAt: new Date().toISOString(),
     note: 'Local claim record only. Not submitted on-chain. Anti-cheat review applies before any payout.',
   });
   const valid = (r: ReturnType<typeof record>) => {
+    if (!canStart) { setStatus('Connect your Presale Pass wallet first. Only Pass holders can convert points.'); return false; }
     if (!/^0x[a-fA-F0-9]{40}$/.test(r.wallet)) { setStatus('Enter a valid 0x wallet address first.'); return false; }
-    if (r.points < 2500) { setStatus('Minimum exchange is 2,500 points. Keep playing to reach 2,500 points.'); return false; }
-    try { const prev = JSON.parse(localStorage.getItem('giftRushConversion') || 'null');
-      if (prev && prev.wallet?.toLowerCase() === r.wallet.toLowerCase() && prev.conversionDate === r.conversionDate) { setStatus('Already converted today for this wallet. Limit is 1 conversion per wallet per day. Come back tomorrow.'); return false; }
+    if (r.wallet.toLowerCase() !== (address || '').toLowerCase()) { setStatus('Claim wallet must be the connected Pass wallet.'); return false; }
+    if (!Number.isFinite(r.points) || r.points < 2500) { setStatus('Minimum exchange is 2,500 points. Finish a game with 2,500 points or more first.'); return false; }
+    try { const prev = JSON.parse(store.get('giftRushConversion') || 'null');
+      // Re-saving/exporting/copying the SAME conversion is allowed;
+      // a different points amount today is a second conversion.
+      if (prev && prev.wallet?.toLowerCase() === r.wallet.toLowerCase() && prev.conversionDate === r.conversionDate && prev.points !== r.points) { setStatus('Already converted today for this wallet. Limit is 1 conversion per wallet per day. Come back tomorrow.'); return false; }
     } catch { /* allow */ }
     return true;
   };
-  const save = () => { const r = record(); if (!valid(r)) return; localStorage.setItem('giftRushClaim', JSON.stringify(r)); localStorage.setItem('giftRushConversion', JSON.stringify({wallet:r.wallet,conversionDate:r.conversionDate,points:r.points,bnbAmount:r.bnbAmount})); setStatus(`Saved locally: ${r.bnbAmount} BNB conversion,  ${r.points} points for ${r.wallet}. Export it and keep it safe.`); };
+  const markConverted = (r: ReturnType<typeof record>) => {
+    store.set('giftRushClaim', JSON.stringify(r));
+    store.set('giftRushConversion', JSON.stringify({wallet:r.wallet,conversionDate:r.conversionDate,points:r.points,bnbAmount:r.bnbAmount}));
+  };
+  const save = () => { const r = record(); if (!valid(r)) return; markConverted(r); setStatus(`Saved locally: ${r.bnbAmount} BNB conversion,  ${r.points} points for ${r.wallet}. Export it and keep it safe.`); };
   const exportRec = () => {
     const r = record(); if (!valid(r)) return;
-    localStorage.setItem('giftRushClaim', JSON.stringify(r)); localStorage.setItem('giftRushConversion', JSON.stringify({wallet:r.wallet,conversionDate:r.conversionDate,points:r.points,bnbAmount:r.bnbAmount}));
+    markConverted(r);
     const a = document.createElement('a');
     a.href = URL.createObjectURL(new Blob([JSON.stringify(r, null, 2)], { type: 'application/json' }));
     a.download = 'aethrion-gift-rush-claim-record.json'; a.click(); URL.revokeObjectURL(a.href);
@@ -192,8 +209,7 @@ export function ChristmasGamePage() {
   };
   const copyRec = async () => {
     const r = record(); if (!valid(r)) return;
-    localStorage.setItem('giftRushClaim', JSON.stringify(r)); localStorage.setItem('giftRushConversion', JSON.stringify({wallet:r.wallet,conversionDate:r.conversionDate,points:r.points,bnbAmount:r.bnbAmount}));
-    try { await navigator.clipboard.writeText(JSON.stringify(r, null, 2)); setStatus('Copied claim record.'); }
+    try { await navigator.clipboard.writeText(JSON.stringify(r, null, 2)); markConverted(r); setStatus('Copied claim record.'); }
     catch { setStatus('Copy failed in this browser. Use Export instead.'); }
   };
   const shareText = encodeURIComponent(`I scored ${finalScore} in AETHRION Christmas Gift Rush 🎄 Catch gifts, dodge coal. Presale Pass holders only. Beat my score:`);
@@ -408,9 +424,10 @@ export function ChristmasGamePage() {
             <li><strong className="text-platinum-bright">Record only:</strong> saving below stores a claim record in this browser only. It does not submit on-chain, does not sign anything, and does not reserve BNB. Export the record and keep it safe.</li>
           </ul>
           <label className="mt-6 block font-bold" htmlFor="cg-wallet">Presale Pass wallet address (BNB Smart Chain)</label>
-          <input id="cg-wallet" value={wallet} onChange={(e) => setWallet(e.target.value)} placeholder="0x..." autoComplete="off" spellCheck={false} className="mt-2 w-full border border-line bg-surface px-4 py-3" />
+          <input id="cg-wallet" value={wallet} readOnly placeholder="Connect your Pass wallet" autoComplete="off" spellCheck={false} className="mt-2 w-full border border-line bg-surface px-4 py-3" />
           <label className="mt-4 block font-bold" htmlFor="cg-points">Points to record</label>
-          <input id="cg-points" type="number" min={0} step={1} value={points} onChange={(e) => setPoints(+e.target.value)} className="mt-2 w-full border border-line bg-surface px-4 py-3" />
+          <input id="cg-points" type="number" min={0} step={1} value={points} readOnly aria-describedby="cg-points-help" className="mt-2 w-full border border-line bg-surface px-4 py-3" />
+          <p id="cg-points-help" className="mt-2 text-sm text-muted">Points come from your last finished game in this session and cannot be typed in.</p>
           <div className="mt-5 flex flex-wrap gap-3">
             <button onClick={save} className="rounded-full border border-gold bg-gold/10 px-6 py-3 font-display text-sm font-extrabold uppercase tracking-wider text-gold-bright">Save claim record</button>
             <button onClick={exportRec} className="rounded-full border border-line px-6 py-3 font-display text-sm font-extrabold uppercase tracking-wider text-platinum-bright">Export record (JSON)</button>
